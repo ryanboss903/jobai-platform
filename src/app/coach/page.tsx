@@ -25,6 +25,9 @@ import {
   Mic,
   BookOpen,
   X,
+  History,
+  Clock,
+  ChevronRight,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -172,6 +175,7 @@ function CoachContent() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
   const [initialized, setInitialized] = useState(false);
   const [selectedField, setSelectedField] = useState('general');
   const [activeMode, setActiveMode] = useState<string>(initialMode);
@@ -378,7 +382,112 @@ function CoachContent() {
   }
 
   return (
-    <div className="h-[calc(100dvh-4.5rem)] lg:h-[calc(100vh-4rem)] flex overflow-hidden rounded-none lg:rounded-2xl">
+    <div className="h-[calc(100dvh-4.5rem)] lg:h-[calc(100vh-4rem)] flex overflow-hidden rounded-none lg:rounded-2xl relative">
+      
+      {/* Mobile History Drawer Slide-Over */}
+      {mobileHistoryOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+            onClick={() => setMobileHistoryOpen(false)}
+          />
+
+          <div className="relative w-80 max-w-[85vw] bg-white h-full flex flex-col shadow-2xl z-10 border-r border-slate-200">
+            {/* Drawer Header */}
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50/80 to-indigo-50/80">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl overflow-hidden shadow-xs ring-2 ring-blue-100">
+                  <Image src="/icon.jpg" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-slate-900 text-xs">Chat Sessions</h2>
+                  <p className="text-[10px] text-slate-500 font-medium">History &amp; Previous Chats</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setMobileHistoryOpen(false)}
+                className="p-1.5 rounded-lg bg-white/80 text-slate-500 hover:text-slate-900 transition border border-slate-200/80"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* New Session Button */}
+            <div className="p-3 border-b border-slate-100">
+              <button
+                onClick={() => {
+                  createNewSession();
+                  setMobileHistoryOpen(false);
+                }}
+                className="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition"
+              >
+                <Plus className="w-4 h-4" />
+                <span>New Coaching Session</span>
+              </button>
+            </div>
+
+            {/* Sessions List */}
+            <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
+              <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">Previous Conversations</div>
+              {sessions.map((s) => (
+                <div
+                  key={s.id}
+                  onClick={() => {
+                    selectSession(s);
+                    setMobileHistoryOpen(false);
+                  }}
+                  className={`flex items-center justify-between p-3 rounded-xl cursor-pointer text-xs font-bold transition ${
+                    s.id === currentSessionId
+                      ? 'bg-[#eaf2ff] text-blue-900 border border-blue-200/80'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 truncate min-w-0">
+                    <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${s.id === currentSessionId ? 'text-blue-600' : 'text-slate-400'}`} />
+                    <div className="truncate">
+                      <div className="truncate text-xs font-extrabold">{s.title}</div>
+                      <div className="text-[10px] text-slate-400 font-normal">{s.createdAt || 'Recent'}</div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={(e) => deleteSession(s.id, e)}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Drawer Footer Mode Switchers */}
+            <div className="p-3 border-t border-slate-100 bg-slate-50/50 space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 px-1">Specialized Modes</div>
+              <Link
+                href="/coach?mode=interview"
+                onClick={() => setMobileHistoryOpen(false)}
+                className="flex items-center justify-between p-2.5 rounded-xl bg-purple-50 border border-purple-200/60 text-purple-900 text-xs font-extrabold"
+              >
+                <div className="flex items-center gap-2">
+                  <Mic className="w-3.5 h-3.5 text-purple-600" />
+                  <span>STAR Mock Interview</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-purple-400" />
+              </Link>
+              <Link
+                href="/coach?mode=resources"
+                onClick={() => setMobileHistoryOpen(false)}
+                className="flex items-center justify-between p-2.5 rounded-xl bg-teal-50 border border-teal-200/60 text-teal-900 text-xs font-extrabold"
+              >
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-3.5 h-3.5 text-teal-600" />
+                  <span>Resource Library</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-teal-400" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
       
       {/* Left Sidebar - Session History (Desktop only) */}
       <div
@@ -446,37 +555,49 @@ function CoachContent() {
       <div className="flex-1 flex flex-col min-w-0 bg-gradient-to-b from-[#f7f9fc] via-[#fafbfd] to-white">
         
         {/* Top Bar */}
-        <div className="px-4 sm:px-6 py-3 border-b border-slate-200/60 flex items-center justify-between bg-white/80 backdrop-blur-sm shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="px-3 sm:px-6 py-2.5 border-b border-slate-200/60 flex items-center justify-between bg-white/90 backdrop-blur-md shrink-0 z-20">
+          <div className="flex items-center gap-2.5">
+            {/* Mobile History Drawer Toggle */}
+            <button
+              onClick={() => setMobileHistoryOpen(true)}
+              className="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 text-blue-900 hover:bg-blue-100 transition shadow-2xs font-extrabold text-[11px]"
+              title="Previous Chats & History"
+            >
+              <History className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <span>Chats ({sessions.length})</span>
+            </button>
+
+            {/* Desktop Sidebar Toggle */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="hidden md:flex p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-slate-100 transition"
+              className="hidden lg:flex p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-slate-100 transition"
             >
               {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
             </button>
             
-            <div className="w-9 h-9 rounded-xl overflow-hidden shadow-sm ring-2 ring-blue-100">
-              <Image src="/icon.jpg" alt="Job AI" width={36} height={36} className="w-full h-full object-cover" />
+            <div className="w-8 h-8 rounded-xl overflow-hidden shadow-xs ring-2 ring-blue-100 shrink-0">
+              <Image src="/icon.jpg" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
             </div>
             
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-black text-slate-900">Job AI Career Coach</h1>
-                <span className="flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-xs sm:text-sm font-black text-slate-900 truncate">Job AI Career Coach</h1>
+                <span className="flex items-center gap-1 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Online
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 font-medium hidden sm:block">Personalized guidance for courses, CV polish &amp; interview success</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={createNewSession}
-              className="md:hidden p-2 rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition shadow-xs"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-[11px] transition shadow-xs"
+              title="New Chat"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">New Chat</span>
             </button>
           </div>
         </div>
@@ -511,7 +632,7 @@ function CoachContent() {
         )}
 
         {/* Messages Stream */}
-        <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-3 sm:py-6">
+        <div className="flex-1 overflow-y-auto px-3 sm:px-6 pt-3 sm:pt-6 pb-32 lg:pb-6">
           <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
             {messages.length === 0 ? (
               <div className="py-6 sm:py-16 text-center space-y-5 sm:space-y-8">
@@ -603,16 +724,20 @@ function CoachContent() {
           </div>
         </div>
 
-        {/* Input Bar - Flush on top of mobile floating BottomNav */}
-        <div className="px-3 sm:px-6 pt-2 sm:pt-3 pb-2 sm:pb-3 mb-14 lg:mb-0 border-t border-slate-200/60 bg-white shrink-0 shadow-lg lg:shadow-none">
+        {/* Input Bar - Positioned Flush Above Mobile Floating BottomNav */}
+        <div className="px-3 sm:px-6 py-2 border-t border-slate-200/60 bg-white/95 backdrop-blur-md shrink-0 fixed bottom-14 left-0 right-0 z-30 lg:relative lg:bottom-0 shadow-lg lg:shadow-none">
           <div className="max-w-3xl mx-auto">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSubmit();
               }}
-              className="flex items-end gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-1.5 sm:p-2 focus-within:bg-white focus-within:border-blue-300 focus-within:ring-2 focus-within:ring-blue-100 transition"
+              className="flex items-center gap-2 bg-slate-50/90 border border-slate-200/90 rounded-2xl p-1.5 sm:p-2 focus-within:bg-white focus-within:border-blue-400 focus-within:ring-3 focus-within:ring-blue-100/80 transition-all shadow-2xs"
             >
+              <div className="p-1.5 text-blue-500 shrink-0 hidden sm:block">
+                <Sparkles className="w-4 h-4" />
+              </div>
+
               <textarea
                 ref={textareaRef}
                 rows={1}
@@ -625,18 +750,18 @@ function CoachContent() {
                   }
                 }}
                 placeholder="Ask your career coach anything..."
-                className="flex-1 bg-transparent border-0 outline-none resize-none text-xs text-slate-900 placeholder-slate-400 px-2 py-1.5 max-h-24 sm:max-h-28 font-medium"
+                className="flex-1 bg-transparent border-0 outline-none resize-none text-xs text-slate-900 placeholder-slate-400 px-2 py-1 max-h-24 sm:max-h-28 font-medium"
               />
 
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading}
-                className="p-2 sm:p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition disabled:opacity-30 shrink-0 shadow-sm"
+                className="p-2 sm:p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition disabled:opacity-30 shrink-0 shadow-xs active:scale-95"
               >
                 <Send className="w-4 h-4" />
               </button>
             </form>
-            <div className="hidden sm:flex items-center justify-between text-[10px] text-slate-400 mt-1.5 px-1 font-medium">
+            <div className="hidden sm:flex items-center justify-between text-[10px] text-slate-400 mt-1 px-1 font-medium">
               <span>Enter to send · Shift+Enter for new line</span>
               <span>Job AI Career Advisor</span>
             </div>
