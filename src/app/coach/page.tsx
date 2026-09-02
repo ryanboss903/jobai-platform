@@ -506,8 +506,8 @@ export default function AICareerCoachPage() {
           </div>
         </div>
 
-        {/* Input Bar - Sticky Bottom */}
-        <div className="px-3 sm:px-6 py-2 sm:py-3 border-t border-slate-200/60 bg-white shrink-0">
+        {/* Input Bar - Sticky Bottom (Elevated on mobile to clear floating BottomNav) */}
+        <div className="px-3 sm:px-6 pt-2 sm:pt-3 pb-16 lg:pb-3 border-t border-slate-200/60 bg-white shrink-0">
           <div className="max-w-3xl mx-auto">
             <form
               onSubmit={(e) => {

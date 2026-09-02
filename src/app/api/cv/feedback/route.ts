@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
 const MODELS = [
-  'nvidia/nemotron-3.5-lightning:free',
-  'google/gemma-4-31b-it:free',
-  'google/gemma-4-26b-a4b-it:free',
-  'liquid/lfm-2.5-2.6b:free',
-  'minimax/minimax-m2.7:free',
-  'openrouter/free',
+  'google/gemini-2.0-flash-lite-001:free',
+  'google/gemini-2.0-pro-exp-02-05:free',
+  'meta-llama/llama-3.3-70b-instruct:free',
+  'qwen/qwen-2.5-72b-instruct:free',
+  'mistralai/mistral-7b-instruct:free',
+  'openrouter/auto',
 ];
 
 async function callOpenRouter(
@@ -16,7 +16,7 @@ async function callOpenRouter(
   for (const model of MODELS) {
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 20000);
+      const timeout = setTimeout(() => controller.abort(), 7000);
 
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
