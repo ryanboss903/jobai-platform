@@ -48,11 +48,19 @@ const moreItems = [
   },
   {
     href: '/certificates',
-    label: 'Certificates',
-    description: 'Verified digital credentials',
+    label: 'Certificates & Credentials',
+    description: 'Verified digital badges & certificates',
     icon: Award,
     color: 'text-amber-500 bg-amber-50',
     match: ['/certificates'],
+  },
+  {
+    href: '/coach?mode=resources',
+    label: 'Resource Library',
+    description: 'CV, Interview & Career guides',
+    icon: BookOpen,
+    color: 'text-teal-500 bg-teal-50',
+    match: ['/coach?mode=resources'],
   },
   {
     href: '/employer',

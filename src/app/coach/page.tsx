@@ -1,7 +1,6 @@
-'use client';
-
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, Suspense } from 'react';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import {
   Send,
   Sparkles,
@@ -20,7 +19,10 @@ import {
   GraduationCap,
   FileText,
   ArrowRight,
-  MoreHorizontal
+  MoreHorizontal,
+  Mic,
+  BookOpen,
+  X,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -35,6 +37,14 @@ interface ChatSession {
   createdAt: string;
   messages: Message[];
 }
+
+const INTERVIEW_FIELDS = [
+  { id: 'general', label: 'General / Entry-Level', icon: Target },
+  { id: 'retail', label: 'Retail & Support', icon: Briefcase },
+  { id: 'it', label: 'IT & Tech Support', icon: GraduationCap },
+  { id: 'sales', label: 'Sales & Biz Dev', icon: Lightbulb },
+  { id: 'admin', label: 'Admin & Operations', icon: FileText },
+];
 
 const STARTER_PROMPTS = [
   {
@@ -143,6 +153,17 @@ function CoachThinking() {
 }
 
 export default function AICareerCoachPage() {
+  return (
+    <Suspense fallback={<div className="h-[calc(100vh-4rem)] flex items-center justify-center text-xs font-bold text-slate-400">Loading Coach...</div>}>
+      <CoachContent />
+    </Suspense>
+  );
+}
+
+function CoachContent() {
+  const searchParams = useSearchParams();
+  const initialMode = searchParams.get('mode') || 'coach';
+
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [currentSessionId, setCurrentSessionId] = useState<string>('');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -150,12 +171,54 @@ export default function AICareerCoachPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [initialized, setInitialized] = useState(false);
+  const [selectedField, setSelectedField] = useState('general');
+  const [activeMode, setActiveMode] = useState<string>(initialMode);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Load sessions from local storage
+  // Load sessions and handle mode
   useEffect(() => {
+    if (initialMode === 'interview') {
+      const interviewSession: ChatSession = {
+        id: 'session-interview-' + Date.now(),
+        title: '🎯 STAR Mock Interview',
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        messages: [
+          {
+            role: 'assistant',
+            content: `### Welcome to STAR Mock Interview Prep! 🎯\n\nChoose your career track below, then answer **6 realistic interview questions**. I will evaluate each response with STAR-method feedback before moving to the next question!\n\n---\n\n#### 📌 **Question 1 of 6:**\n*"Tell me about yourself and what motivated you to pursue this career path."*`,
+          },
+        ],
+      };
+      setSessions([interviewSession]);
+      setCurrentSessionId(interviewSession.id);
+      setMessages(interviewSession.messages);
+      setActiveMode('interview');
+      setInitialized(true);
+      return;
+    }
+
+    if (initialMode === 'resources') {
+      const resourceSession: ChatSession = {
+        id: 'session-resource-' + Date.now(),
+        title: '📚 Resource Library',
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        messages: [
+          {
+            role: 'assistant',
+            content: `### 📚 Job AI Career Resource Library\n\nWelcome! Here are curated original guides written for your job search:\n\n1. **How to Write a CV That Gets Noticed** — Structure, action verbs, and ATS keywords\n2. **Answering "Tell Me About Yourself"** — Present → Past → Future formula\n3. **What to Wear and Bring to an Interview** — Professional dress code essentials\n4. **Salary Negotiation for Entry-Level Roles** — Know your market value\n5. **The STAR Method Masterclass** — Situation, Task, Action, Result\n\n*Type any topic above or ask a specific career question!*`,
+          },
+        ],
+      };
+      setSessions([resourceSession]);
+      setCurrentSessionId(resourceSession.id);
+      setMessages(resourceSession.messages);
+      setActiveMode('resources');
+      setInitialized(true);
+      return;
+    }
+
     try {
       const saved = localStorage.getItem('jobai_coach_sessions') || localStorage.getItem('pathfwd_coach_sessions');
       if (saved) {
@@ -171,6 +234,7 @@ export default function AICareerCoachPage() {
     } catch (e) {
       console.warn('Failed to load chat history:', e);
     }
+
     const newSession: ChatSession = {
       id: 'session-' + Date.now(),
       title: 'New Coaching Session',
@@ -181,7 +245,7 @@ export default function AICareerCoachPage() {
     setCurrentSessionId(newSession.id);
     setMessages([]);
     setInitialized(true);
-  }, []);
+  }, [initialMode]);
 
   // Save sessions on change
   const saveSessions = (updated: ChatSession[]) => {
@@ -260,17 +324,19 @@ export default function AICareerCoachPage() {
     }
 
     try {
-      const res = await fetch('/api/coach', {
+      const endpoint = activeMode === 'interview' ? '/api/coach/interview' : '/api/coach';
+      const body = activeMode === 'interview'
+        ? { field: selectedField, message: textToSend, sessionId: currentSessionId }
+        : { messages: newMessages, mode: activeMode };
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: newMessages,
-          mode: 'coach',
-        }),
+        body: JSON.stringify(body),
       });
 
       const data = await res.json();
-      const assistantText = data.reply || data.text || "I'm here to help with your career. What specific topic should we work on next?";
+      const assistantText = data.message?.content || data.reply || data.text || "I'm here to help with your career. What specific topic should we work on next?";
       
       const updatedMessages = [...newMessages, { role: 'assistant' as const, content: assistantText }];
       setMessages(updatedMessages);
@@ -413,6 +479,35 @@ export default function AICareerCoachPage() {
           </div>
         </div>
 
+        {/* Role Selector Bar (Active in STAR Mock Interview Mode) */}
+        {activeMode === 'interview' && (
+          <div className="px-4 py-2.5 bg-gradient-to-r from-purple-50 via-indigo-50 to-blue-50 border-b border-purple-200/60 shrink-0">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+              <span className="text-[10px] font-black uppercase text-purple-900 shrink-0 flex items-center gap-1">
+                <Mic className="w-3.5 h-3.5 text-purple-600" /> Track:
+              </span>
+              {INTERVIEW_FIELDS.map((f) => {
+                const Icon = f.icon;
+                const isSelected = selectedField === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    onClick={() => setSelectedField(f.id)}
+                    className={`px-3 py-1 rounded-xl text-xs font-bold transition shrink-0 flex items-center gap-1.5 ${
+                      isSelected
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'bg-white/80 hover:bg-white text-slate-700 border border-slate-200/60'
+                    }`}
+                  >
+                    <Icon className="w-3 h-3" />
+                    <span>{f.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Messages Stream */}
         <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-3 sm:py-6">
           <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
@@ -506,8 +601,8 @@ export default function AICareerCoachPage() {
           </div>
         </div>
 
-        {/* Input Bar - Sticky Bottom (Elevated on mobile to clear floating BottomNav) */}
-        <div className="px-3 sm:px-6 pt-2 sm:pt-3 pb-16 lg:pb-3 border-t border-slate-200/60 bg-white shrink-0">
+        {/* Input Bar - Flush on top of mobile floating BottomNav */}
+        <div className="px-3 sm:px-6 pt-2 sm:pt-3 pb-2 sm:pb-3 mb-14 lg:mb-0 border-t border-slate-200/60 bg-white shrink-0 shadow-lg lg:shadow-none">
           <div className="max-w-3xl mx-auto">
             <form
               onSubmit={(e) => {
