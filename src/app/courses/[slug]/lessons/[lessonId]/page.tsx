@@ -1,0 +1,420 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { 
+  BookOpen, 
+  CheckCircle2, 
+  ArrowLeft, 
+  ArrowRight, 
+  Award, 
+  Clock,
+  Menu,
+  X,
+  Bot,
+  Volume2,
+  VolumeX,
+  Languages,
+  PenLine,
+  Lock,
+  FileText
+} from 'lucide-react';
+import { LessonSkeleton } from '@/components/Skeleton';
+
+interface Lesson {
+  id: string;
+  title: string;
+  content: string;
+  order: number;
+  durationMinutes: number;
+}
+
+interface Course {
+  id: string;
+  slug: string;
+  title: string;
+  lessons: Lesson[];
+}
+
+export default function LessonReaderPage({ 
+  params 
+}: { 
+  params: { slug: string; lessonId: string } 
+}) {
+  const router = useRouter();
+  const [course, setCourse] = useState<Course | null>(null);
+  const [currentLesson, setCurrentLesson] = useState<Lesson | null>(null);
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
+  const [enrollment, setEnrollment] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [updatingProgress, setUpdatingProgress] = useState(false);
+  const [showCertificateModal, setShowCertificateModal] = useState(false);
+  const [certificateData, setCertificateData] = useState<any>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [ttsLang, setTtsLang] = useState<'en-US' | 'sw-KE'>('en-US');
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const [readingPage, setReadingPage] = useState(0);
+
+  useEffect(() => {
+    setReadingPage(0);
+  }, [params.lessonId]);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const res = await fetch(`/api/courses/${params.slug}`);
+        if (res.ok) {
+          const data = await res.json();
+          setCourse(data.course);
+          setEnrollment(data.enrollment);
+          setCompletedLessonIds(data.completedLessonIds || []);
+
+          const found = data.course?.lessons?.find((l: Lesson) => l.id === params.lessonId);
+          setCurrentLesson(found || data.course?.lessons?.[0] || null);
+        } else if (retryCount < 3) {
+          setTimeout(() => setRetryCount(c => c + 1), 1000);
+          return;
+        }
+      } catch (err) {
+        console.error('Error loading lesson:', err);
+        if (retryCount < 3) {
+          setTimeout(() => setRetryCount(c => c + 1), 1000);
+          return;
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
+  }, [params.slug, params.lessonId, retryCount]);
+
+  // TTS functions
+  const startSpeaking = () => {
+    if (!currentLesson?.content) return;
+    window.speechSynthesis.cancel();
+    const text = currentLesson.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = ttsLang;
+    utterance.rate = 0.9;
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    utteranceRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+    setSpeaking(true);
+  };
+
+  const stopSpeaking = () => {
+    window.speechSynthesis.cancel();
+    setSpeaking(false);
+  };
+
+  const toggleTts = () => {
+    if (speaking) {
+      stopSpeaking();
+    } else {
+      startSpeaking();
+    }
+  };
+
+  // Google Translate widget loader
+  useEffect(() => {
+    const addGoogleTranslate = () => {
+      if (document.getElementById('google-translate-script')) return;
+      const script = document.createElement('script');
+      script.id = 'google-translate-script';
+      script.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      script.async = true;
+      document.body.appendChild(script);
+
+      (window as any).googleTranslateElementInit = () => {
+        if (document.getElementById('google_translate_element')?.children.length === 0) {
+          new (window as any).google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'en,sw,fr,pt,ar,zh-CN,ha,yo,am,mg',
+            layout: (window as any).google.translate.TranslateElement.InlineLayout.SIMPLE,
+          }, 'google_translate_element');
+        }
+      };
+    };
+    addGoogleTranslate();
+  }, []);
+
+  if (loading) {
+    return <LessonSkeleton />;
+  }
+
+  if (!course || !currentLesson) {
+    return (
+      <div className="max-w-4xl mx-auto py-12 text-center space-y-4">
+        <h2 className="text-2xl font-extrabold text-gray-900">Lesson Not Found</h2>
+        <Link href={`/courses/${params.slug}`} className="inline-flex items-center gap-2 bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
+          Back to Course Overview
+        </Link>
+      </div>
+    );
+  }
+
+  // Check enrollment
+  if (!enrollment) {
+    return (
+      <div className="max-w-4xl mx-auto py-12 text-center space-y-4">
+        <Lock className="w-12 h-12 text-gray-400 mx-auto" />
+        <h2 className="text-2xl font-extrabold text-gray-900">Enroll to Access Lessons</h2>
+        <p className="text-xs text-gray-500">You need to enroll in this course before accessing lesson content.</p>
+        <Link href={`/courses/${params.slug}`} className="inline-flex items-center gap-2 bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
+          Go to Course Page &amp; Enroll
+        </Link>
+      </div>
+    );
+  }
+
+  const lessons = course.lessons;
+  const currentIndex = lessons.findIndex(l => l.id === currentLesson.id);
+  const prevLesson = currentIndex > 0 ? lessons[currentIndex - 1] : null;
+  const nextLesson = currentIndex < lessons.length - 1 ? lessons[currentIndex + 1] : null;
+
+  // Sequential access: check if previous lesson is completed
+  const prevLessonCompleted = currentIndex === 0 || completedLessonIds.includes(lessons[currentIndex - 1].id);
+  const isLocked = !prevLessonCompleted && currentIndex > 0;
+
+  if (isLocked) {
+    return (
+      <div className="max-w-4xl mx-auto py-12 text-center space-y-4">
+        <Lock className="w-12 h-12 text-amber-500 mx-auto" />
+        <h2 className="text-2xl font-extrabold text-gray-900">Lesson Locked</h2>
+        <p className="text-xs text-gray-500">Complete <strong>{lessons[currentIndex - 1].title}</strong> first to unlock this lesson.</p>
+        <Link href={`/courses/${params.slug}/lessons/${lessons[currentIndex - 1].id}`} className="inline-flex items-center gap-2 bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
+          <ArrowLeft className="w-4 h-4" />
+          Go to Previous Lesson
+        </Link>
+      </div>
+    );
+  }
+
+  const isCurrentCompleted = completedLessonIds.includes(currentLesson.id);
+
+  const handleToggleComplete = async () => {
+    const newStatus = !isCurrentCompleted;
+    
+    if (newStatus) {
+      setCompletedLessonIds(prev => [...prev, currentLesson.id]);
+    } else {
+      setCompletedLessonIds(prev => prev.filter(id => id !== currentLesson.id));
+    }
+    setUpdatingProgress(true);
+
+    try {
+      const res = await fetch('/api/courses/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          courseId: course.id,
+          lessonId: currentLesson.id,
+          completed: newStatus
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.isFinished && data.certificate) {
+          setCertificateData(data.certificate);
+          setShowCertificateModal(true);
+        } else if (newStatus) {
+          router.push(`/courses/${course.slug}/lessons/${currentLesson.id}/quiz`);
+        }
+      } else {
+        if (newStatus) {
+          setCompletedLessonIds(prev => prev.filter(id => id !== currentLesson.id));
+        } else {
+          setCompletedLessonIds(prev => [...prev, currentLesson.id]);
+        }
+      }
+    } catch (err) {
+      if (newStatus) {
+        setCompletedLessonIds(prev => prev.filter(id => id !== currentLesson.id));
+      } else {
+        setCompletedLessonIds(prev => [...prev, currentLesson.id]);
+      }
+      console.error('Error updating progress:', err);
+    } finally {
+      setUpdatingProgress(false);
+    }
+  };
+
+  // Split lesson into readable pages/sections
+  const getPages = (rawText: string) => {
+    if (!rawText) return [''];
+    const sections = rawText.split(/(?=<h[123]|<hr)/i).filter(s => s.trim().length > 0);
+    return sections.length > 0 ? sections : [rawText];
+  };
+
+  const pages = getPages(currentLesson.content);
+  const activeSection = pages[Math.min(readingPage, pages.length - 1)];
+
+  return (
+    <div className="max-w-7xl mx-auto space-y-6 py-2">
+      
+      {/* Top Header Breadcrumb Card - Soft Pastel Styling */}
+      <div className="flex items-center justify-between bg-gradient-to-r from-[#eaf2ff] via-[#f0f6ff] to-[#e1edff] p-4 rounded-[24px] border border-blue-200/70 shadow-xs">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            href={`/courses/${course.slug}`}
+            className="p-2 rounded-xl bg-white/80 hover:bg-white transition text-slate-700 shrink-0 border border-slate-200/60 shadow-xs"
+            title="Back to course overview"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+
+          <div className="min-w-0">
+            <span className="text-[10px] font-black text-blue-700 uppercase tracking-widest block truncate">
+              {course.title}
+            </span>
+            <h1 className="text-sm sm:text-base font-extrabold text-slate-900 truncate mt-0.5">
+              Module #{currentIndex + 1}: {currentLesson.title}
+            </h1>
+          </div>
+        </div>
+
+        {/* Mobile menu toggle */}
+        <button
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          className="lg:hidden p-2 rounded-xl bg-white/80 text-slate-700 border border-slate-200/60 shadow-xs"
+        >
+          {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        
+        {/* Main Lesson Content Reader Canvas (3 Cols) */}
+        <div className="lg:col-span-3 space-y-6">
+          <div className="bg-gradient-to-br from-[#f8fafc] via-white to-[#f1f5f9] rounded-[28px] border border-slate-200/90 shadow-sm overflow-hidden p-6 sm:p-8 space-y-6">
+            
+            {/* Toolbar: Section Indicator & Audio / Translation controls */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/60">
+              <div className="flex items-center gap-2">
+                <span className="px-3.5 py-1 rounded-full bg-blue-50 text-blue-900 text-xs font-black border border-blue-200 shadow-xs">
+                  Section {readingPage + 1} of {pages.length}
+                </span>
+                <span className="text-xs text-slate-500 font-bold hidden sm:inline">
+                  Module {currentIndex + 1} of {lessons.length}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={toggleTts}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-xs ${
+                    speaking 
+                      ? 'bg-amber-500 text-slate-950 animate-pulse' 
+                      : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {speaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                  <span>{speaking ? 'Stop Audio' : 'Listen'}</span>
+                </button>
+
+                <div id="google_translate_element" className="translate-wrapper text-xs" />
+              </div>
+            </div>
+
+            {/* Section Reader Canvas */}
+            <div 
+              className="prose prose-slate max-w-none text-slate-800 leading-relaxed space-y-4 text-sm sm:text-base min-h-[300px]"
+              dangerouslySetInnerHTML={{ __html: activeSection }}
+            />
+
+            {/* Section Navigation Bar */}
+            <div className="pt-6 border-t border-slate-200/60 flex items-center justify-between flex-wrap gap-3">
+              <button
+                onClick={() => setReadingPage(p => Math.max(0, p - 1))}
+                disabled={readingPage === 0}
+                className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 hover:bg-slate-50 disabled:opacity-40 transition flex items-center gap-1.5 shadow-xs"
+              >
+                <ArrowLeft className="w-4 h-4" /> Previous Section
+              </button>
+
+              {readingPage < pages.length - 1 ? (
+                <button
+                  onClick={() => setReadingPage(p => Math.min(pages.length - 1, p + 1))}
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm"
+                >
+                  Next Section <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  onClick={handleToggleComplete}
+                  disabled={updatingProgress}
+                  className={`px-5 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center gap-2 shadow-sm ${
+                    isCurrentCompleted
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                      : 'bg-blue-600 hover:bg-blue-500 text-white'
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{isCurrentCompleted ? 'Completed ✓ Take Quiz' : 'Mark Complete & Take Quiz →'}</span>
+                </button>
+              )}
+            </div>
+
+          </div>
+        </div>
+
+        {/* Course Curriculum Navigation Sidebar (1 Col) */}
+        <div className={`lg:block ${sidebarOpen ? 'block' : 'hidden'} space-y-4`}>
+          <div className="bg-white rounded-[28px] border border-slate-200/90 p-5 shadow-xs space-y-4">
+            <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-blue-600" />
+              Course Curriculum
+            </h3>
+
+            <div className="space-y-2">
+              {lessons.map((item, idx) => {
+                const isCurrent = item.id === currentLesson.id;
+                const isDone = completedLessonIds.includes(item.id);
+                const prevDone = idx === 0 || completedLessonIds.includes(lessons[idx - 1].id);
+                const locked = !prevDone && idx > 0;
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={locked ? '#' : `/courses/${course.slug}/lessons/${item.id}`}
+                    onClick={(e) => locked && e.preventDefault()}
+                    className={`p-3 rounded-2xl flex items-center justify-between text-xs font-extrabold transition border ${
+                      isCurrent
+                        ? 'bg-[#eaf2ff] border-blue-200 text-blue-900 shadow-xs'
+                        : isDone
+                        ? 'bg-[#e6f4f1] border-teal-200 text-teal-900'
+                        : locked
+                        ? 'bg-slate-50 border-slate-100 text-slate-400 cursor-not-allowed'
+                        : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 truncate">
+                      <span className="w-5 h-5 rounded-md bg-white/90 border flex items-center justify-center text-[10px] shrink-0">
+                        {idx + 1}
+                      </span>
+                      <span className="truncate">{item.title}</span>
+                    </div>
+
+                    {isDone ? (
+                      <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+                    ) : locked ? (
+                      <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    ) : (
+                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
