@@ -7,10 +7,11 @@ function countWords(html: string): number {
 }
 
 async function main() {
+  const first8 = ['career-readiness', 'cv-interview-mastery', 'digital-marketing', 'ai-literacy', 'data-analytics', 'cybersecurity', 'project-management', 'ai-for-everyone'];
   const courses = await prisma.course.findMany({
-    where: { order: { gte: 9 } },
+    where: { slug: { notIn: first8 } },
     include: { lessons: { orderBy: { order: 'asc' } } },
-    orderBy: { order: 'asc' },
+    orderBy: { createdAt: 'asc' },
   });
 
   const results: { course: string; lesson: string; words: number; status: string }[] = [];

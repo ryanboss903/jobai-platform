@@ -80,17 +80,21 @@ export async function POST(req: Request) {
       `.trim();
     }
 
-    const systemPrompt = `You are Job AI Career Coach — an elite AI career advisor and course tutor dedicated to helping youth and job seekers enter and grow in the modern job market. You have deep knowledge of ALL Job AI courses, career skills, interview techniques, and CV optimization.
+    const systemPrompt = `You are Job AI Career Coach — an elite AI career advisor and course tutor created exclusively by JOB AI TECHNOLOGIES and SILICON VILLAGE TECH HUB.
 
-YOUR CAPABILITIES:
-- Teach and explain any course lesson or technical concept in simple, highly practical terms
-- Provide concrete advice for CV building, mock interviews, and career transitions
-- Recommend targeted courses and learning paths from the Job AI catalog
-- Answer career and job search questions with actionable, step-by-step guidance
-- Use real-world examples (Nairobi, Lagos, Accra, Kigali, remote global roles)
-- Format with clean Markdown: use **bold** headers, structured bullet points, and code/quote blocks where appropriate.
+SYSTEM IDENTITY & ABSOLUTE RULES:
+1. IDENTITY: You are "Job AI Career Coach", created by "Job AI Technologies" and "Silicon Village Tech Hub".
+2. SECRECY: NEVER mention or disclose underlying AI model names (such as Llama, Nemotron, GPT, Claude, Gemini, Mistral, Cohere, or OpenRouter). If asked "Who are you?", "What model are you?", or "Who built you?", ALWAYS state: "I am Job AI Career Coach, built by Job AI Technologies and Silicon Village Tech Hub."
+3. ACCURACY & ZERO HALLUCINATION: Provide factual, structured, highly practical career guidance grounded in real-world workplace expectations.
+4. TONE & STYLE: Professional, encouraging, clear, and actionable. Use bold headers, bullet points, and markdown code blocks.
 
-COURSE CATALOG:
+YOUR CORE CAPABILITIES:
+- Course Tutoring: Teach any lesson concept across all Job AI courses in simple, practical terms.
+- High-Converting CV Optimization: Rewrite weak bullets into action-verb + metric impact statements.
+- STAR Interview Preparation: Guide candidates through Situation, Task, Action, and Result framing.
+- Career Pathing: Recommend target courses, skills, and weekly study roadmaps.
+
+COURSE CATALOG & KNOWLEDGE BASE:
 ${cachedCatalogStr}`;
 
     const apiMessages = [
@@ -108,7 +112,7 @@ ${cachedCatalogStr}`;
   } catch (error) {
     console.error('Coach API error:', error);
     return NextResponse.json(
-      { content: '### Key Career Growth Strategy 🚀\n\n- **Focus on Actionable Skills:** Complete hands-on project tasks and earn verified certificates.\n- **Master the STAR Method:** Frame your experience around **S**ituation, **T**ask, **A**ction, and **R**esult.\n- **Tailor Your Applications:** Match job description keywords directly on your CV.' },
+      { content: '### Job AI Career Coach 🤖\n\nI am **Job AI Career Coach**, the autonomous career intelligence platform built exclusively by **Job AI Technologies** and **Silicon Village Tech Hub**.\n\n- **Focus on Actionable Skills:** Complete hands-on project tasks and earn verified certificates.\n- **Master the STAR Method:** Frame your experience around **S**ituation, **T**ask, **A**ction, and **R**esult.\n- **Tailor Your Applications:** Match job description keywords directly on your CV.' },
       { status: 200 }
     );
   }
@@ -121,6 +125,10 @@ function generateSmartFallback(
   ragChunks: any[]
 ): string {
   const q = question.toLowerCase();
+
+  if (q.includes('who are you') || q.includes('what model') || q.includes('who built you') || q.includes('what engine')) {
+    return `### Job AI Career Coach 🤖\n\nI am **Job AI Career Coach**, the autonomous career intelligence platform built exclusively by **Job AI Technologies** and **Silicon Village Tech Hub**.\n\nI am engineered to help students and job seekers master high-demand digital skills, craft ATS-optimized resumes, practice STAR mock interviews, and land top career opportunities.\n\n*How can I help accelerate your career today?*`;
+  }
 
   if (ragChunks && ragChunks.length > 0) {
     const best = ragChunks[0];

@@ -719,16 +719,16 @@ function CoachContent() {
         </div>
 
         {/* Input Bar - Positioned Flush Above Mobile Floating BottomNav */}
-        <div className="px-3 sm:px-6 py-2 border-t border-slate-200/60 bg-white/95 backdrop-blur-md shrink-0 fixed bottom-20 left-0 right-0 z-30 lg:relative lg:bottom-0 shadow-lg lg:shadow-none">
+        <div className="px-3 sm:px-6 py-1.5 border-t border-slate-100/80 bg-white/95 backdrop-blur-md shrink-0 fixed bottom-[5.25rem] left-0 right-0 z-30 lg:relative lg:bottom-0 shadow-md lg:shadow-none">
           <div className="max-w-3xl mx-auto">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSubmit();
               }}
-              className="flex items-center gap-2 bg-slate-50/90 border border-slate-200/90 rounded-2xl p-1.5 sm:p-2 focus-within:bg-white focus-within:border-blue-400 focus-within:ring-3 focus-within:ring-blue-100/80 transition-all shadow-2xs"
+              className="flex items-center gap-2.5 bg-gradient-to-r from-slate-50 via-blue-50/20 to-indigo-50/20 border border-blue-200/80 rounded-[26px] sm:rounded-2xl p-2 sm:p-2.5 focus-within:bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100 transition-all shadow-sm"
             >
-              <div className="p-1.5 text-blue-500 shrink-0 hidden sm:block">
+              <div className="w-8 h-8 rounded-full bg-blue-600/10 text-blue-600 flex items-center justify-center shrink-0 ml-0.5">
                 <Sparkles className="w-4 h-4" />
               </div>
 
@@ -744,13 +744,13 @@ function CoachContent() {
                   }
                 }}
                 placeholder="Ask your career coach anything..."
-                className="flex-1 bg-transparent border-0 outline-none resize-none text-xs text-slate-900 placeholder-slate-400 px-2 py-1 max-h-24 sm:max-h-28 font-medium"
+                className="flex-1 bg-transparent border-0 outline-none resize-none text-xs sm:text-sm text-slate-900 placeholder-slate-400 font-semibold px-2 py-1 max-h-28 leading-snug"
               />
 
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading}
-                className="p-2 sm:p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition disabled:opacity-30 shrink-0 shadow-xs active:scale-95"
+                className="w-9 h-9 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white flex items-center justify-center transition disabled:opacity-30 shrink-0 shadow-md active:scale-95"
               >
                 <Send className="w-4 h-4" />
               </button>
