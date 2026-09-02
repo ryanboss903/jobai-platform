@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/nav/Navbar";
 import MobileNav from "@/components/nav/MobileNav";
 import Sidebar from "@/components/nav/Sidebar";
+import ShellDetector from "@/components/ShellDetector";
 import { ClerkProvider } from "@clerk/nextjs";
 
 export const metadata: Metadata = {
@@ -32,6 +33,3 @@ function AppShell({ children }: { children: React.ReactNode }) {
   // We detect homepage by checking if the path is "/" using a client component.
   return <ShellDetector>{children}</ShellDetector>;
 }
-
-// Client component to detect route and conditionally render shell
-import ShellDetector from "@/components/ShellDetector";

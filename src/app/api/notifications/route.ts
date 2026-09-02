@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { currentUser } from '@clerk/nextjs/server';
 
+export const dynamic = 'force-dynamic';
+
 // Simple in-app notification system using ChatSession as notification source
 // Notifications are generated from quiz scores, course completions, etc.
 

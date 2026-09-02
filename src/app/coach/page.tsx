@@ -338,7 +338,7 @@ function CoachContent() {
       });
 
       const data = await res.json();
-      const assistantText = data.message?.content || data.reply || data.text || "I'm here to help with your career. What specific topic should we work on next?";
+      const assistantText = data.content || data.message?.content || data.reply || data.text || "I'm here to help with your career. What specific topic should we work on next?";
       
       const updatedMessages = [...newMessages, { role: 'assistant' as const, content: assistantText }];
       setMessages(updatedMessages);

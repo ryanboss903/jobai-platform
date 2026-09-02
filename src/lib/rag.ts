@@ -25,8 +25,10 @@ export async function loadCourseChunks(): Promise<CourseChunk[]> {
 
   try {
     const courses = await prisma.course.findMany({
+      take: 10,
       include: {
         lessons: {
+          take: 3,
           orderBy: { order: 'asc' },
           select: {
             id: true,

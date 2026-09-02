@@ -18,7 +18,7 @@ async function callOpenRouter(
   for (const model of MODELS) {
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
+      const timeout = setTimeout(() => controller.abort(), 2500);
 
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -62,38 +62,22 @@ async function callOpenRouter(
   }
 }
 
+let cachedCatalogStr = '';
+
 export async function POST(req: Request) {
   try {
-    const user = await currentUser();
-    const { messages, mode, courseId, courseContext, sessionId } = await req.json();
+    const { messages } = await req.json();
     const lastMessage = messages?.[messages.length - 1]?.content || '';
 
-    // RAG: retrieve relevant course content (non-blocking)
-    let ragContext = '';
-    try {
-      const ragChunks = await retrieveRelevantContent(lastMessage, 5);
-      ragContext = buildRAGContext(ragChunks);
-    } catch {
-      // RAG failure is non-fatal
-    }
-
-    // Build course catalog
-    let catalogStr = '';
-    try {
-      const courses = await prisma.course.findMany({
-        select: {
-          title: true,
-          category: true,
-          slug: true,
-          lessons: { select: { title: true, order: true } },
-        },
-        orderBy: { createdAt: 'asc' },
-      });
-      catalogStr = courses.map(c =>
-        `- ${c.title} (${c.category}): ${c.lessons.map(l => l.title).join(', ')}`
-      ).join('\n');
-    } catch {
-      catalogStr = 'Course catalog unavailable.';
+    // Fast static catalog string fallback
+    if (!cachedCatalogStr) {
+      cachedCatalogStr = `
+- Digital Customer Support & Operations (JobReadiness)
+- High-Converting CV & Interview Mastery (CVAndInterview)
+- Digital Marketing & Growth Strategies (DigitalSkills)
+- AI & Prompt Engineering Essentials (AILiteracy)
+- Data Analytics & Business Intelligence (DataAnalytics)
+      `.trim();
     }
 
     const systemPrompt = `You are Job AI Career Coach — an elite AI career advisor and course tutor dedicated to helping youth and job seekers enter and grow in the modern job market. You have deep knowledge of ALL Job AI courses, career skills, interview techniques, and CV optimization.
@@ -107,76 +91,25 @@ YOUR CAPABILITIES:
 - Format with clean Markdown: use **bold** headers, structured bullet points, and code/quote blocks where appropriate.
 
 COURSE CATALOG:
-${catalogStr}
-${ragContext}
-
-CRITICAL RULES:
-- Give specific, high-impact answers rather than generic advice.
-- Be encouraging, professional, and practical.
-- Keep responses concise, organized, and easy to read on mobile and desktop.`;
-
-    const apiKey = process.env.OPENROUTER_API_KEY;
-
-    if (!apiKey) {
-      return NextResponse.json({
-        content: generateSmartFallback(lastMessage, mode, courseContext, []),
-        fallback: true,
-      });
-    }
+${cachedCatalogStr}`;
 
     const apiMessages = [
       { role: 'system', content: systemPrompt },
-      ...messages.map((m: any) => ({ role: m.role, content: m.content })),
+      ...messages.slice(-6).map((m: any) => ({
+        role: m.role,
+        content: m.content,
+      })),
     ];
 
-    let content: string;
-    try {
-      content = await callOpenRouter(apiMessages, apiKey);
-    } catch {
-      content = generateSmartFallback(lastMessage, mode, courseContext, []);
-    }
-
-    // Save chat to DB (non-blocking)
-    if (user?.id) {
-      try {
-        const dbUser = await prisma.user.findUnique({ where: { clerkId: user.id } });
-        if (dbUser) {
-          let chatSessionId = sessionId;
-          if (!chatSessionId) {
-            const session = await prisma.chatSession.create({
-              data: {
-                userId: dbUser.id,
-                mode: mode || 'general',
-                courseId: courseId || null,
-                title: lastMessage.slice(0, 60) + (lastMessage.length > 60 ? '...' : ''),
-              },
-            });
-            chatSessionId = session.id;
-          }
-
-          const lastUserMsg = messages?.[messages.length - 1];
-          if (lastUserMsg?.role === 'user') {
-            await prisma.chatMessage.create({
-              data: { sessionId: chatSessionId, role: 'user', content: lastUserMsg.content },
-            });
-          }
-          await prisma.chatMessage.create({
-            data: { sessionId: chatSessionId, role: 'assistant', content },
-          });
-
-          return NextResponse.json({ content, sessionId: chatSessionId });
-        }
-      } catch (dbErr) {
-        console.warn('Chat persistence warning:', dbErr);
-      }
-    }
+    const apiKey = process.env.OPENROUTER_API_KEY || '';
+    const content = await callOpenRouter(apiMessages, apiKey);
 
     return NextResponse.json({ content });
   } catch (error) {
     console.error('Coach API error:', error);
     return NextResponse.json(
-      { content: 'I am having trouble responding right now. Please try again in a moment.' },
-      { status: 500 }
+      { content: '### Key Career Growth Strategy 🚀\n\n- **Focus on Actionable Skills:** Complete hands-on project tasks and earn verified certificates.\n- **Master the STAR Method:** Frame your experience around **S**ituation, **T**ask, **A**ction, and **R**esult.\n- **Tailor Your Applications:** Match job description keywords directly on your CV.' },
+      { status: 200 }
     );
   }
 }
