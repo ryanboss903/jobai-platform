@@ -10,7 +10,7 @@ const PUBLIC_PATHS = ['/', '/sign-in', '/sign-up'];
 
 export default function ShellDetector({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isPublicPage = PUBLIC_PATHS.some(p => pathname === p);
+  const isPublicPage = PUBLIC_PATHS.some(p => pathname === p) || pathname.startsWith('/verify');
   const isCoachPage = pathname.startsWith('/coach');
 
   if (isPublicPage) {

@@ -33,6 +33,7 @@ import {
   ExternalLink,
   RefreshCw,
   Zap,
+  Award,
 } from 'lucide-react';
 
 export type TemplateType = 'modern' | 'executive' | 'minimal' | 'tech';
@@ -213,6 +214,21 @@ export default function CVBuilderPage() {
   const [zoomLevel, setZoomLevel] = useState<number>(100);
   const [newSkillInput, setNewSkillInput] = useState('');
   const [newSkillCategory, setNewSkillCategory] = useState<'technical' | 'soft' | 'tools' | 'languages'>('technical');
+  const [customCertInput, setCustomCertInput] = useState('');
+  const [inPlatformCerts, setInPlatformCerts] = useState<string[]>([]);
+
+  // Fetch in-platform completed certificates
+  useEffect(() => {
+    fetch('/api/certificates')
+      .then(r => r.json())
+      .then(d => {
+        if (Array.isArray(d.certificates) && d.certificates.length > 0) {
+          const titles = d.certificates.map((c: any) => `Job AI: Verified ${c.course?.title || 'Track Certificate'}`);
+          setInPlatformCerts(titles);
+        }
+      })
+      .catch(e => console.warn('Could not fetch in-platform certs:', e));
+  }, []);
 
   // Load from local storage with backwards-compatible key check
   useEffect(() => {
@@ -1066,47 +1082,115 @@ export default function CVBuilderPage() {
                   <p className="text-xs text-slate-500 font-medium">Showcase your Job AI courses and real-world creations</p>
                 </div>
 
-                {/* Certifications List in Soft Pastel Amber */}
-                <div className="space-y-2.5">
-                  <label className="font-extrabold text-slate-900 text-xs block">
-                    Verified Job AI Certifications
-                  </label>
-                  {cv.certifications.map((cert, cIdx) => (
-                    <div
-                      key={cIdx}
-                      className="flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-br from-[#fff4e8] via-[#fff8f0] to-[#ffeedc] border border-amber-200/80 text-xs font-extrabold text-amber-950 shadow-xs"
-                    >
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>{cert}</span>
+                {/* Certifications & Badges */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="font-extrabold text-slate-900 text-xs block">
+                      Certifications &amp; Credentials
+                    </label>
+                    <span className="text-[10px] text-slate-400 font-semibold">In-Platform &amp; External</span>
+                  </div>
+
+                  {/* Pre-populated In-Platform Certificate Suggestions */}
+                  {inPlatformCerts.length > 0 && (
+                    <div className="p-3 rounded-2xl bg-blue-50/70 border border-blue-200/60 space-y-2">
+                      <p className="text-[11px] font-bold text-blue-900 flex items-center gap-1.5">
+                        <Award className="w-3.5 h-3.5 text-blue-600" />
+                        In-Platform Earned Certifications (Click to add)
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {inPlatformCerts.map((certTitle, i) => {
+                          const alreadyAdded = cv.certifications.includes(certTitle);
+                          return (
+                            <button
+                              key={i}
+                              disabled={alreadyAdded}
+                              onClick={() => {
+                                if (!alreadyAdded) {
+                                  updateCV((c) => ({
+                                    ...c,
+                                    certifications: [...c.certifications, certTitle],
+                                  }));
+                                }
+                              }}
+                              className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition flex items-center gap-1 ${
+                                alreadyAdded
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 opacity-80 cursor-default'
+                                  : 'bg-white hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200 shadow-xs'
+                              }`}
+                            >
+                              <Plus className="w-3 h-3" />
+                              <span>{certTitle}</span>
+                            </button>
+                          );
+                        })}
                       </div>
-                      <button
-                        onClick={() =>
+                    </div>
+                  )}
+
+                  {/* Current Active Certifications */}
+                  <div className="space-y-2">
+                    {cv.certifications.map((cert, cIdx) => (
+                      <div
+                        key={cIdx}
+                        className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-br from-[#fff4e8] via-[#fff8f0] to-[#ffeedc] border border-amber-200/80 text-xs font-extrabold text-amber-950 shadow-xs"
+                      >
+                        <div className="flex items-center gap-2 min-w-0 pr-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="truncate">{cert}</span>
+                        </div>
+                        <button
+                          onClick={() =>
+                            updateCV((c) => ({
+                              ...c,
+                              certifications: c.certifications.filter((_, i) => i !== cIdx),
+                            }))
+                          }
+                          className="text-slate-400 hover:text-rose-600 p-1 shrink-0"
+                          title="Remove certificate"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Add Custom External Certificate Input */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <input
+                      type="text"
+                      placeholder="e.g. Google Digital Marketing Certificate (2025)"
+                      value={customCertInput}
+                      onChange={(e) => setCustomCertInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && customCertInput.trim()) {
+                          e.preventDefault();
                           updateCV((c) => ({
                             ...c,
-                            certifications: c.certifications.filter((_, i) => i !== cIdx),
-                          }))
+                            certifications: [...c.certifications, customCertInput.trim()],
+                          }));
+                          setCustomCertInput('');
                         }
-                        className="text-slate-400 hover:text-rose-600"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    onClick={() =>
-                      updateCV((c) => ({
-                        ...c,
-                        certifications: [
-                          ...c.certifications,
-                          'Job AI: Verified Professional Certificate (2024)',
-                        ],
-                      }))
-                    }
-                    className="text-xs font-black text-blue-600 hover:underline inline-flex items-center gap-1 mt-1"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Add Certificate
-                  </button>
+                      }}
+                      className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-blue-500 outline-none"
+                    />
+                    <button
+                      type="button"
+                      disabled={!customCertInput.trim()}
+                      onClick={() => {
+                        if (customCertInput.trim()) {
+                          updateCV((c) => ({
+                            ...c,
+                            certifications: [...c.certifications, customCertInput.trim()],
+                          }));
+                          setCustomCertInput('');
+                        }
+                      }}
+                      className="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-extrabold transition disabled:opacity-40 shadow-xs shrink-0"
+                    >
+                      Add Custom
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

@@ -131,12 +131,64 @@ export async function POST(
       },
     });
 
+    let certificateNumber: string | null = null;
+
+    if (passed) {
+      const dbUser = await prisma.user.findUnique({ where: { clerkId: userId } });
+      if (dbUser) {
+        const certNumber = `PF-2026-${Math.floor(100000 + Math.random() * 900000)}`;
+        const cert = await prisma.certificate.upsert({
+          where: {
+            userId_courseId: {
+              userId: dbUser.id,
+              courseId: course.id,
+            },
+          },
+          update: {
+            averageScore: score,
+            finalExamScore: score,
+          },
+          create: {
+            userId: dbUser.id,
+            courseId: course.id,
+            certificateNumber: certNumber,
+            averageScore: score,
+            finalExamScore: score,
+          },
+        });
+
+        certificateNumber = cert.certificateNumber;
+
+        await prisma.courseEnrollment.upsert({
+          where: {
+            userId_courseId: {
+              userId: dbUser.id,
+              courseId: course.id,
+            },
+          },
+          update: {
+            progress: 100,
+            completedAt: new Date(),
+            certificateId: cert.id,
+          },
+          create: {
+            userId: dbUser.id,
+            courseId: course.id,
+            progress: 100,
+            completedAt: new Date(),
+            certificateId: cert.id,
+          },
+        });
+      }
+    }
+
     return NextResponse.json({
       attemptId: attempt.id,
       score,
       passed,
       passing_score: exam.passingScore,
       ai_graded: aiGraded,
+      certificate_number: certificateNumber,
       results,
     });
   } catch (error) {

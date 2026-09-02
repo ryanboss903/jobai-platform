@@ -14,6 +14,8 @@ const isPublicRoute = createRouteMatcher([
   '/courses',
   '/courses/(.*)',
   '/student/cv',
+  '/verify(.*)',
+  '/api/verify(.*)',
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
