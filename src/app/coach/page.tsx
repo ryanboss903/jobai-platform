@@ -580,13 +580,7 @@ function CoachContent() {
             </div>
             
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-xs sm:text-sm font-black text-slate-900 truncate">Job AI Career Coach</h1>
-                <span className="flex items-center gap-1 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Online
-                </span>
-              </div>
+              <h1 className="text-xs sm:text-sm font-black text-slate-900 truncate">Job AI Career Coach</h1>
             </div>
           </div>
 
@@ -632,7 +626,7 @@ function CoachContent() {
         )}
 
         {/* Messages Stream */}
-        <div className="flex-1 overflow-y-auto px-3 sm:px-6 pt-3 sm:pt-6 pb-32 lg:pb-6">
+        <div className="flex-1 overflow-y-auto px-3 sm:px-6 pt-3 sm:pt-6 pb-44 lg:pb-6">
           <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
             {messages.length === 0 ? (
               <div className="py-6 sm:py-16 text-center space-y-5 sm:space-y-8">
@@ -725,7 +719,7 @@ function CoachContent() {
         </div>
 
         {/* Input Bar - Positioned Flush Above Mobile Floating BottomNav */}
-        <div className="px-3 sm:px-6 py-2 border-t border-slate-200/60 bg-white/95 backdrop-blur-md shrink-0 fixed bottom-14 left-0 right-0 z-30 lg:relative lg:bottom-0 shadow-lg lg:shadow-none">
+        <div className="px-3 sm:px-6 py-2 border-t border-slate-200/60 bg-white/95 backdrop-blur-md shrink-0 fixed bottom-20 left-0 right-0 z-30 lg:relative lg:bottom-0 shadow-lg lg:shadow-none">
           <div className="max-w-3xl mx-auto">
             <form
               onSubmit={(e) => {
