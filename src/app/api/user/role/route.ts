@@ -6,14 +6,21 @@ export async function POST(req: Request) {
   try {
     const user = await currentUser();
     const body = await req.json();
-    const { role, targetRole, experienceLevel, learningGoal, companyName, industry } = body;
+    const {
+      role,
+      targetRole,
+      skills,
+      onboardingData,
+      companyName,
+      industry,
+      bio,
+    } = body;
 
     const validRole = role === 'EMPLOYER' ? 'EMPLOYER' : role === 'ADMIN' ? 'ADMIN' : 'STUDENT';
     const clerkId = user?.id || `dev_user_${Date.now()}`;
     const email = user?.emailAddresses[0]?.emailAddress || body.email || `user_${Date.now()}@example.com`;
     const name = `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || body.name || 'Job AI Learner';
 
-    // 1. Persist directly into Prisma User database row
     const dbUser = await prisma.user.upsert({
       where: { clerkId },
       update: {
@@ -22,6 +29,9 @@ export async function POST(req: Request) {
         email,
         onboarded: true,
         targetRole: targetRole || companyName || industry || null,
+        bio: bio || null,
+        skills: skills || null,
+        onboardingData: onboardingData || body || null,
       },
       create: {
         clerkId,
@@ -30,10 +40,12 @@ export async function POST(req: Request) {
         email,
         onboarded: true,
         targetRole: targetRole || companyName || industry || null,
+        bio: bio || null,
+        skills: skills || null,
+        onboardingData: onboardingData || body || null,
       },
     });
 
-    // 2. Sync to Clerk Public Metadata if Clerk user session exists
     if (user?.id) {
       try {
         const client = await clerkClient();
@@ -44,7 +56,7 @@ export async function POST(req: Request) {
           },
         });
       } catch (clerkErr) {
-        console.warn("Clerk metadata update warning:", clerkErr);
+        console.warn('Clerk metadata update warning:', clerkErr);
       }
     }
 
@@ -54,7 +66,7 @@ export async function POST(req: Request) {
       user: dbUser,
     });
   } catch (error) {
-    console.error("Failed to save user role:", error);
-    return NextResponse.json({ error: "Failed to persist user role" }, { status: 500 });
+    console.error('Failed to save user role:', error);
+    return NextResponse.json({ error: 'Failed to persist user role' }, { status: 500 });
   }
 }

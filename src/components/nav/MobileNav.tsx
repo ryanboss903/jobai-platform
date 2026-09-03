@@ -6,10 +6,10 @@ import { usePathname } from 'next/navigation';
 import { BookOpen, Bot, Briefcase, LayoutDashboard, Award } from 'lucide-react';
 
 const navItems = [
-  { href: '/student', label: 'Home', icon: LayoutDashboard, match: ['/student', '/employer', '/admin'] },
+  { href: '/student', label: 'Home', icon: LayoutDashboard, match: ['/student', '/admin'] },
   { href: '/courses', label: 'Courses', icon: BookOpen, match: ['/courses'] },
   { href: '/coach', label: 'Coach', icon: Bot, match: ['/coach'] },
-  { href: '/jobs', label: 'Jobs', icon: Briefcase, match: ['/jobs'] },
+  { href: '/student/jobs', label: 'Jobs', icon: Briefcase, match: ['/student/jobs', '/jobs'] },
   { href: '/certificates', label: 'Certs', icon: Award, match: ['/certificates'] },
 ];
 

@@ -49,6 +49,22 @@ const stats = [
 export default function HomePage() {
   const { isSignedIn } = useAuth();
   const router = useRouter();
+  const [dashboardUrl, setDashboardUrl] = React.useState('/student');
+
+  React.useEffect(() => {
+    if (isSignedIn) {
+      fetch('/api/user/me')
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.user?.role === 'EMPLOYER') {
+            setDashboardUrl('/employer');
+          } else {
+            setDashboardUrl('/student');
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isSignedIn]);
 
   return (
     <div className="min-h-screen">
@@ -64,7 +80,7 @@ export default function HomePage() {
           <div className="flex items-center gap-3">
             {isSignedIn ? (
               <Link
-                href="/student"
+                href={dashboardUrl}
                 className="h-9 px-5 rounded-lg bg-gray-900 text-white text-sm font-semibold hover:bg-gray-800 transition inline-flex items-center gap-2"
               >
                 Dashboard

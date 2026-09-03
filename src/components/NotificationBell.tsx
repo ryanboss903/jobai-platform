@@ -2,9 +2,19 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Bell, CheckCircle2, XCircle, Award, Trophy, X } from 'lucide-react';
+import {
+  Bell,
+  CheckCircle2,
+  XCircle,
+  Award,
+  Trophy,
+  Briefcase,
+  AlertCircle,
+  X,
+  ChevronRight,
+} from 'lucide-react';
 
-interface Notification {
+interface NotificationItem {
   id: string;
   type: string;
   title: string;
@@ -15,17 +25,27 @@ interface Notification {
 }
 
 export default function NotificationBell() {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const ref = useRef<HTMLDivElement>(null);
 
+  const fetchNotifications = async () => {
+    try {
+      const res = await fetch('/api/notifications');
+      if (res.ok) {
+        const data = await res.json();
+        setNotifications(data.notifications || []);
+      }
+    } catch (err) {
+      console.error('Failed to load notifications:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetch('/api/notifications')
-      .then(r => r.json())
-      .then(d => setNotifications(d.notifications || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    fetchNotifications();
   }, []);
 
   useEffect(() => {
@@ -38,16 +58,44 @@ export default function NotificationBell() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const handleNotificationClick = async (n: NotificationItem) => {
+    setOpen(false);
+    if (!n.read) {
+      setNotifications((prev) =>
+        prev.map((item) => (item.id === n.id ? { ...item, read: true } : item))
+      );
+      try {
+        await fetch('/api/notifications', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notificationId: n.id }),
+        });
+      } catch (err) {
+        console.error('Failed to mark notification read:', err);
+      }
+    }
+  };
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'quiz_passed': return <Trophy className="w-4 h-4 text-emerald-500" />;
-      case 'quiz_failed': return <XCircle className="w-4 h-4 text-amber-500" />;
-      case 'exam_passed': return <CheckCircle2 className="w-4 h-4 text-emerald-500" />;
-      case 'exam_failed': return <XCircle className="w-4 h-4 text-red-500" />;
-      case 'certificate_issued': return <Award className="w-4 h-4 text-blue-500" />;
-      default: return <Bell className="w-4 h-4 text-gray-400" />;
+      case 'application_status':
+        return <Briefcase className="w-4 h-4 text-blue-600" />;
+      case 'job_closed':
+        return <AlertCircle className="w-4 h-4 text-amber-600" />;
+      case 'quiz_passed':
+        return <Trophy className="w-4 h-4 text-emerald-500" />;
+      case 'quiz_failed':
+        return <XCircle className="w-4 h-4 text-amber-500" />;
+      case 'exam_passed':
+        return <CheckCircle2 className="w-4 h-4 text-emerald-500" />;
+      case 'exam_failed':
+        return <XCircle className="w-4 h-4 text-rose-500" />;
+      case 'certificate_issued':
+        return <Award className="w-4 h-4 text-blue-500" />;
+      default:
+        return <Bell className="w-4 h-4 text-slate-400" />;
     }
   };
 
@@ -55,41 +103,52 @@ export default function NotificationBell() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="relative p-2 rounded-lg hover:bg-gray-100 transition text-gray-500 hover:text-gray-700"
+        className="relative flex items-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 transition text-slate-600 hover:text-slate-900"
+        title="Notifications"
       >
         <Bell className="w-[18px] h-[18px]" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-brand-500 rounded-full border-2 border-white" />
+          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-blue-600 rounded-full ring-2 ring-white" />
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-200 z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-            <h3 className="font-bold text-gray-900 text-sm">Notifications</h3>
+        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200/80 z-50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-indigo-50/50">
+            <div className="flex items-center gap-2">
+              <Bell className="w-4 h-4 text-indigo-600" />
+              <h3 className="font-extrabold text-slate-900 text-sm">Notifications</h3>
+            </div>
             {unreadCount > 0 && (
-              <span className="text-xs text-brand-600 font-semibold">{unreadCount} new</span>
+              <span className="text-[10px] font-black text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                {unreadCount} new
+              </span>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto">
+          <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
             {loading ? (
-              <div className="py-8 text-center text-gray-400 text-sm">Loading...</div>
+              <div className="py-8 text-center text-slate-400 text-xs font-bold">Loading updates...</div>
             ) : notifications.length === 0 ? (
-              <div className="py-8 text-center text-gray-400 text-sm">No notifications yet</div>
+              <div className="py-8 text-center text-slate-400 text-xs font-bold">No notifications yet</div>
             ) : (
-              notifications.map(n => (
+              notifications.map((n) => (
                 <Link
                   key={n.id}
                   href={n.link || '#'}
-                  onClick={() => setOpen(false)}
-                  className="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition border-b border-gray-50 last:border-0"
+                  onClick={() => handleNotificationClick(n)}
+                  className={`flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition ${
+                    !n.read ? 'bg-blue-50/40' : ''
+                  }`}
                 >
-                  <div className="mt-0.5">{getIcon(n.type)}</div>
+                  <div className="mt-0.5 p-1.5 rounded-lg bg-slate-100/80 shrink-0">{getIcon(n.type)}</div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-900">{n.title}</p>
-                    <p className="text-xs text-gray-500 truncate">{n.message}</p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <p className="text-xs font-extrabold text-slate-900 truncate">{n.title}</p>
+                      {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />}
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-snug line-clamp-2 mt-0.5 font-medium">{n.message}</p>
+                    <p className="text-[10px] text-slate-400 mt-1 font-semibold">
                       {new Date(n.createdAt).toLocaleDateString()}
                     </p>
                   </div>

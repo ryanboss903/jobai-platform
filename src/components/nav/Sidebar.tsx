@@ -24,7 +24,7 @@ const mainNavItems = [
     href: '/student',
     label: 'Home',
     icon: LayoutDashboard,
-    match: ['/student', '/employer', '/admin'],
+    match: ['/student', '/admin'],
   },
   {
     href: '/courses',
@@ -39,10 +39,10 @@ const mainNavItems = [
     match: ['/coach'],
   },
   {
-    href: '/jobs',
+    href: '/student/jobs',
     label: 'Jobs',
     icon: Briefcase,
-    match: ['/jobs'],
+    match: ['/student/jobs', '/jobs'],
   },
 ];
 
@@ -52,6 +52,12 @@ const moreNavItems = [
     label: 'CV Builder',
     icon: FileText,
     match: ['/student/cv'],
+  },
+  {
+    href: '/student/applications',
+    label: 'My Applications',
+    icon: Briefcase,
+    match: ['/student/applications'],
   },
   {
     href: '/coach?mode=interview',

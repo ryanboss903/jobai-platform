@@ -555,7 +555,7 @@ function CoachContent() {
       <div className="flex-1 flex flex-col min-w-0 bg-gradient-to-b from-[#f7f9fc] via-[#fafbfd] to-white">
         
         {/* Top Bar */}
-        <div className="px-3 sm:px-6 py-2.5 border-b border-slate-200/60 flex items-center justify-between bg-white/90 backdrop-blur-md shrink-0 z-20">
+        <div className="px-3 sm:px-6 py-2.5 border-b border-slate-200/60 flex items-center justify-between bg-white/90 backdrop-blur-md shrink-0 sticky top-0 z-20">
           <div className="flex items-center gap-2.5">
             {/* Mobile History Drawer Toggle */}
             <button

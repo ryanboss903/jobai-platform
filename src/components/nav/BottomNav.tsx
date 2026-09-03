@@ -24,7 +24,7 @@ const mainNavItems = [
   { href: '/student', label: 'Home', icon: Home, match: ['/student'] },
   { href: '/courses', label: 'Courses', icon: BookOpen, match: ['/courses'] },
   { href: '/coach', label: 'Coach', icon: Sparkles, match: ['/coach'], highlight: true },
-  { href: '/jobs', label: 'Jobs', icon: Briefcase, match: ['/jobs'] },
+  { href: '/student/jobs', label: 'Jobs', icon: Briefcase, match: ['/student/jobs', '/jobs'] },
 ];
 
 const moreItems = [
@@ -36,6 +36,14 @@ const moreItems = [
     badge: 'Pro',
     color: 'text-blue-500 bg-blue-50',
     match: ['/student/cv'],
+  },
+  {
+    href: '/student/applications',
+    label: 'My Applications',
+    description: 'Track your application status',
+    icon: Briefcase,
+    color: 'text-emerald-500 bg-emerald-50',
+    match: ['/student/applications'],
   },
   {
     href: '/coach?mode=interview',

@@ -4,9 +4,6 @@ import { currentUser } from '@clerk/nextjs/server';
 
 export const dynamic = 'force-dynamic';
 
-// Simple in-app notification system using ChatSession as notification source
-// Notifications are generated from quiz scores, course completions, etc.
-
 export async function GET() {
   try {
     const user = await currentUser();
@@ -25,11 +22,30 @@ export async function GET() {
       link?: string;
     }> = [];
 
-    // Get recent quiz attempts → notifications
+    // 1. Fetch real Notification records from DB (e.g. application status change, saved job closed)
+    const dbNotifications = await prisma.notification.findMany({
+      where: { userId: dbUser.id },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
+
+    for (const n of dbNotifications) {
+      notifications.push({
+        id: n.id,
+        type: n.type,
+        title: n.title || 'Notification',
+        message: n.message,
+        read: n.isRead,
+        createdAt: n.createdAt.toISOString(),
+        link: n.link || undefined,
+      });
+    }
+
+    // 2. On-the-fly quiz attempts
     const recentAttempts = await prisma.quizAttempt.findMany({
       where: { userId: dbUser.id },
       orderBy: { createdAt: 'desc' },
-      take: 10,
+      take: 5,
       include: {
         quiz: {
           include: {
@@ -55,33 +71,7 @@ export async function GET() {
       });
     }
 
-    // Get recent final exam attempts
-    const recentExams = await prisma.finalExamAttempt.findMany({
-      where: { userId: dbUser.id },
-      orderBy: { createdAt: 'desc' },
-      take: 5,
-      include: {
-        exam: {
-          include: {
-            course: { select: { slug: true, title: true } },
-          },
-        },
-      },
-    });
-
-    for (const exam of recentExams) {
-      notifications.push({
-        id: `exam-${exam.id}`,
-        type: exam.passed ? 'exam_passed' : 'exam_failed',
-        title: exam.passed ? 'Final Exam Passed!' : 'Final Exam Not Passed',
-        message: `You scored ${exam.score}% on "${exam.exam.course.title}"`,
-        read: false,
-        createdAt: exam.createdAt.toISOString(),
-        link: `/courses/${exam.exam.course.slug}`,
-      });
-    }
-
-    // Get certificates
+    // 3. Certificates
     const certs = await prisma.certificate.findMany({
       where: { userId: dbUser.id },
       orderBy: { issuedAt: 'desc' },
@@ -103,12 +93,38 @@ export async function GET() {
       });
     }
 
-    // Sort by date
+    // Sort by date descending
     notifications.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-    return NextResponse.json({ notifications: notifications.slice(0, 20) });
+    return NextResponse.json({ notifications: notifications.slice(0, 25) });
   } catch (error) {
     console.error('Fetch notifications error:', error);
     return NextResponse.json({ notifications: [] });
+  }
+}
+
+// PATCH /api/notifications — Mark notification as read
+export async function PATCH(req: Request) {
+  try {
+    const user = await currentUser();
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { notificationId } = await req.json();
+    if (!notificationId) {
+      return NextResponse.json({ error: 'Notification ID required' }, { status: 400 });
+    }
+
+    // If it's a real DB notification (not synthetic quiz/cert ID)
+    if (!notificationId.startsWith('quiz-') && !notificationId.startsWith('cert-') && !notificationId.startsWith('exam-')) {
+      await prisma.notification.update({
+        where: { id: notificationId },
+        data: { isRead: true },
+      });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Mark read error:', error);
+    return NextResponse.json({ error: 'Failed to update notification' }, { status: 500 });
   }
 }
