@@ -1,104 +1,111 @@
 'use client';
 
 import React from 'react';
-import { SignIn } from "@clerk/nextjs";
-import { GraduationCap, BookOpen, Bot, Award, ArrowRight } from "lucide-react";
+import { SignIn } from '@clerk/nextjs';
+import { GraduationCap, BookOpen, Bot, Award, Target, Zap, Shield, CheckCircle2 } from 'lucide-react';
 
 export default function SignInPage() {
   return (
-    <div className="min-h-screen flex">
-      {/* Left - Branding */}
-      <div className="hidden lg:flex lg:w-[45%] bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 relative overflow-hidden flex-col justify-between px-14 py-14">
-        {/* Subtle grid pattern */}
-        <div className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-            backgroundSize: '48px 48px',
-          }}
-        />
-        {/* Soft glow */}
-        <div className="absolute top-1/4 -left-20 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-0 w-60 h-60 bg-indigo-500/8 rounded-full blur-3xl" />
-
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/5">
-              <GraduationCap className="w-5 h-5 text-blue-400" />
-            </div>
-            <span className="text-sm font-semibold text-white/90 tracking-wide">Job AI</span>
+    <div className="min-h-screen bg-gradient-to-br from-[#eaf2ff] via-[#f0f6ff] to-[#f4f0fb] flex flex-col justify-between p-4 sm:p-8">
+      {/* Top Navbar */}
+      <div className="max-w-6xl w-full mx-auto flex items-center justify-between py-2">
+        <div className="flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 font-black text-lg">
+            <GraduationCap className="w-5 h-5" />
           </div>
+          <span className="text-xl font-black text-slate-900 tracking-tight">Job AI</span>
         </div>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-black border border-blue-200">
+          <Shield className="w-3.5 h-3.5 text-blue-600" />
+          <span>Silicon Village Tech Hub</span>
+        </div>
+      </div>
 
-        <div className="relative z-10 space-y-8">
-          <div className="space-y-4">
-            <h1 className="text-[2.75rem] leading-[1.1] font-bold text-white tracking-tight">
-              Start your career
-              <br />
-              <span className="text-blue-400">with confidence</span>
+      {/* Main Content Grid */}
+      <div className="max-w-5xl w-full mx-auto my-auto py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Left Branding Card */}
+        <div className="lg:col-span-6 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-blue-200/80 text-blue-900 text-xs font-black shadow-xs">
+            <Zap className="w-3.5 h-3.5 text-blue-600" />
+            <span>AI-Powered Career &amp; Job Platform</span>
+          </div>
+
+          <div className="space-y-3">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.15]">
+              Welcome Back to <br />
+              <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                Job AI Platform
+              </span>
             </h1>
-            <p className="text-[15px] text-blue-200/60 max-w-sm leading-relaxed">
-              Free courses, verified certificates, and AI career coaching to get you job-ready.
+            <p className="text-sm sm:text-base font-medium text-slate-600 leading-relaxed max-w-md">
+              Access your personalized course progress, verified certificates, AI career coaching, and 1-click job matching.
             </p>
           </div>
 
-          <div className="space-y-3.5">
+          {/* Soft Pastel Feature Pills */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             {[
-              { icon: BookOpen, text: "12+ industry-relevant courses", sub: "Career prep, tech skills, and more" },
-              { icon: Bot, text: "AI Career Coach, 24/7", sub: "CV review, interview prep, course guidance" },
-              { icon: Award, text: "Verified certificates", sub: "Shareable credentials for your portfolio" },
-            ].map((item, i) => (
-              <div key={i} className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-white/[0.06] flex items-center justify-center shrink-0 mt-0.5 border border-white/[0.04]">
-                  <item.icon className="w-4 h-4 text-blue-400/80" />
+              { icon: BookOpen, title: 'Interactive Courses', desc: '12+ industry programs' },
+              { icon: Bot, title: 'AI Career Coach', desc: '24/7 personalized guidance' },
+              { icon: Award, title: 'Verified Certificates', desc: 'Shareable credentials' },
+              { icon: Target, title: 'Smart Job Matching', desc: '1-click direct applications' },
+            ].map((feat, i) => (
+              <div
+                key={i}
+                className="p-3.5 rounded-2xl bg-white/80 border border-blue-100/80 shadow-2xs flex items-start gap-3"
+              >
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 font-bold">
+                  <feat.icon className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-white/90">{item.text}</p>
-                  <p className="text-xs text-blue-200/40 mt-0.5">{item.sub}</p>
+                  <h4 className="text-xs font-extrabold text-slate-900">{feat.title}</h4>
+                  <p className="text-[11px] font-medium text-slate-500">{feat.desc}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative z-10">
-          <p className="text-xs text-blue-200/25">
-            &copy; {new Date().getFullYear()} Job AI. All rights reserved.
-          </p>
+        {/* Right Soft Pastel Auth Card */}
+        <div className="lg:col-span-6 flex justify-center">
+          <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-white/90 backdrop-blur-md border border-blue-200/80 shadow-xl shadow-blue-500/5 space-y-6">
+            <div className="space-y-1.5 text-center">
+              <h2 className="text-2xl font-black text-slate-900 tracking-tight">Sign In to Your Account</h2>
+              <p className="text-xs font-semibold text-slate-500">
+                Enter your details or log in via social providers
+              </p>
+            </div>
+
+            <div className="flex justify-center">
+              <SignIn
+                routing="path"
+                path="/sign-in"
+                signUpUrl="/sign-up"
+                fallbackRedirectUrl="/student"
+                appearance={{
+                  elements: {
+                    rootBox: 'w-full flex justify-center',
+                    card: 'w-full shadow-none p-0 border-none bg-transparent',
+                    socialButtonsBlockButton:
+                      'bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 font-extrabold text-xs rounded-xl py-2.5 transition',
+                    formButtonPrimary:
+                      'bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl py-3 shadow-md shadow-blue-500/20 transition',
+                    formFieldInput:
+                      'bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition font-medium',
+                    footerActionLink: 'text-blue-600 hover:text-blue-700 font-extrabold text-xs',
+                  },
+                }}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Right - Sign In Form */}
-      <div className="flex-1 flex items-center justify-center px-6 sm:px-10 bg-white">
-        <div className="w-full max-w-[380px] space-y-8">
-          {/* Mobile Logo */}
-          <div className="lg:hidden flex items-center gap-2.5 mb-2">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center shadow-sm">
-              <GraduationCap className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-[15px] font-bold text-gray-900 tracking-tight">Job AI</span>
-          </div>
-
-          <div className="space-y-1.5">
-            <h2 className="text-[1.35rem] font-bold text-gray-900 tracking-tight">Sign in</h2>
-            <p className="text-[13px] text-gray-500 leading-relaxed">
-              Welcome back. Enter your credentials to continue.
-            </p>
-          </div>
-
-          <SignIn
-            routing="path"
-            path="/sign-in"
-            signUpUrl="/sign-up"
-            afterSignInUrl="/student"
-          />
-
-          <p className="text-center text-[11px] text-gray-400 leading-relaxed">
-            By continuing you agree to Job AI&apos;s{" "}
-            <span className="text-gray-500 underline underline-offset-2 cursor-pointer hover:text-gray-700 transition">Terms</span>{" "}
-            and{" "}
-            <span className="text-gray-500 underline underline-offset-2 cursor-pointer hover:text-gray-700 transition">Privacy Policy</span>.
-          </p>
-        </div>
+      {/* Footer */}
+      <div className="max-w-6xl w-full mx-auto text-center py-4 border-t border-blue-100/60">
+        <p className="text-xs font-semibold text-slate-400">
+          &copy; {new Date().getFullYear()} Job AI Technologies &amp; Silicon Village Tech Hub. All rights reserved.
+        </p>
       </div>
     </div>
   );
