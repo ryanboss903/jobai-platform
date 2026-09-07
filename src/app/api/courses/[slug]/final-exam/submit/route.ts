@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@clerk/nextjs/server';
+import { currentUser } from '@clerk/nextjs/server';
+import { getOrSyncCurrentUser } from '@/lib/auth-helpers';
+import { syncEnrollmentProgress } from '@/lib/course-progress';
 
 async function gradeOpenEnded(answer: string, rubric: string): Promise<{ score: number; feedback: string }> {
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -52,9 +54,14 @@ export async function POST(
   { params }: { params: { slug: string } }
 ) {
   try {
-    const { userId } = auth();
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await currentUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
+
+    const dbUser = await getOrSyncCurrentUser();
+    if (!dbUser?.id) {
+      return NextResponse.json({ error: 'User profile not found.' }, { status: 404 });
     }
 
     const { answers, webcamEnabled, screenShared } = await req.json();
@@ -114,13 +121,30 @@ export async function POST(
       }
     }));
 
-    const score = Math.round((earnedPoints / totalPoints) * 100);
+    const score = Math.round((earnedPoints / (totalPoints || 1)) * 100);
     const passed = score >= exam.passingScore;
 
-    const attempt = await prisma.finalExamAttempt.create({
-      data: {
+    // Upsert final exam attempt for this user and exam
+    const attempt = await prisma.finalExamAttempt.upsert({
+      where: {
+        examId_userId: {
+          examId: exam.id,
+          userId: dbUser.id,
+        },
+      },
+      update: {
+        answers,
+        score,
+        passed,
+        aiGraded,
+        webcamEnabled: webcamEnabled || false,
+        screenShared: screenShared || false,
+        violations: JSON.stringify([]),
+        createdAt: new Date(),
+      },
+      create: {
         examId: exam.id,
-        userId,
+        userId: dbUser.id,
         answers,
         score,
         passed,
@@ -131,55 +155,51 @@ export async function POST(
       },
     });
 
+    // Sync true enrollment progress
+    const eligibility = await syncEnrollmentProgress(dbUser.id, course.id);
+
     let certificateNumber: string | null = null;
 
-    if (passed) {
-      const dbUser = await prisma.user.findUnique({ where: { clerkId: userId } });
-      if (dbUser) {
-        const certNumber = `PF-2026-${Math.floor(100000 + Math.random() * 900000)}`;
-        const cert = await prisma.certificate.upsert({
-          where: {
-            userId_courseId: {
-              userId: dbUser.id,
-              courseId: course.id,
-            },
-          },
-          update: {
-            averageScore: score,
-            finalExamScore: score,
-          },
-          create: {
+    // If fully eligible (all lessons done + all quizzes passed + final exam passed + avg >= 50%), issue certificate
+    if (eligibility.isEligibleForCertificate) {
+      const certNum = `PF-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+      const cert = await prisma.certificate.upsert({
+        where: {
+          userId_courseId: {
             userId: dbUser.id,
             courseId: course.id,
-            certificateNumber: certNumber,
-            averageScore: score,
-            finalExamScore: score,
           },
-        });
+        },
+        update: {
+          averageScore: eligibility.averageScore,
+          quizScores: eligibility.quizScores,
+          finalExamScore: score,
+        },
+        create: {
+          userId: dbUser.id,
+          courseId: course.id,
+          certificateNumber: certNum,
+          averageScore: eligibility.averageScore,
+          quizScores: eligibility.quizScores,
+          finalExamScore: score,
+        },
+      });
 
-        certificateNumber = cert.certificateNumber;
+      certificateNumber = cert.certificateNumber;
 
-        await prisma.courseEnrollment.upsert({
-          where: {
-            userId_courseId: {
-              userId: dbUser.id,
-              courseId: course.id,
-            },
-          },
-          update: {
-            progress: 100,
-            completedAt: new Date(),
-            certificateId: cert.id,
-          },
-          create: {
+      await prisma.courseEnrollment.update({
+        where: {
+          userId_courseId: {
             userId: dbUser.id,
             courseId: course.id,
-            progress: 100,
-            completedAt: new Date(),
-            certificateId: cert.id,
           },
-        });
-      }
+        },
+        data: {
+          progress: 100,
+          completedAt: new Date(),
+          certificateId: cert.id,
+        },
+      });
     }
 
     return NextResponse.json({
@@ -189,6 +209,7 @@ export async function POST(
       passing_score: exam.passingScore,
       ai_graded: aiGraded,
       certificate_number: certificateNumber,
+      eligibility,
       results,
     });
   } catch (error) {

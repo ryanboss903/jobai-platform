@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { currentUser } from '@clerk/nextjs/server';
+import { getOrSyncCurrentUser } from '@/lib/auth-helpers';
+import { calculateCourseEligibilityAndProgress } from '@/lib/course-progress';
 
 export async function GET(
   req: Request,
@@ -9,21 +11,21 @@ export async function GET(
   try {
     const user = await currentUser();
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { clerkId: user.id }
-    });
-
-    if (!dbUser) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    const dbUser = await getOrSyncCurrentUser();
+    if (!dbUser?.id) {
+      return NextResponse.json({ error: 'User profile not found.' }, { status: 404 });
     }
 
     const course = await prisma.course.findUnique({
       where: { slug: params.slug },
       include: {
-        lessons: { select: { id: true } },
+        lessons: {
+          orderBy: { order: 'asc' },
+          select: { id: true, title: true, order: true },
+        },
         finalExam: {
           include: {
             questions: {
@@ -55,48 +57,47 @@ export async function GET(
     });
 
     if (!course || !course.finalExam) {
-      return NextResponse.json({ error: 'Final exam not found' }, { status: 404 });
+      return NextResponse.json({ error: 'Final exam not found for this course.' }, { status: 404 });
     }
 
-    // Check enrollment
-    const enrollment = await prisma.courseEnrollment.findUnique({
+    // Auto-enroll if not enrolled yet
+    await prisma.courseEnrollment.upsert({
       where: {
         userId_courseId: {
           userId: dbUser.id,
           courseId: course.id,
-        }
+        },
       },
-      include: {
-        lessonProgress: {
-          where: { completed: true },
-          select: { lessonId: true },
-        }
-      }
+      update: {},
+      create: {
+        userId: dbUser.id,
+        courseId: course.id,
+        progress: 0,
+      },
     });
 
-    if (!enrollment) {
-      return NextResponse.json({ error: 'Not enrolled', eligible: false, reason: 'enroll' }, { status: 403 });
+    // Check course progress & eligibility
+    const eligibility = await calculateCourseEligibilityAndProgress(dbUser.id, course.id);
+
+    // If lessons are not completed, inform student
+    if (!eligibility.allLessonsCompleted) {
+      return NextResponse.json(
+        {
+          error: 'Please complete all lessons first.',
+          eligible: false,
+          reason: 'lessons',
+          completed: eligibility.completedLessonsCount,
+          total: eligibility.totalLessons,
+          remaining: eligibility.missingLessons.length,
+          missingLessons: eligibility.missingLessons,
+          actionableMessages: eligibility.actionableMessages,
+        },
+        { status: 403 }
+      );
     }
 
-    // Check all lessons completed
-    const completedIds = enrollment.lessonProgress.map(lp => lp.lessonId);
-    const allLessonIds = course.lessons.map(l => l.id);
-    const allCompleted = allLessonIds.every(id => completedIds.includes(id));
-
-    if (!allCompleted) {
-      const remaining = allLessonIds.filter(id => !completedIds.includes(id)).length;
-      return NextResponse.json({
-        error: 'Not all lessons completed',
-        eligible: false,
-        reason: 'lessons',
-        completed: completedIds.length,
-        total: allLessonIds.length,
-        remaining,
-      }, { status: 403 });
-    }
-
-    // Parse options for each question (Json field might be string)
-    const questions = course.finalExam.questions.map(q => ({
+    // Parse options for each question
+    const questions = course.finalExam.questions.map((q) => ({
       ...q,
       options: typeof q.options === 'string' ? JSON.parse(q.options) : q.options,
     }));
@@ -113,6 +114,7 @@ export async function GET(
       },
       courseTitle: course.title,
       eligible: true,
+      eligibility,
     });
   } catch (error) {
     console.error('Fetch final exam error:', error);

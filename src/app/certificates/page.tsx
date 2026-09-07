@@ -44,8 +44,15 @@ export default function CertificatesPage() {
     loadCertificates();
   }, []);
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrint = (cert?: Certificate) => {
+    if (cert) {
+      setSelectedCert(cert);
+      setTimeout(() => {
+        window.print();
+      }, 100);
+    } else {
+      window.print();
+    }
   };
 
   return (
@@ -53,9 +60,9 @@ export default function CertificatesPage() {
       
       {/* Printable Certificate Template (Only visible when printing) */}
       {selectedCert && (
-        <div className="hidden print:block fixed inset-0 bg-white p-8">
+        <div className="hidden print:block printable-certificate-container w-full">
           <CertificateTemplate
-            recipientName={selectedCert.user?.name || 'Lucy Mungai'}
+            recipientName={selectedCert.user?.name || 'Learner'}
             courseTitle={selectedCert.course.title}
             issuedDate={new Date(selectedCert.issuedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
             certificateNumber={selectedCert.certificateNumber}
@@ -172,7 +179,7 @@ export default function CertificatesPage() {
               </h3>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={handlePrint}
+                  onClick={() => handlePrint()}
                   className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg transition flex items-center gap-1"
                 >
                   <Printer className="w-3.5 h-3.5" /> Print / Save PDF

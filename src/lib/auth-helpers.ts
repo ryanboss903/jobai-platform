@@ -74,3 +74,22 @@ export async function getOrSyncCurrentUser(): Promise<JobAIUser | null> {
     return DEV_MOCK_USER;
   }
 }
+
+export async function getDbUserFromClerkId(clerkId: string) {
+  let dbUser = await prisma.user.findUnique({
+    where: { clerkId }
+  });
+
+  if (!dbUser) {
+    try {
+      const user = await currentUser();
+      if (user && user.id === clerkId) {
+        return await getOrSyncCurrentUser();
+      }
+    } catch {
+      // fallback
+    }
+  }
+
+  return dbUser;
+}

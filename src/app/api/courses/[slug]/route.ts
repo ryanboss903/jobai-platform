@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { currentUser } from '@clerk/nextjs/server';
+import { getOrSyncCurrentUser } from '@/lib/auth-helpers';
+import { calculateCourseEligibilityAndProgress } from '@/lib/course-progress';
 
 export async function GET(
   req: Request,
@@ -26,6 +28,16 @@ export async function GET(
             },
           },
         },
+        finalExam: {
+          select: {
+            id: true,
+            title: true,
+            description: true,
+            durationMin: true,
+            passingScore: true,
+            _count: { select: { questions: true } },
+          },
+        },
       },
     });
 
@@ -36,29 +48,30 @@ export async function GET(
     let enrollment = null;
     let completedLessonIds: string[] = [];
     let quizScores: Record<string, { score: number; passed: boolean; createdAt: Date }[]> = {};
+    let finalExamAttempt = null;
+    let eligibility = null;
+    let hasCertificate = false;
 
     if (user?.id) {
-      const dbUser = await prisma.user.findUnique({
-        where: { clerkId: user.id }
-      });
+      const dbUser = await getOrSyncCurrentUser();
 
-      if (dbUser) {
+      if (dbUser?.id) {
         enrollment = await prisma.courseEnrollment.findUnique({
           where: {
             userId_courseId: {
               userId: dbUser.id,
-              courseId: course.id
-            }
+              courseId: course.id,
+            },
           },
           include: {
             lessonProgress: {
-              where: { completed: true }
+              where: { completed: true },
             },
-          }
+          },
         });
 
         if (enrollment) {
-          completedLessonIds = enrollment.lessonProgress.map(lp => lp.lessonId);
+          completedLessonIds = enrollment.lessonProgress.map((lp) => lp.lessonId);
         }
 
         // Fetch quiz scores for all lessons
@@ -77,11 +90,43 @@ export async function GET(
             }
           }
         }
+
+        // Fetch final exam attempt if exam exists
+        if (course.finalExam) {
+          finalExamAttempt = await prisma.finalExamAttempt.findUnique({
+            where: {
+              examId_userId: {
+                examId: course.finalExam.id,
+                userId: dbUser.id,
+              },
+            },
+            select: {
+              score: true,
+              passed: true,
+              createdAt: true,
+            },
+          });
+        }
+
+        // Check if certificate exists
+        const cert = await prisma.certificate.findUnique({
+          where: {
+            userId_courseId: {
+              userId: dbUser.id,
+              courseId: course.id,
+            },
+          },
+          select: { id: true, certificateNumber: true, issuedAt: true, averageScore: true },
+        });
+        hasCertificate = !!cert;
+
+        // Calculate comprehensive eligibility and live progress
+        eligibility = await calculateCourseEligibilityAndProgress(dbUser.id, course.id);
       }
     }
 
     // Clean up quiz data before sending
-    const cleanLessons = course.lessons.map(l => ({
+    const cleanLessons = course.lessons.map((l) => ({
       id: l.id,
       title: l.title,
       content: l.content,
@@ -91,10 +136,31 @@ export async function GET(
     }));
 
     return NextResponse.json({
-      course: { ...course, lessons: cleanLessons },
-      enrollment,
+      course: {
+        ...course,
+        lessons: cleanLessons,
+        finalExam: course.finalExam
+          ? {
+              id: course.finalExam.id,
+              title: course.finalExam.title,
+              description: course.finalExam.description,
+              durationMin: course.finalExam.durationMin,
+              passingScore: course.finalExam.passingScore,
+              questionCount: course.finalExam._count.questions,
+            }
+          : null,
+      },
+      enrollment: enrollment
+        ? {
+            ...enrollment,
+            progress: eligibility ? eligibility.progressPercentage : enrollment.progress,
+          }
+        : null,
       completedLessonIds,
       quizScores,
+      finalExamAttempt,
+      eligibility,
+      hasCertificate,
     });
   } catch (error) {
     console.error('Fetch course slug error:', error);

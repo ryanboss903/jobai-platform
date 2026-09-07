@@ -188,23 +188,14 @@ export async function POST(
                 }
               });
 
-              // Recalculate progress
-              const totalLessons = await prisma.lesson.count({
-                where: { courseId: quiz.lesson.courseId }
-              });
-              const completedLessons = await prisma.lessonProgress.count({
-                where: {
-                  enrollmentId: enrollment.id,
-                  completed: true,
-                }
-              });
-
-              const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
-              await prisma.courseEnrollment.update({
-                where: { id: enrollment.id },
-                data: { progress: progressPercent }
-              });
+              // Recalculate true progress and sync enrollment
+              const { syncEnrollmentProgress } = await import('@/lib/course-progress');
+              await syncEnrollmentProgress(dbUser.id, quiz.lesson.courseId);
             }
+          } else {
+            // Still sync progress even if not passed (to record attempts)
+            const { syncEnrollmentProgress } = await import('@/lib/course-progress');
+            await syncEnrollmentProgress(dbUser.id, quiz.lesson.courseId);
           }
         }
       }

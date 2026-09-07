@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@clerk/nextjs/server';
+import { currentUser } from '@clerk/nextjs/server';
+import { getOrSyncCurrentUser } from '@/lib/auth-helpers';
+import {
+  calculateCourseEligibilityAndProgress,
+  syncEnrollmentProgress,
+} from '@/lib/course-progress';
 
 function generateCertNumber(): string {
   const year = new Date().getFullYear();
@@ -13,117 +18,128 @@ export async function POST(
   { params }: { params: { slug: string } }
 ) {
   try {
-    const { userId } = auth();
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const user = await currentUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized. Please sign in.' }, { status: 401 });
+    }
+
+    const dbUser = await getOrSyncCurrentUser();
+    if (!dbUser?.id) {
+      return NextResponse.json({ error: 'User profile not found.' }, { status: 404 });
     }
 
     const course = await prisma.course.findUnique({
       where: { slug: params.slug },
-      include: {
-        lessons: {
-          include: {
-            quiz: {
-              include: {
-                attempts: {
-                  where: { userId },
-                  orderBy: { createdAt: 'desc' },
-                  take: 1,
-                },
-              },
-            },
-          },
-        },
-        finalExam: {
-          include: {
-            attempts: {
-              where: { userId },
-              orderBy: { createdAt: 'desc' },
-              take: 1,
-            },
-          },
-        },
-        certificates: {
-          where: { userId },
-        },
-      },
+      select: { id: true, slug: true, title: true },
     });
 
     if (!course) {
       return NextResponse.json({ error: 'Course not found' }, { status: 404 });
     }
 
-    // Already have certificate
-    if (course.certificates.length > 0) {
-      return NextResponse.json({ certificate: course.certificates[0], alreadyExists: true });
-    }
-
-    // Check all lessons completed
-    const enrollment = await prisma.courseEnrollment.findUnique({
-      where: { userId_courseId: { userId, courseId: course.id } },
-      include: { lessonProgress: true },
-    });
-
-    if (!enrollment) {
-      return NextResponse.json({ error: 'Not enrolled' }, { status: 400 });
-    }
-
-    const completedLessonIds = enrollment.lessonProgress.filter((p: any) => p.completed).map((p: any) => p.lessonId);
-    const allLessonsComplete = course.lessons.every(l => completedLessonIds.includes(l.id));
-
-    if (!allLessonsComplete) {
-      return NextResponse.json({ error: 'Complete all lessons first' }, { status: 400 });
-    }
-
-    // Calculate quiz scores
-    const quizScores: number[] = [];
-    for (const lesson of course.lessons) {
-      if (lesson.quiz && lesson.quiz.attempts.length > 0) {
-        quizScores.push(lesson.quiz.attempts[0].score);
-      }
-    }
-
-    // Get final exam score
-    let finalExamScore: number | null = null;
-    if (course.finalExam && course.finalExam.attempts.length > 0) {
-      finalExamScore = course.finalExam.attempts[0].score;
-    }
-
-    // Calculate average (quiz scores + final exam)
-    const allScores = [...quizScores];
-    if (finalExamScore !== null) {
-      allScores.push(finalExamScore);
-    }
-
-    if (allScores.length === 0) {
-      return NextResponse.json({ error: 'No scores found' }, { status: 400 });
-    }
-
-    const averageScore = allScores.reduce((a, b) => a + b, 0) / allScores.length;
-
-    if (averageScore < 50) {
-      return NextResponse.json({
-        error: 'Score too low',
-        averageScore: Math.round(averageScore),
-        required: 50,
-        quizScores,
-        finalExamScore,
-      }, { status: 400 });
-    }
-
-    // Create certificate
-    const certificate = await prisma.certificate.create({
-      data: {
-        userId,
-        courseId: course.id,
-        certificateNumber: generateCertNumber(),
-        averageScore: Math.round(averageScore * 10) / 10,
-        quizScores,
-        finalExamScore,
+    // Check if certificate already exists
+    const existingCert = await prisma.certificate.findUnique({
+      where: {
+        userId_courseId: {
+          userId: dbUser.id,
+          courseId: course.id,
+        },
       },
     });
 
-    return NextResponse.json({ certificate });
+    if (existingCert) {
+      return NextResponse.json({
+        certificate: existingCert,
+        alreadyExists: true,
+        message: 'Certificate already issued for this course.',
+      });
+    }
+
+    // Ensure enrollment exists
+    let enrollment = await prisma.courseEnrollment.findUnique({
+      where: {
+        userId_courseId: {
+          userId: dbUser.id,
+          courseId: course.id,
+        },
+      },
+    });
+
+    if (!enrollment) {
+      enrollment = await prisma.courseEnrollment.create({
+        data: {
+          userId: dbUser.id,
+          courseId: course.id,
+          progress: 0,
+        },
+      });
+    }
+
+    // Calculate full eligibility
+    const eligibility = await calculateCourseEligibilityAndProgress(dbUser.id, course.id);
+
+    if (!eligibility.isEligibleForCertificate) {
+      const primaryMessage =
+        eligibility.actionableMessages.length > 0
+          ? eligibility.actionableMessages[0]
+          : 'You must complete all lessons, quizzes, and the final exam with an average score of 50% or higher.';
+
+      return NextResponse.json(
+        {
+          error: 'Certificate eligibility requirements not met',
+          message: primaryMessage,
+          actionableMessages: eligibility.actionableMessages,
+          eligibility,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Issue certificate
+    const certNum = generateCertNumber();
+    const certificate = await prisma.certificate.upsert({
+      where: {
+        userId_courseId: {
+          userId: dbUser.id,
+          courseId: course.id,
+        },
+      },
+      update: {
+        averageScore: eligibility.averageScore,
+        quizScores: eligibility.quizScores,
+        finalExamScore: eligibility.finalExam.score,
+      },
+      create: {
+        userId: dbUser.id,
+        courseId: course.id,
+        certificateNumber: certNum,
+        averageScore: eligibility.averageScore,
+        quizScores: eligibility.quizScores,
+        finalExamScore: eligibility.finalExam.score,
+      },
+    });
+
+    // Update enrollment progress to 100% and attach certificateId
+    await prisma.courseEnrollment.update({
+      where: {
+        userId_courseId: {
+          userId: dbUser.id,
+          courseId: course.id,
+        },
+      },
+      data: {
+        progress: 100,
+        completedAt: new Date(),
+        certificateId: certificate.id,
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      certificate,
+      eligibility,
+      message: 'Certificate generated successfully!',
+    });
   } catch (error) {
     console.error('Certificate generation error:', error);
     return NextResponse.json({ error: 'Failed to generate certificate' }, { status: 500 });
@@ -135,26 +151,46 @@ export async function GET(
   { params }: { params: { slug: string } }
 ) {
   try {
-    const { userId } = auth();
-    if (!userId) {
-      return NextResponse.json({ certificate: null });
+    const user = await currentUser();
+    if (!user) {
+      return NextResponse.json({ certificate: null, eligibility: null });
+    }
+
+    const dbUser = await getOrSyncCurrentUser();
+    if (!dbUser?.id) {
+      return NextResponse.json({ certificate: null, eligibility: null });
     }
 
     const course = await prisma.course.findUnique({
       where: { slug: params.slug },
-      include: {
-        certificates: {
-          where: { userId },
+      select: { id: true, slug: true, title: true, category: true },
+    });
+
+    if (!course) {
+      return NextResponse.json({ certificate: null, eligibility: null });
+    }
+
+    // Check certificate
+    const certificate = await prisma.certificate.findUnique({
+      where: {
+        userId_courseId: {
+          userId: dbUser.id,
+          courseId: course.id,
         },
       },
     });
 
-    if (!course || course.certificates.length === 0) {
-      return NextResponse.json({ certificate: null });
-    }
+    // Calculate current eligibility and progress
+    const eligibility = await calculateCourseEligibilityAndProgress(dbUser.id, course.id);
 
-    return NextResponse.json({ certificate: course.certificates[0] });
+    return NextResponse.json({
+      certificate,
+      eligibility,
+      courseTitle: course.title,
+      courseCategory: course.category,
+    });
   } catch (error) {
-    return NextResponse.json({ certificate: null });
+    console.error('Fetch certificate error:', error);
+    return NextResponse.json({ certificate: null, eligibility: null });
   }
 }

@@ -63,60 +63,26 @@ export async function POST(req: Request) {
       }
     });
 
-    // Count total lessons and completed lessons for progress %
-    const totalLessons = await prisma.lesson.count({
-      where: { courseId }
-    });
+    // Recalculate true course progress and sync enrollment
+    const { syncEnrollmentProgress } = await import('@/lib/course-progress');
+    const eligibilityResult = await syncEnrollmentProgress(dbUser.id, courseId);
 
-    const completedLessonsCount = await prisma.lessonProgress.count({
+    // Check if certificate has already been earned & generated
+    const certificate = await prisma.certificate.findUnique({
       where: {
-        enrollmentId: enrollment.id,
-        completed: true
-      }
-    });
-
-    const progressPercentage = Math.min(
-      100,
-      Math.round((completedLessonsCount / (totalLessons || 1)) * 100)
-    );
-
-    const isFinished = progressPercentage === 100;
-
-    // Update enrollment progress
-    const updatedEnrollment = await prisma.courseEnrollment.update({
-      where: { id: enrollment.id },
-      data: {
-        progress: progressPercentage,
-        completedAt: isFinished ? (enrollment.completedAt || new Date()) : null
-      }
-    });
-
-    // Issue Certificate if 100% finished
-    let certificate = null;
-    if (isFinished) {
-      const certNum = `PF-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
-      certificate = await prisma.certificate.upsert({
-        where: {
-          userId_courseId: {
-            userId: dbUser.id,
-            courseId
-          }
-        },
-        update: {},
-        create: {
+        userId_courseId: {
           userId: dbUser.id,
           courseId,
-          certificateNumber: certNum
-        }
-      });
-    }
+        },
+      },
+    });
 
     return NextResponse.json({
       success: true,
-      progress: progressPercentage,
-      isFinished,
+      progress: eligibilityResult.progressPercentage,
+      isFinished: eligibilityResult.isEligibleForCertificate,
       certificate,
-      enrollment: updatedEnrollment
+      eligibility: eligibilityResult,
     });
   } catch (error) {
     console.error('Progress update error:', error);

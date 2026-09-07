@@ -19,10 +19,17 @@ export default function CertificateTemplate({
   averageScore = 95
 }: CertificateTemplateProps) {
   return (
-    <div className="w-full bg-[#fdfbf7] p-4 sm:p-8 rounded-3xl border-4 border-[#c59b27] shadow-xl text-slate-900 font-sans relative overflow-hidden select-none">
+    <div 
+      id="printable-certificate"
+      className="printable-certificate-container w-full bg-[#fdfbf7] p-4 sm:p-8 rounded-3xl border-4 border-[#c59b27] shadow-xl text-slate-900 font-sans relative overflow-hidden select-none print:m-0 print:border-4 print:shadow-none print:w-full"
+      style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' } as React.CSSProperties}
+    >
       
       {/* Inner Double Gold Frame */}
-      <div className="border-2 border-[#d4af37]/60 p-6 sm:p-10 rounded-2xl relative bg-[#faf8f5]/80 backdrop-blur-xs space-y-6">
+      <div 
+        className="border-2 border-[#d4af37]/60 p-6 sm:p-10 rounded-2xl relative bg-[#faf8f5]/80 backdrop-blur-xs space-y-6"
+        style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' } as React.CSSProperties}
+      >
         
         {/* Ornate Gold Corner Flourishes */}
         <div className="absolute top-2 left-2 text-[#c59b27] opacity-80 text-xl font-serif">╔</div>

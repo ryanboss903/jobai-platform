@@ -17,7 +17,9 @@ import {
   FileText,
   Sparkles,
   Zap,
-  ShieldCheck
+  ShieldCheck,
+  GraduationCap,
+  AlertCircle
 } from 'lucide-react';
 
 interface Lesson {
@@ -26,6 +28,15 @@ interface Lesson {
   order: number;
   durationMinutes: number;
   hasQuiz?: boolean;
+}
+
+interface FinalExamMeta {
+  id: string;
+  title: string;
+  description: string;
+  durationMin: number;
+  passingScore: number;
+  questionCount: number;
 }
 
 interface CourseDetail {
@@ -39,6 +50,7 @@ interface CourseDetail {
   description: string;
   level: string;
   lessons: Lesson[];
+  finalExam?: FinalExamMeta | null;
 }
 
 const cardThemes: Record<string, {
@@ -126,6 +138,9 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
   const [enrollment, setEnrollment] = useState<any>(null);
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
   const [quizScores, setQuizScores] = useState<Record<string, { score: number; passed: boolean }[]>>({});
+  const [finalExamAttempt, setFinalExamAttempt] = useState<{ score: number; passed: boolean; createdAt: string } | null>(null);
+  const [eligibility, setEligibility] = useState<any>(null);
+  const [hasCertificate, setHasCertificate] = useState(false);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
   const [justEnrolled, setJustEnrolled] = useState(false);
@@ -140,6 +155,9 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
           setEnrollment(data.enrollment);
           setCompletedLessonIds(data.completedLessonIds || []);
           setQuizScores(data.quizScores || {});
+          setFinalExamAttempt(data.finalExamAttempt || null);
+          setEligibility(data.eligibility || null);
+          setHasCertificate(data.hasCertificate || false);
         }
       } catch (err) {
         console.error('Error fetching course:', err);
@@ -164,7 +182,13 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
         const data = await res.json();
         setEnrollment(data.enrollment);
         setJustEnrolled(true);
-        await new Promise(r => setTimeout(r, 500));
+        // Refresh course data
+        const refreshRes = await fetch(`/api/courses/${params.slug}`);
+        if (refreshRes.ok) {
+          const refreshData = await refreshRes.json();
+          setEnrollment(refreshData.enrollment);
+          setCompletedLessonIds(refreshData.completedLessonIds || []);
+        }
       } else {
         setEnrollment(null);
       }
@@ -204,6 +228,18 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
   const courseHours = Math.max(12, course.durationHours || 12);
   const providerName = (course.provider || '').replace(/PathFwd/gi, 'Job AI Technologies');
 
+  // Exam unlock conditions
+  const allLessonsDone = course.lessons.length > 0 && course.lessons.every(l => completedLessonIds.includes(l.id));
+  const lessonsWithQuiz = course.lessons.filter(l => l.hasQuiz);
+  const passedQuizzesCount = lessonsWithQuiz.filter(l => {
+    const attempts = quizScores[l.id];
+    return attempts && attempts.length > 0 && (attempts[0].passed || attempts[0].score >= 50);
+  }).length;
+  const allQuizzesDone = lessonsWithQuiz.length === 0 || passedQuizzesCount === lessonsWithQuiz.length;
+  const isExamUnlocked = allLessonsDone && allQuizzesDone;
+
+  const isEligible = hasCertificate || (eligibility?.isEligibleForCertificate ?? false);
+
   return (
     <div className="max-w-4xl mx-auto space-y-6 py-2">
       
@@ -222,7 +258,7 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
             </span>
             <span className="bg-white/80 text-slate-800 font-bold px-3 py-1 rounded-full shadow-xs flex items-center gap-1 border border-white/80">
               <Award className="w-3.5 h-3.5 text-amber-500" />
-              Verified Certificate
+              Verified Certificate Track
             </span>
             <span className="bg-white/80 text-slate-700 font-bold px-2.5 py-1 rounded-full shadow-xs">
               {course.level} Level
@@ -251,6 +287,12 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
             <BookOpen className="w-4 h-4 text-slate-600" />
             <span>{course.lessons.length} Modules &amp; Quizzes</span>
           </span>
+          {course.finalExam && (
+            <span className="flex items-center gap-1.5">
+              <GraduationCap className="w-4 h-4 text-blue-600" />
+              <span>Proctored Final Exam</span>
+            </span>
+          )}
         </div>
 
         {/* Enrollment / Progress CTA Box */}
@@ -258,30 +300,37 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
           {isEnrolled ? (
             <>
               <div className="space-y-1 text-center sm:text-left w-full sm:w-auto">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Track Progress</span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                  Overall Course Progress (Lessons + Quizzes + Exam)
+                </span>
                 <div className="flex items-center gap-3">
-                  <div className="w-36 bg-slate-100 h-2.5 rounded-full overflow-hidden">
-                    <div className="bg-slate-900 h-full rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+                  <div className="w-40 bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200">
+                    <div 
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        progress === 100 ? 'bg-emerald-600' : 'bg-slate-900'
+                      }`} 
+                      style={{ width: `${progress}%` }} 
+                    />
                   </div>
                   <span className="text-xs font-black text-slate-900">{progress}% Completed</span>
                 </div>
+                <p className="text-[11px] text-slate-500 font-medium">
+                  {completedLessonIds.length}/{course.lessons.length} lessons • {passedQuizzesCount}/{lessonsWithQuiz.length} quizzes • {finalExamAttempt?.passed ? 'Exam passed' : 'Exam pending'}
+                </p>
               </div>
 
               <Link
                 href={`/courses/${course.slug}/lessons/${firstUnfinishedLesson.id}`}
                 className={`w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2 ${theme.btnBg} ${theme.btnHover} ${theme.btnText}`}
-                onClick={(e) => {
-                  if (justEnrolled) {
-                    e.preventDefault();
-                    setJustEnrolled(false);
-                    fetch(`/api/courses/${course.slug}`).then(r => r.json()).then(() => {
-                      window.location.href = `/courses/${course.slug}/lessons/${firstUnfinishedLesson.id}`;
-                    });
-                  }
-                }}
               >
                 <PlayCircle className="w-4 h-4" />
-                <span>{justEnrolled ? 'Enrolled! Loading...' : progress === 0 ? 'Start First Lesson' : progress === 100 ? 'Review Lessons' : 'Continue Track'}</span>
+                <span>
+                  {progress === 0 
+                    ? 'Start First Module' 
+                    : progress === 100 
+                    ? 'Review Course Modules' 
+                    : 'Continue Learning Track'}
+                </span>
               </Link>
             </>
           ) : (
@@ -363,7 +412,7 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
                             : 'bg-white text-slate-900 hover:bg-slate-100 border border-white'
                         }`}
                       >
-                        <span>{isCompleted ? 'Review' : 'Start Module'}</span>
+                        <span>{isCompleted ? 'Review Module' : 'Start Module'}</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </Link>
                     )}
@@ -375,13 +424,13 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
                   <div className="flex items-center justify-between p-3 rounded-xl bg-white/80 border border-white/90 text-xs font-semibold">
                     <div className="flex items-center gap-2">
                       <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${
-                        quizTaken && quizScore.passed 
+                        quizTaken && (quizScore.passed || quizScore.score >= 50)
                           ? 'bg-emerald-100 text-emerald-700' 
                           : quizTaken 
                           ? 'bg-amber-100 text-amber-700' 
                           : 'bg-blue-100 text-blue-700'
                       }`}>
-                        {quizTaken && quizScore.passed ? (
+                        {quizTaken && (quizScore.passed || quizScore.score >= 50) ? (
                           <CheckCircle2 className="w-4 h-4" />
                         ) : quizTaken ? (
                           <XCircle className="w-4 h-4" />
@@ -393,9 +442,9 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
                         <span className="font-extrabold text-slate-900">Module Quiz #{idx + 1}</span>
                         {quizTaken && (
                           <span className={`ml-2 text-[11px] font-bold ${
-                            quizScore.passed ? 'text-emerald-700' : 'text-amber-700'
+                            quizScore.passed || quizScore.score >= 50 ? 'text-emerald-700' : 'text-amber-700'
                           }`}>
-                            Score: {quizScore.score}% ({quizScore.passed ? '✓ Passed' : 'Retry available'})
+                            Score: {quizScore.score}% ({quizScore.passed || quizScore.score >= 50 ? '✓ Passed' : 'Below 50% — retake available'})
                           </span>
                         )}
                       </div>
@@ -416,24 +465,133 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
           })}
         </div>
 
-        {/* Final Exam & Verified Certificate Milestone Box */}
-        <div className="bg-gradient-to-r from-slate-900 to-indigo-950 p-6 rounded-[28px] text-white border border-slate-800 shadow-md space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                <Award className="w-5 h-5" />
+        {/* ─── DEDICATED FINAL EXAM SECTION ──────────────────────── */}
+        {course.finalExam && (
+          <div className="space-y-3 pt-2">
+            <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2 uppercase tracking-wider">
+              <GraduationCap className="w-4 h-4 text-indigo-600" />
+              <span>Final Assessment &amp; Examination</span>
+            </h2>
+
+            <div className={`rounded-2xl p-5 sm:p-6 border transition space-y-4 ${
+              !isExamUnlocked 
+                ? 'bg-slate-50 border-slate-200 text-slate-600'
+                : 'bg-gradient-to-br from-indigo-50 via-blue-50 to-indigo-100/60 border-indigo-200 shadow-sm'
+            }`}>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 shadow-xs ${
+                    finalExamAttempt?.passed 
+                      ? 'bg-emerald-600 text-white'
+                      : !isExamUnlocked
+                      ? 'bg-slate-200 text-slate-500'
+                      : 'bg-indigo-600 text-white'
+                  }`}>
+                    {finalExamAttempt?.passed ? (
+                      <CheckCircle2 className="w-6 h-6" />
+                    ) : !isExamUnlocked ? (
+                      <Lock className="w-5 h-5" />
+                    ) : (
+                      <GraduationCap className="w-6 h-6" />
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-extrabold text-base text-slate-900">
+                        {course.finalExam.title}
+                      </h3>
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
+                        {course.finalExam.questionCount || 20} Questions • {course.finalExam.durationMin} Mins • 50% to Pass
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {course.finalExam.description || 'Comprehensive proctored assessment required to earn your official certificate.'}
+                    </p>
+
+                    {finalExamAttempt && (
+                      <div className="pt-1">
+                        <span className={`inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg ${
+                          finalExamAttempt.passed 
+                            ? 'bg-emerald-100 text-emerald-800' 
+                            : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {finalExamAttempt.passed ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
+                          Latest Attempt Score: {finalExamAttempt.score}% ({finalExamAttempt.passed ? 'Passed ✓' : 'Failed — retake to qualify'})
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="w-full sm:w-auto shrink-0">
+                  {!isExamUnlocked ? (
+                    <div className="text-left sm:text-right space-y-1">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                        <Lock className="w-3.5 h-3.5" />
+                        Locked: Finish all modules &amp; quizzes first
+                      </span>
+                    </div>
+                  ) : (
+                    <Link
+                      href={`/courses/${course.slug}/final-exam`}
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm flex items-center justify-center gap-2"
+                    >
+                      <GraduationCap className="w-4 h-4" />
+                      <span>
+                        {finalExamAttempt ? (finalExamAttempt.passed ? 'Retake Exam' : 'Retake Exam Now') : 'Take Final Exam'}
+                      </span>
+                    </Link>
+                  )}
+                </div>
               </div>
-              <div>
-                <h3 className="text-sm font-black text-white">Final Exam &amp; Accredited Certificate</h3>
-                <p className="text-xs text-slate-400">Silicon Village Tech Hub &amp; Job AI Technologies Credential</p>
+            </div>
+          </div>
+        )}
+
+        {/* ─── FINAL ACCREDITED CERTIFICATE MILESTONE CARD ─────────── */}
+        <div className={`p-6 rounded-[28px] border shadow-md space-y-4 transition ${
+          isEligible
+            ? 'bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border-amber-500/40'
+            : 'bg-slate-900 text-white border-slate-800'
+        }`}>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                isEligible
+                  ? 'bg-amber-500 text-slate-950 shadow-md'
+                  : 'bg-slate-800 border border-slate-700 text-slate-400'
+              }`}>
+                <Award className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-black text-white">
+                    {isEligible ? '🎉 Accredited Certificate Unlocked!' : 'Accredited Course Certificate'}
+                  </h3>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    isEligible ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30' : 'bg-slate-800 text-slate-400'
+                  }`}>
+                    {isEligible ? 'Verified & Ready' : 'Criteria Locked'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400">
+                  {isEligible 
+                    ? 'Congratulations! You have met all requirements (Lessons + Quizzes + Final Exam + 50%+ Average).' 
+                    : 'Requires completing all modules, passing all quizzes, passing the final exam, and maintaining a 50%+ score average.'}
+                </p>
               </div>
             </div>
 
             <Link
               href={`/courses/${course.slug}/certificate`}
-              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition shadow-sm"
+              className={`w-full sm:w-auto px-5 py-2.5 rounded-xl font-extrabold text-xs transition shadow-sm text-center ${
+                isEligible
+                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-black'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+              }`}
             >
-              View Certificate
+              {isEligible ? 'View & Download Certificate' : 'Check Requirements Checklist'}
             </Link>
           </div>
         </div>
