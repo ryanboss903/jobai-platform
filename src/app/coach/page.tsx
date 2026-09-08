@@ -57,50 +57,46 @@ const STARTER_PROMPTS = [
     title: 'Career Path Guide',
     desc: 'Which courses match my career goals?',
     text: 'What Job AI courses should I take to start a career in tech or customer operations? Give me a step-by-step path.',
-    gradient: 'from-[#eaf2ff] to-[#dce8ff]',
-    border: 'border-blue-200/80',
-    accent: 'text-blue-900',
+    accent: 'text-emerald-700',
+    iconBg: 'bg-emerald-50 text-emerald-600',
   },
   {
     icon: Briefcase,
     title: 'Job Search Strategy',
     desc: 'How do I land my first role?',
     text: 'I have limited formal experience. How do I approach entry-level applications and stand out to employers?',
-    gradient: 'from-[#e6f4f1] to-[#d4ece7]',
-    border: 'border-teal-200/80',
-    accent: 'text-teal-900',
+    accent: 'text-teal-700',
+    iconBg: 'bg-teal-50 text-teal-600',
   },
   {
     icon: GraduationCap,
     title: 'Skill Gap Assessment',
     desc: 'What skills are recruiters hiring for?',
     text: 'What are the top 5 high-demand skills for digital customer support and operations in 2026?',
-    gradient: 'from-[#f4e8f7] to-[#ead6f0]',
-    border: 'border-purple-200/80',
-    accent: 'text-purple-900',
+    accent: 'text-purple-700',
+    iconBg: 'bg-purple-50 text-purple-600',
   },
   {
     icon: Lightbulb,
     title: 'Workplace Etiquette',
     desc: 'Professional communication tips',
     text: 'How should I write a follow-up email to a hiring manager after an interview?',
-    gradient: 'from-[#fff4e8] to-[#ffe8d0]',
-    border: 'border-amber-200/80',
-    accent: 'text-amber-900',
+    accent: 'text-amber-700',
+    iconBg: 'bg-amber-50 text-amber-600',
   },
 ];
 
 function formatMarkdown(content: string): string {
   let formatted = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
-  formatted = formatted.replace(/`(.*?)`/g, '<code class="bg-slate-100 px-1.5 py-0.5 rounded text-[11px] font-mono text-pink-600">$1</code>');
-  formatted = formatted.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs my-3 font-mono"><code>$2</code></pre>');
-  formatted = formatted.replace(/^### (.*$)/gm, '<h3 class="text-sm font-extrabold text-slate-900 mt-4 mb-1.5">$1</h3>');
-  formatted = formatted.replace(/^## (.*$)/gm, '<h2 class="text-base font-extrabold text-slate-900 mt-5 mb-2">$1</h2>');
-  formatted = formatted.replace(/^# (.*$)/gm, '<h1 class="text-lg font-black text-slate-900 mt-6 mb-2">$1</h1>');
-  formatted = formatted.replace(/^(\d+)\. (.*$)/gm, '<div class="flex gap-2 my-1"><span class="font-black text-blue-600 shrink-0">$1.</span><span>$2</span></div>');
-  formatted = formatted.replace(/^- (.*$)/gm, '<div class="flex gap-2 my-1"><span class="text-blue-500 shrink-0">•</span><span>$1</span></div>');
-  formatted = formatted.replace(/^> (.*$)/gm, '<blockquote class="border-l-4 border-blue-400 pl-4 py-1.5 my-2 text-slate-600 italic bg-blue-50/50 rounded-r-xl text-xs">$1</blockquote>');
+  formatted = formatted.replace(/`(.*?)`/g, '<code class="bg-slate-100 px-1.5 py-0.5 rounded text-[11px] font-mono text-emerald-700">$1</code>');
+  formatted = formatted.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre class="bg-slate-900 text-slate-100 p-4 rounded-2xl overflow-x-auto text-xs my-3 font-mono"><code>$2</code></pre>');
+  formatted = formatted.replace(/^### (.*$)/gm, '<h3 class="text-sm font-black text-slate-900 mt-4 mb-1.5 font-display">$1</h3>');
+  formatted = formatted.replace(/^## (.*$)/gm, '<h2 class="text-base font-black text-slate-900 mt-5 mb-2 font-display">$1</h2>');
+  formatted = formatted.replace(/^# (.*$)/gm, '<h1 class="text-lg font-black text-slate-900 mt-6 mb-2 font-display">$1</h1>');
+  formatted = formatted.replace(/^(\d+)\. (.*$)/gm, '<div class="flex gap-2 my-1"><span class="font-black text-emerald-600 shrink-0 font-display">$1.</span><span>$2</span></div>');
+  formatted = formatted.replace(/^- (.*$)/gm, '<div class="flex gap-2 my-1"><span class="text-emerald-500 shrink-0">•</span><span>$1</span></div>');
+  formatted = formatted.replace(/^> (.*$)/gm, '<blockquote class="border-l-4 border-emerald-500 pl-4 py-1.5 my-2 text-slate-600 italic bg-emerald-50/40 rounded-r-2xl text-xs">$1</blockquote>');
   formatted = formatted.replace(/\n\n/g, '<br/><br/>');
   formatted = formatted.replace(/\n/g, '<br/>');
   return formatted;
@@ -140,17 +136,17 @@ function CoachThinking() {
 
   return (
     <div className="flex items-start gap-3">
-      <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 shadow-sm ring-2 ring-blue-100 animate-pulse">
+      <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 shadow-sm ring-2 ring-emerald-100 animate-pulse">
         <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
       </div>
-      <div className="bg-gradient-to-br from-[#eaf2ff] to-[#f0f6ff] border border-blue-200/80 rounded-2xl rounded-tl-none px-5 py-3.5 shadow-xs">
+      <div className="bg-white border border-slate-100 rounded-3xl rounded-tl-none px-5 py-3.5 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="flex gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-bounce" style={{ animationDelay: '150ms' }} />
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-bounce" style={{ animationDelay: '300ms' }} />
+            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" style={{ animationDelay: '0ms' }} />
+            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" style={{ animationDelay: '150ms' }} />
+            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" style={{ animationDelay: '300ms' }} />
           </div>
-          <span className="text-xs font-bold text-blue-900 animate-pulse">{loadingText}...</span>
+          <span className="text-xs font-bold text-slate-700 animate-pulse">{loadingText}...</span>
         </div>
       </div>
     </div>
@@ -372,41 +368,41 @@ function CoachContent() {
     return (
       <div className="h-[calc(100dvh-4.5rem)] lg:h-[calc(100vh-4rem)] flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl overflow-hidden mx-auto animate-pulse ring-4 ring-blue-100">
-            <Image src="/icon.png" alt="Job AI" width={48} height={48} className="w-full h-full object-cover" />
+          <div className="w-14 h-14 rounded-3xl overflow-hidden mx-auto animate-pulse ring-4 ring-emerald-100 shadow-md">
+            <Image src="/icon.png" alt="Job AI" width={56} height={56} className="w-full h-full object-cover" />
           </div>
-          <p className="text-xs font-bold text-slate-500">Loading Career Coach...</p>
+          <p className="text-xs font-black text-slate-500 font-display">Loading Career Coach...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-[calc(100dvh-4.5rem)] lg:h-[calc(100vh-4rem)] flex overflow-hidden rounded-none lg:rounded-2xl relative">
+    <div className="h-[calc(100dvh-4.5rem)] lg:h-[calc(100vh-4rem)] flex overflow-hidden rounded-none lg:rounded-3xl border lg:border-slate-100 bg-white shadow-[0_4px_25px_rgba(0,0,0,0.04)] relative">
       
       {/* Mobile History Drawer Slide-Over */}
       {mobileHistoryOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileHistoryOpen(false)}
           />
 
-          <div className="relative w-80 max-w-[85vw] bg-white h-full flex flex-col shadow-2xl z-10 border-r border-slate-200">
+          <div className="relative w-80 max-w-[85vw] bg-white h-full flex flex-col shadow-2xl z-10 border-r border-slate-100">
             {/* Drawer Header */}
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50/80 to-indigo-50/80">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl overflow-hidden shadow-xs ring-2 ring-blue-100">
+                <div className="w-8 h-8 rounded-xl overflow-hidden shadow-xs ring-2 ring-emerald-100">
                   <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <h2 className="font-extrabold text-slate-900 text-xs">Chat Sessions</h2>
+                  <h2 className="font-black text-slate-900 text-xs font-display">Chat Sessions</h2>
                   <p className="text-[10px] text-slate-500 font-medium">History &amp; Previous Chats</p>
                 </div>
               </div>
               <button
                 onClick={() => setMobileHistoryOpen(false)}
-                className="p-1.5 rounded-lg bg-white/80 text-slate-500 hover:text-slate-900 transition border border-slate-200/80"
+                className="p-1.5 rounded-xl bg-white text-slate-500 hover:text-slate-900 transition border border-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -419,7 +415,7 @@ function CoachContent() {
                   createNewSession();
                   setMobileHistoryOpen(false);
                 }}
-                className="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition"
+                className="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-tactile-emerald transition-all active:translate-y-0.5"
               >
                 <Plus className="w-4 h-4" />
                 <span>New Coaching Session</span>
@@ -428,7 +424,7 @@ function CoachContent() {
 
             {/* Sessions List */}
             <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
-              <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">Previous Conversations</div>
+              <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400 font-display">Previous Conversations</div>
               {sessions.map((s) => (
                 <div
                   key={s.id}
@@ -436,16 +432,16 @@ function CoachContent() {
                     selectSession(s);
                     setMobileHistoryOpen(false);
                   }}
-                  className={`flex items-center justify-between p-3 rounded-xl cursor-pointer text-xs font-bold transition ${
+                  className={`flex items-center justify-between p-3 rounded-2xl cursor-pointer text-xs font-bold transition-all ${
                     s.id === currentSessionId
-                      ? 'bg-[#eaf2ff] text-blue-900 border border-blue-200/80'
+                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-200 font-black'
                       : 'text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate min-w-0">
-                    <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${s.id === currentSessionId ? 'text-blue-600' : 'text-slate-400'}`} />
+                    <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${s.id === currentSessionId ? 'text-emerald-600' : 'text-slate-400'}`} />
                     <div className="truncate">
-                      <div className="truncate text-xs font-extrabold">{s.title}</div>
+                      <div className="truncate text-xs font-black">{s.title}</div>
                       <div className="text-[10px] text-slate-400 font-normal">{s.createdAt || 'Recent'}</div>
                     </div>
                   </div>
@@ -461,28 +457,28 @@ function CoachContent() {
 
             {/* Drawer Footer Mode Switchers */}
             <div className="p-3 border-t border-slate-100 bg-slate-50/50 space-y-2">
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 px-1">Specialized Modes</div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 px-1 font-display">Specialized Modes</div>
               <Link
                 href="/coach?mode=interview"
                 onClick={() => setMobileHistoryOpen(false)}
-                className="flex items-center justify-between p-2.5 rounded-xl bg-purple-50 border border-purple-200/60 text-purple-900 text-xs font-extrabold"
+                className="flex items-center justify-between p-3 rounded-2xl bg-purple-50 border border-purple-200/60 text-purple-900 text-xs font-black"
               >
                 <div className="flex items-center gap-2">
-                  <Mic className="w-3.5 h-3.5 text-purple-600" />
+                  <Mic className="w-4 h-4 text-purple-600" />
                   <span>STAR Mock Interview</span>
                 </div>
-                <ChevronRight className="w-3.5 h-3.5 text-purple-400" />
+                <ChevronRight className="w-4 h-4 text-purple-400" />
               </Link>
               <Link
                 href="/coach?mode=resources"
                 onClick={() => setMobileHistoryOpen(false)}
-                className="flex items-center justify-between p-2.5 rounded-xl bg-teal-50 border border-teal-200/60 text-teal-900 text-xs font-extrabold"
+                className="flex items-center justify-between p-3 rounded-2xl bg-teal-50 border border-teal-200/60 text-teal-900 text-xs font-black"
               >
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-3.5 h-3.5 text-teal-600" />
+                  <BookOpen className="w-4 h-4 text-teal-600" />
                   <span>Resource Library</span>
                 </div>
-                <ChevronRight className="w-3.5 h-3.5 text-teal-400" />
+                <ChevronRight className="w-4 h-4 text-teal-400" />
               </Link>
             </div>
           </div>
@@ -491,24 +487,24 @@ function CoachContent() {
       
       {/* Left Sidebar - Session History (Desktop only) */}
       <div
-        className={`bg-white border-r border-slate-200/80 flex flex-col transition-all duration-300 shrink-0 ${
+        className={`bg-white border-r border-slate-100 flex flex-col transition-all duration-300 shrink-0 ${
           sidebarOpen ? 'w-64' : 'w-0 overflow-hidden'
         } hidden md:flex`}
       >
         {/* Sidebar Header */}
         <div className="p-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg overflow-hidden">
-              <Image src="/icon.png" alt="Job AI" width={28} height={28} className="w-full h-full object-cover" />
+            <div className="w-8 h-8 rounded-xl overflow-hidden">
+              <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
             </div>
-            <h2 className="font-extrabold text-slate-900 text-xs">Sessions</h2>
+            <h2 className="font-black text-slate-900 text-xs font-display">Sessions</h2>
           </div>
           <button
             onClick={createNewSession}
-            className="p-2 rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition shadow-xs"
+            className="p-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow-tactile-emerald active:translate-y-0.5"
             title="New Session"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4" />
           </button>
         </div>
 
@@ -518,21 +514,21 @@ function CoachContent() {
             <div
               key={s.id}
               onClick={() => selectSession(s)}
-              className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer text-[11px] font-bold transition group ${
+              className={`flex items-center justify-between p-3 rounded-2xl cursor-pointer text-xs font-bold transition-all group ${
                 s.id === currentSessionId
-                  ? 'bg-[#eaf2ff] text-blue-900 border border-blue-200/80'
+                  ? 'bg-emerald-50 text-emerald-950 border border-emerald-200/80 font-black'
                   : 'text-slate-700 hover:bg-slate-50'
               }`}
             >
               <div className="flex items-center gap-2 truncate min-w-0">
-                <MessageSquare className={`w-3 h-3 shrink-0 ${s.id === currentSessionId ? 'text-blue-600' : 'text-slate-400'}`} />
+                <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${s.id === currentSessionId ? 'text-emerald-600' : 'text-slate-400'}`} />
                 <span className="truncate">{s.title}</span>
               </div>
               <button
                 onClick={(e) => deleteSession(s.id, e)}
-                className="p-1 rounded-md opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                className="p-1 rounded-lg opacity-0 group-hover:opacity-100 transition text-slate-400 hover:text-rose-600 hover:bg-rose-50"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
           ))}
@@ -540,30 +536,30 @@ function CoachContent() {
 
         {/* Sidebar Footer - Quick Links */}
         <div className="p-3 border-t border-slate-100 space-y-1.5">
-          <Link href="/student/cv" className="flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-extrabold text-slate-700 hover:bg-slate-50 transition">
-            <FileText className="w-3.5 h-3.5 text-blue-600" />
+          <Link href="/student/cv" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+            <FileText className="w-4 h-4 text-emerald-600" />
             <span>CV Builder</span>
           </Link>
-          <Link href="/courses" className="flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-extrabold text-slate-700 hover:bg-slate-50 transition">
-            <GraduationCap className="w-3.5 h-3.5 text-teal-600" />
+          <Link href="/courses" className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+            <GraduationCap className="w-4 h-4 text-emerald-600" />
             <span>Browse Courses</span>
           </Link>
         </div>
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col min-w-0 bg-gradient-to-b from-[#f7f9fc] via-[#fafbfd] to-white">
+      <div className="flex-1 flex flex-col min-w-0 bg-[#F8F9FA]">
         
         {/* Top Bar */}
-        <div className="px-3 sm:px-6 py-2.5 border-b border-slate-200/60 flex items-center justify-between bg-white/90 backdrop-blur-md shrink-0 sticky top-0 z-20">
-          <div className="flex items-center gap-2.5">
+        <div className="px-3 sm:px-6 py-3 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20 shadow-xs">
+          <div className="flex items-center gap-3">
             {/* Mobile History Drawer Toggle */}
             <button
               onClick={() => setMobileHistoryOpen(true)}
-              className="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 text-blue-900 hover:bg-blue-100 transition shadow-2xs font-extrabold text-[11px]"
+              className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 transition font-black text-xs"
               title="Previous Chats & History"
             >
-              <History className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <History className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <span>Chats ({sessions.length})</span>
             </button>
 
@@ -575,19 +571,19 @@ function CoachContent() {
               {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
             </button>
             
-            <div className="w-8 h-8 rounded-xl overflow-hidden shadow-xs ring-2 ring-blue-100 shrink-0">
-              <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
+            <div className="w-9 h-9 rounded-2xl overflow-hidden shadow-xs ring-2 ring-emerald-100 shrink-0">
+              <Image src="/icon.png" alt="Job AI" width={36} height={36} className="w-full h-full object-cover" />
             </div>
             
             <div className="min-w-0">
-              <h1 className="text-xs sm:text-sm font-black text-slate-900 truncate">Job AI Career Coach</h1>
+              <h1 className="text-xs sm:text-sm font-black text-slate-900 truncate font-display">Job AI Career Coach</h1>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5">
             <button
               onClick={createNewSession}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-[11px] transition shadow-xs"
+              className="flex items-center gap-1 px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition-all shadow-tactile-emerald active:translate-y-0.5"
               title="New Chat"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -598,9 +594,9 @@ function CoachContent() {
 
         {/* Role Selector Bar (Active in STAR Mock Interview Mode) */}
         {activeMode === 'interview' && (
-          <div className="px-4 py-2.5 bg-gradient-to-r from-purple-50 via-indigo-50 to-blue-50 border-b border-purple-200/60 shrink-0">
+          <div className="px-4 py-2.5 bg-white border-b border-purple-100 shrink-0">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-              <span className="text-[10px] font-black uppercase text-purple-900 shrink-0 flex items-center gap-1">
+              <span className="text-[10px] font-black uppercase text-purple-900 shrink-0 flex items-center gap-1 font-display">
                 <Mic className="w-3.5 h-3.5 text-purple-600" /> Track:
               </span>
               {INTERVIEW_FIELDS.map((f) => {
@@ -610,10 +606,10 @@ function CoachContent() {
                   <button
                     key={f.id}
                     onClick={() => setSelectedField(f.id)}
-                    className={`px-3 py-1 rounded-xl text-xs font-bold transition shrink-0 flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 flex items-center gap-1.5 ${
                       isSelected
                         ? 'bg-purple-600 text-white shadow-xs'
-                        : 'bg-white/80 hover:bg-white text-slate-700 border border-slate-200/60'
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/60'
                     }`}
                   >
                     <Icon className="w-3 h-3" />
@@ -629,37 +625,39 @@ function CoachContent() {
         <div className="flex-1 overflow-y-auto px-3 sm:px-6 pt-3 sm:pt-6 pb-44 lg:pb-6">
           <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
             {messages.length === 0 ? (
-              <div className="py-6 sm:py-16 text-center space-y-5 sm:space-y-8">
+              <div className="py-6 sm:py-16 text-center space-y-6 sm:space-y-8">
                 {/* Welcome Logo */}
                 <div className="space-y-3 sm:space-y-4">
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl overflow-hidden mx-auto shadow-lg ring-4 ring-blue-100">
-                    <Image src="/icon.png" alt="Job AI" width={64} height={64} className="w-full h-full object-cover" />
+                  <div className="w-14 h-14 sm:w-18 sm:h-18 rounded-3xl overflow-hidden mx-auto shadow-md ring-4 ring-emerald-100">
+                    <Image src="/icon.png" alt="Job AI" width={72} height={72} className="w-full h-full object-cover" />
                   </div>
                   <div className="space-y-1">
-                    <h2 className="text-lg sm:text-2xl font-black text-slate-900">
-                      How can I help today?
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-display">
+                      How can I help with your career?
                     </h2>
-                    <p className="text-[11px] sm:text-xs text-slate-500 max-w-md mx-auto font-medium">
-                      Career paths, resume tips, interview prep, or course recommendations.
+                    <p className="text-xs text-slate-500 max-w-md mx-auto font-medium">
+                      Career trajectories, CV bullet improvements, STAR interview coaching, or accredited track guidance.
                     </p>
                   </div>
                 </div>
 
                 {/* Starter Prompts Grid - 2x2 on mobile */}
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 max-w-xl mx-auto text-left">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto text-left">
                   {STARTER_PROMPTS.map((p, i) => {
                     const Icon = p.icon;
                     return (
                       <button
                         key={i}
                         onClick={() => handleSubmit(p.text)}
-                        className={`p-3 sm:p-4 rounded-2xl border bg-gradient-to-br transition-all hover:scale-[1.02] hover:shadow-md shadow-xs ${p.gradient} ${p.border}`}
+                        className="p-4 rounded-3xl border border-slate-100 bg-white hover:border-emerald-200/80 hover:shadow-md shadow-[0_3px_15px_rgba(0,0,0,0.03)] transition-all text-left space-y-2 group"
                       >
-                        <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-                          <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${p.accent}`} />
-                          <span className={`font-extrabold text-[11px] sm:text-xs ${p.accent}`}>{p.title}</span>
+                        <div className="flex items-center gap-2.5">
+                          <div className={`w-8 h-8 rounded-xl ${p.iconBg} flex items-center justify-center shrink-0`}>
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <span className={`font-black text-xs font-display text-slate-900 group-hover:text-emerald-700 transition`}>{p.title}</span>
                         </div>
-                        <p className="text-[10px] sm:text-[11px] text-slate-600 leading-snug font-medium line-clamp-2">{p.desc}</p>
+                        <p className="text-[11px] text-slate-500 leading-snug font-medium line-clamp-2">{p.desc}</p>
                       </button>
                     );
                   })}
@@ -679,27 +677,27 @@ function CoachContent() {
                       <User className="w-4 h-4" />
                     </div>
                   ) : (
-                    <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 shadow-sm ring-2 ring-blue-100">
+                    <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 shadow-sm ring-2 ring-emerald-100">
                       <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
                     </div>
                   )}
 
                   {/* Message Bubble */}
                   <div
-                    className={`relative max-w-[85%] rounded-2xl p-4 text-xs leading-relaxed shadow-xs ${
+                    className={`relative max-w-[85%] rounded-3xl p-4 sm:p-5 text-xs sm:text-sm leading-relaxed shadow-sm ${
                       m.role === 'user'
-                        ? 'bg-blue-600 text-white font-medium rounded-tr-sm'
-                        : 'bg-white border border-slate-200/80 text-slate-800 rounded-tl-sm'
+                        ? 'bg-emerald-600 text-white font-medium rounded-tr-sm shadow-tactile-emerald'
+                        : 'bg-white border border-slate-100 text-slate-800 rounded-tl-sm shadow-[0_3px_15px_rgba(0,0,0,0.03)]'
                     }`}
                   >
                     {m.role === 'assistant' ? (
                       <>
                         <div
-                          className="prose prose-xs max-w-none text-slate-800"
+                          className="prose prose-slate max-w-none text-slate-800 text-xs sm:text-sm"
                           dangerouslySetInnerHTML={{ __html: formatMarkdown(m.content) }}
                         />
-                        <div className="flex items-center justify-between pt-2 mt-2 border-t border-slate-100 text-[10px] text-slate-400">
-                          <span className="font-bold">Job AI Coach</span>
+                        <div className="flex items-center justify-between pt-3 mt-3 border-t border-slate-100 text-[10px] text-slate-400">
+                          <span className="font-black font-display text-emerald-800">Job AI Coach</span>
                           <CopyButton text={m.content} />
                         </div>
                       </>
@@ -718,17 +716,17 @@ function CoachContent() {
           </div>
         </div>
 
-        {/* Input Bar - Positioned Flush Above Mobile Floating BottomNav */}
-        <div className="px-3 sm:px-6 py-1.5 border-t border-slate-100/80 bg-white/95 backdrop-blur-md shrink-0 fixed bottom-[5.25rem] left-0 right-0 z-30 lg:relative lg:bottom-0 shadow-md lg:shadow-none">
+        {/* Input Bar */}
+        <div className="px-3 sm:px-6 py-2.5 border-t border-slate-100 bg-white/95 backdrop-blur-md shrink-0 fixed bottom-[5.25rem] left-0 right-0 z-30 lg:relative lg:bottom-0 shadow-md lg:shadow-none">
           <div className="max-w-3xl mx-auto">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSubmit();
               }}
-              className="flex items-center gap-2.5 bg-gradient-to-r from-slate-50 via-blue-50/20 to-indigo-50/20 border border-blue-200/80 rounded-[26px] sm:rounded-2xl p-2 sm:p-2.5 focus-within:bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100 transition-all shadow-sm"
+              className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-[28px] p-2 sm:p-2.5 focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-100 transition-all shadow-sm"
             >
-              <div className="w-8 h-8 rounded-full bg-blue-600/10 text-blue-600 flex items-center justify-center shrink-0 ml-0.5">
+              <div className="w-8 h-8 rounded-full bg-emerald-100/60 text-emerald-700 flex items-center justify-center shrink-0 ml-1">
                 <Sparkles className="w-4 h-4" />
               </div>
 
@@ -750,60 +748,60 @@ function CoachContent() {
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading}
-                className="w-9 h-9 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white flex items-center justify-center transition disabled:opacity-30 shrink-0 shadow-md active:scale-95"
+                className="w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center transition-all disabled:opacity-30 shrink-0 shadow-tactile-emerald active:scale-95"
               >
                 <Send className="w-4 h-4" />
               </button>
             </form>
-            <div className="hidden sm:flex items-center justify-between text-[10px] text-slate-400 mt-1 px-1 font-medium">
-              <span>Enter to send · Shift+Enter for new line</span>
-              <span>Job AI Career Advisor</span>
+            <div className="hidden sm:flex items-center justify-between text-[10px] text-slate-400 mt-1.5 px-2 font-medium">
+              <span>Enter to send • Shift+Enter for new line</span>
+              <span>Job AI Career Intelligence</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Right Sidebar - Quick Actions (Desktop only, when sidebar is open) */}
-      <div className={`border-l border-slate-200/80 bg-white flex-col shrink-0 transition-all duration-300 ${
+      {/* Right Sidebar - Quick Actions (Desktop only) */}
+      <div className={`border-l border-slate-100 bg-white flex-col shrink-0 transition-all duration-300 ${
         sidebarOpen ? 'w-56' : 'w-0 overflow-hidden'
       } hidden lg:flex`}>
         <div className="p-4 border-b border-slate-100">
-          <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-wider">Quick Actions</h3>
+          <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-wider font-display">Quick Actions</h3>
         </div>
         <div className="p-3 space-y-2 flex-1 overflow-y-auto">
           <Link
             href="/student/cv"
-            className="p-3 rounded-2xl bg-gradient-to-br from-[#eaf2ff] to-[#f0f6ff] border border-blue-200/80 flex items-center gap-2.5 text-xs font-extrabold text-blue-900 hover:shadow-sm transition"
+            className="p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-100 flex items-center gap-2.5 text-xs font-black text-slate-800 transition"
           >
-            <FileText className="w-4 h-4 text-blue-600" />
+            <FileText className="w-4 h-4 text-emerald-600" />
             <span>Open CV Builder</span>
           </Link>
           <Link
             href="/courses"
-            className="p-3 rounded-2xl bg-gradient-to-br from-[#e6f4f1] to-[#edf7f5] border border-teal-200/80 flex items-center gap-2.5 text-xs font-extrabold text-teal-900 hover:shadow-sm transition"
+            className="p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-100 flex items-center gap-2.5 text-xs font-black text-slate-800 transition"
           >
-            <GraduationCap className="w-4 h-4 text-teal-600" />
+            <GraduationCap className="w-4 h-4 text-emerald-600" />
             <span>Browse Courses</span>
           </Link>
           <Link
             href="/student"
-            className="p-3 rounded-2xl bg-gradient-to-br from-[#f4e8f7] to-[#f8eef6] border border-purple-200/80 flex items-center gap-2.5 text-xs font-extrabold text-purple-900 hover:shadow-sm transition"
+            className="p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-100 flex items-center gap-2.5 text-xs font-black text-slate-800 transition"
           >
-            <Sparkles className="w-4 h-4 text-purple-600" />
+            <Sparkles className="w-4 h-4 text-emerald-600" />
             <span>My Dashboard</span>
           </Link>
 
           <div className="pt-3 border-t border-slate-100 mt-3">
-            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">Try asking</h4>
-            <div className="space-y-1.5">
+            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2 font-display">Try asking</h4>
+            <div className="space-y-1">
               {['Review my CV bullet points', 'Mock interview question', 'Salary negotiation tips', 'LinkedIn profile advice'].map((q, i) => (
                 <button
                   key={i}
                   onClick={() => handleSubmit(q)}
-                  className="w-full text-left px-3 py-2 rounded-xl text-[11px] font-bold text-slate-700 hover:bg-slate-50 transition flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition flex items-center gap-2"
                 >
                   <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
-                  <span>{q}</span>
+                  <span className="truncate">{q}</span>
                 </button>
               ))}
             </div>

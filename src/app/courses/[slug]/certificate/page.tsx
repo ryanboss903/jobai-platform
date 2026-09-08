@@ -148,9 +148,9 @@ export default function CertificatePage() {
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto py-16 text-center space-y-4">
-        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-gray-500 text-sm">Verifying course criteria &amp; certificate status...</p>
+      <div className="max-w-2xl mx-auto py-20 text-center space-y-4">
+        <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-slate-500 text-xs font-bold font-display">Verifying course criteria &amp; certificate status...</p>
       </div>
     );
   }
@@ -167,20 +167,23 @@ export default function CertificatePage() {
       <div className="max-w-4xl mx-auto space-y-6 py-4">
         {/* Navigation & Print Actions */}
         <div className="flex items-center justify-between print:hidden">
-          <Link href={`/courses/${slug}`} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 text-xs font-bold transition">
+          <Link 
+            href={`/courses/${slug}`} 
+            className="inline-flex items-center gap-2 text-slate-600 hover:text-emerald-700 text-xs font-bold transition"
+          >
             <ArrowLeft className="w-4 h-4" /> Back to Course
           </Link>
 
           <div className="flex items-center gap-3">
             <Link
               href="/certificates"
-              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition"
+              className="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-800 text-xs font-black shadow-tactile transition-all active:translate-y-0.5"
             >
               All My Certificates
             </Link>
             <button
               onClick={handlePrint}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-2 px-5 rounded-xl text-xs transition shadow-sm"
+              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 px-6 rounded-2xl text-xs transition-all shadow-tactile-emerald active:translate-y-0.5"
             >
               <Printer className="w-4 h-4" /> Print / Save PDF
             </button>
@@ -188,14 +191,14 @@ export default function CertificatePage() {
         </div>
 
         {/* Success Alert Banner */}
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3 print:hidden shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-5 h-5" />
+        <div className="bg-emerald-50 border border-emerald-200/80 rounded-3xl p-5 flex items-center justify-between flex-wrap gap-4 print:hidden shadow-sm">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-tactile-emerald">
+              <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-xs font-extrabold text-emerald-950">Official Certificate Verified &amp; Issued</p>
-              <p className="text-[11px] text-emerald-800">Certificate ID: {certificate.certificateNumber} • Overall Score: {certificate.averageScore}%</p>
+              <p className="text-xs font-black text-emerald-950 font-display">Official Certificate Verified &amp; Issued</p>
+              <p className="text-[11px] text-emerald-800 font-medium">Certificate ID: {certificate.certificateNumber} • Overall Score: {certificate.averageScore}%</p>
             </div>
           </div>
 
@@ -234,24 +237,27 @@ export default function CertificatePage() {
     <div className="max-w-3xl mx-auto space-y-6 py-6 print:hidden">
       
       {/* Back button */}
-      <Link href={`/courses/${slug}`} className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+      <Link 
+        href={`/courses/${slug}`} 
+        className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-emerald-700 transition"
+      >
         <ArrowLeft className="w-4 h-4" /> Back to Course Overview
       </Link>
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-br from-[#fff4e8] via-[#fff8f0] to-[#ffefd6] p-6 sm:p-8 rounded-[28px] border border-amber-200/80 shadow-sm space-y-4">
+      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.05)] space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 text-amber-900 border border-amber-300/80 text-xs font-bold">
-            <Award className="w-4 h-4 text-amber-600" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/60 text-xs font-black">
+            <Award className="w-4 h-4 text-emerald-600" />
             <span>Official Credential Verification</span>
           </div>
-          <span className="text-xs font-extrabold text-slate-600">
+          <span className="text-xs font-black text-slate-600 font-display">
             {completedCount} of 4 Criteria Satisfied
           </span>
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 font-display">
             Certificate Eligibility Checklist
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
@@ -261,13 +267,13 @@ export default function CertificatePage() {
 
         {/* Live Criteria Progress bar */}
         <div className="pt-2 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+          <div className="flex items-center justify-between text-xs font-black text-slate-700">
             <span>Overall Verification Progress</span>
-            <span>{e?.progressPercentage || 0}% Complete</span>
+            <span className="font-display">{e?.progressPercentage || 0}% Complete</span>
           </div>
-          <div className="h-3 bg-white rounded-full overflow-hidden border border-amber-200">
+          <div className="h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5">
             <div 
-              className="h-full bg-amber-500 rounded-full transition-all duration-500" 
+              className="h-full bg-emerald-600 rounded-full transition-all duration-500 shadow-sm" 
               style={{ width: `${e?.progressPercentage || 0}%` }} 
             />
           </div>
@@ -276,14 +282,14 @@ export default function CertificatePage() {
 
       {/* Notification / Toast Banner */}
       {notification && (
-        <div className={`p-4 sm:p-5 rounded-2xl border text-xs sm:text-sm space-y-2 animate-fade-in ${
+        <div className={`p-4 sm:p-5 rounded-3xl border text-xs sm:text-sm space-y-2 animate-fade-in ${
           notification.type === 'error'
-            ? 'bg-red-50 border-red-200 text-red-900'
+            ? 'bg-rose-50 border-rose-200 text-rose-900'
             : 'bg-emerald-50 border-emerald-200 text-emerald-900'
         }`}>
-          <div className="flex items-start gap-2.5 font-extrabold">
+          <div className="flex items-start gap-2.5 font-black font-display">
             {notification.type === 'error' ? (
-              <AlertTriangle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
             ) : (
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             )}
@@ -291,7 +297,7 @@ export default function CertificatePage() {
           </div>
 
           {notification.details && notification.details.length > 0 && (
-            <ul className="pl-7 list-disc space-y-1 font-semibold text-xs text-red-800">
+            <ul className="pl-7 list-disc space-y-1 font-semibold text-xs text-rose-800">
               {notification.details.map((msg, i) => (
                 <li key={i}>{msg}</li>
               ))}
@@ -301,28 +307,28 @@ export default function CertificatePage() {
       )}
 
       {/* 4 Interactive Requirements Cards */}
-      <div className="space-y-4">
-        <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-blue-600" />
+      <div className="space-y-3.5">
+        <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5 font-display">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>Accreditation Verification Checklist (4 Milestones)</span>
         </h2>
 
         {/* Criterion 1: Lessons */}
-        <div className={`p-5 rounded-2xl border shadow-xs transition space-y-3 ${
+        <div className={`p-5 rounded-3xl border shadow-xs transition-all space-y-3 ${
           lessonsDone 
-            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+            ? 'bg-white border-emerald-300 shadow-[0_2px_15px_rgba(22,163,74,0.06)]'
             : 'bg-white border-slate-200 text-slate-900'
         }`}>
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
-                lessonsDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
+            <div className="flex items-start gap-3.5">
+              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shrink-0 shadow-sm ${
+                lessonsDone ? 'bg-emerald-600 text-white shadow-tactile-emerald' : 'bg-slate-100 text-slate-600'
               }`}>
                 {lessonsDone ? <CheckCircle2 className="w-5 h-5" /> : '1'}
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-extrabold">1. Complete All Curriculum Lessons</h3>
+                  <h3 className="text-sm font-black text-slate-900 font-display">1. Complete All Curriculum Lessons</h3>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     lessonsDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
                   }`}>
@@ -338,11 +344,11 @@ export default function CertificatePage() {
             </div>
 
             {lessonsDone ? (
-              <span className="text-xs font-black text-emerald-700 flex items-center gap-1 shrink-0">
+              <span className="text-xs font-black text-emerald-700 flex items-center gap-1 shrink-0 font-display">
                 <CheckCircle2 className="w-4 h-4" /> Completed
               </span>
             ) : (
-              <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 shrink-0">
+              <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200 shrink-0">
                 Action Required
               </span>
             )}
@@ -356,10 +362,10 @@ export default function CertificatePage() {
                   <Link
                     key={l.id}
                     href={`/courses/${slug}/lessons/${l.id}`}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition"
+                    className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/40 border border-slate-200 text-xs font-bold text-slate-800 transition"
                   >
                     <span>Module {l.order}: {l.title}</span>
-                    <span className="text-blue-600 flex items-center gap-1 font-extrabold">
+                    <span className="text-emerald-700 flex items-center gap-1 font-black">
                       Complete Lesson <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                   </Link>
@@ -370,21 +376,21 @@ export default function CertificatePage() {
         </div>
 
         {/* Criterion 2: Quizzes */}
-        <div className={`p-5 rounded-2xl border shadow-xs transition space-y-3 ${
+        <div className={`p-5 rounded-3xl border shadow-xs transition-all space-y-3 ${
           quizzesDone 
-            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+            ? 'bg-white border-emerald-300 shadow-[0_2px_15px_rgba(22,163,74,0.06)]'
             : 'bg-white border-slate-200 text-slate-900'
         }`}>
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
-                quizzesDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
+            <div className="flex items-start gap-3.5">
+              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shrink-0 shadow-sm ${
+                quizzesDone ? 'bg-emerald-600 text-white shadow-tactile-emerald' : 'bg-slate-100 text-slate-600'
               }`}>
                 {quizzesDone ? <CheckCircle2 className="w-5 h-5" /> : '2'}
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-extrabold">2. Pass All Module Quizzes (50%+ Score)</h3>
+                  <h3 className="text-sm font-black text-slate-900 font-display">2. Pass All Module Quizzes (50%+ Score)</h3>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     quizzesDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
                   }`}>
@@ -400,11 +406,11 @@ export default function CertificatePage() {
             </div>
 
             {quizzesDone ? (
-              <span className="text-xs font-black text-emerald-700 flex items-center gap-1 shrink-0">
+              <span className="text-xs font-black text-emerald-700 flex items-center gap-1 shrink-0 font-display">
                 <CheckCircle2 className="w-4 h-4" /> Completed
               </span>
             ) : (
-              <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 shrink-0">
+              <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200 shrink-0">
                 Action Required
               </span>
             )}
@@ -418,15 +424,15 @@ export default function CertificatePage() {
                   <Link
                     key={q.lessonId}
                     href={`/courses/${slug}/lessons/${q.lessonId}/quiz`}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-800 transition"
+                    className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/40 border border-slate-200 text-xs font-bold text-slate-800 transition"
                   >
                     <span>
                       Quiz for Module {q.order} ({q.lessonTitle})
                       {q.score !== null && (
-                        <span className="ml-2 text-amber-700 font-semibold">(Current: {q.score}%)</span>
+                        <span className="ml-2 text-amber-700 font-bold">(Current: {q.score}%)</span>
                       )}
                     </span>
-                    <span className="text-blue-600 flex items-center gap-1 font-extrabold">
+                    <span className="text-emerald-700 flex items-center gap-1 font-black">
                       {q.score !== null ? 'Retake Quiz' : 'Take Quiz'} <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                   </Link>
@@ -437,24 +443,24 @@ export default function CertificatePage() {
         </div>
 
         {/* Criterion 3: Final Examination */}
-        <div className={`p-5 rounded-2xl border shadow-xs transition space-y-3 ${
+        <div className={`p-5 rounded-3xl border shadow-xs transition-all space-y-3 ${
           examDone 
-            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+            ? 'bg-white border-emerald-300 shadow-[0_2px_15px_rgba(22,163,74,0.06)]'
             : 'bg-white border-slate-200 text-slate-900'
         }`}>
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
-                examDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
+            <div className="flex items-start gap-3.5">
+              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shrink-0 shadow-sm ${
+                examDone ? 'bg-emerald-600 text-white shadow-tactile-emerald' : 'bg-slate-100 text-slate-600'
               }`}>
                 {examDone ? <CheckCircle2 className="w-5 h-5" /> : '3'}
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-extrabold">3. Take &amp; Pass the Course Final Exam</h3>
+                  <h3 className="text-sm font-black text-slate-900 font-display">3. Take &amp; Pass the Course Final Exam</h3>
                   {e?.finalExam?.score !== null && e?.finalExam?.score !== undefined && (
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      examDone ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
+                      examDone ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
                     }`}>
                       Score: {e?.finalExam?.score}%
                     </span>
@@ -469,13 +475,13 @@ export default function CertificatePage() {
             </div>
 
             {examDone ? (
-              <span className="text-xs font-black text-emerald-700 flex items-center gap-1 shrink-0">
+              <span className="text-xs font-black text-emerald-700 flex items-center gap-1 shrink-0 font-display">
                 <CheckCircle2 className="w-4 h-4" /> Passed ✓
               </span>
             ) : (
               <Link
                 href={`/courses/${slug}/final-exam`}
-                className="text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-xl transition shadow-xs flex items-center gap-1 shrink-0"
+                className="text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl transition-all shadow-tactile-emerald flex items-center gap-1 shrink-0 active:translate-y-0.5"
               >
                 <span>{e?.finalExam.attempted ? 'Retake Exam' : 'Take Exam'}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -485,21 +491,21 @@ export default function CertificatePage() {
         </div>
 
         {/* Criterion 4: Combined Average Score */}
-        <div className={`p-5 rounded-2xl border shadow-xs transition space-y-3 ${
+        <div className={`p-5 rounded-3xl border shadow-xs transition-all space-y-3 ${
           scoreDone 
-            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+            ? 'bg-white border-emerald-300 shadow-[0_2px_15px_rgba(22,163,74,0.06)]'
             : 'bg-white border-slate-200 text-slate-900'
         }`}>
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs shrink-0 ${
-                scoreDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
+            <div className="flex items-start gap-3.5">
+              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shrink-0 shadow-sm ${
+                scoreDone ? 'bg-emerald-600 text-white shadow-tactile-emerald' : 'bg-slate-100 text-slate-600'
               }`}>
                 {scoreDone ? <CheckCircle2 className="w-5 h-5" /> : '4'}
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-extrabold">4. Combined Score Average (50%+ Minimum)</h3>
+                  <h3 className="text-sm font-black text-slate-900 font-display">4. Combined Score Average (50%+ Minimum)</h3>
                   {e?.averageScore !== null && e?.averageScore !== undefined && (
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       scoreDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
@@ -519,11 +525,11 @@ export default function CertificatePage() {
             </div>
 
             {scoreDone ? (
-              <span className="text-xs font-black text-emerald-700 flex items-center gap-1 shrink-0">
+              <span className="text-xs font-black text-emerald-700 flex items-center gap-1 shrink-0 font-display">
                 <CheckCircle2 className="w-4 h-4" /> Qualified
               </span>
             ) : (
-              <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 shrink-0">
+              <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200 shrink-0">
                 {e?.averageScore !== null ? 'Needs 50%+' : 'Pending Scores'}
               </span>
             )}
@@ -532,9 +538,9 @@ export default function CertificatePage() {
       </div>
 
       {/* Action Button */}
-      <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-sm text-center space-y-4">
+      <div className="p-6 sm:p-8 bg-white rounded-3xl border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.05)] text-center space-y-4">
         <div className="space-y-1">
-          <h3 className="font-extrabold text-sm text-slate-900">
+          <h3 className="font-black text-base text-slate-900 font-display">
             {completedCount === 4 ? 'All Criteria Met!' : 'Almost There! Complete Pending Milestones'}
           </h3>
           <p className="text-xs text-slate-500">
@@ -547,10 +553,10 @@ export default function CertificatePage() {
         <button
           onClick={handleGenerate}
           disabled={generating}
-          className={`px-8 py-3 rounded-xl text-xs font-black transition shadow-sm ${
+          className={`px-8 py-4 rounded-2xl text-xs font-black transition-all shadow-sm ${
             completedCount === 4 
-              ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
-              : 'bg-slate-900 hover:bg-slate-800 text-white cursor-pointer'
+              ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_4px_0_#b45309] active:translate-y-0.5 cursor-pointer'
+              : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-tactile-emerald active:translate-y-0.5 cursor-pointer'
           } disabled:opacity-50`}
         >
           {generating ? 'Verifying with System...' : completedCount === 4 ? 'Generate My Certificate Now' : 'Check & Verify Eligibility'}

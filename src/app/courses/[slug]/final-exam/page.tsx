@@ -238,28 +238,35 @@ export default function FinalExamPage() {
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto py-16 text-center space-y-4">
-        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-gray-500 text-sm">Loading final exam...</p>
+      <div className="max-w-2xl mx-auto py-20 text-center space-y-4">
+        <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-slate-500 text-xs font-bold font-display">Loading final examination...</p>
       </div>
     );
   }
 
   if (eligibilityError) {
     return (
-      <div className="max-w-2xl mx-auto py-16 text-center space-y-4">
-        <Lock className="w-12 h-12 text-amber-400 mx-auto" />
-        <h2 className="text-2xl font-bold text-gray-900">
-          {eligibilityError === 'enroll' ? 'Enroll First' : 'Complete All Lessons First'}
-        </h2>
-        <p className="text-gray-500">
-          {eligibilityError === 'enroll'
-            ? 'You need to enroll in this course before taking the final exam.'
-            : `Complete all lessons first (${eligibilityData?.completed || 0}/${eligibilityData?.total || 8} done). ${eligibilityData?.remaining || 0} remaining.`
-          }
-        </p>
-        <Link href={`/courses/${slug}`} className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition">
-          Back to Course
+      <div className="max-w-2xl mx-auto py-16 text-center space-y-5">
+        <div className="w-16 h-16 rounded-3xl bg-amber-50 flex items-center justify-center mx-auto text-amber-600">
+          <Lock className="w-8 h-8" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-2xl font-black text-slate-900 font-display">
+            {eligibilityError === 'enroll' ? 'Enroll First' : 'Complete All Lessons First'}
+          </h2>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            {eligibilityError === 'enroll'
+              ? 'You need to enroll in this course before taking the proctored final exam.'
+              : `Complete all curriculum lessons first (${eligibilityData?.completed || 0}/${eligibilityData?.total || 8} completed).`
+            }
+          </p>
+        </div>
+        <Link 
+          href={`/courses/${slug}`} 
+          className="inline-block bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 px-8 rounded-2xl text-xs shadow-tactile-emerald transition-all active:translate-y-0.5"
+        >
+          Back to Course Curriculum
         </Link>
       </div>
     );
@@ -268,10 +275,10 @@ export default function FinalExamPage() {
   if (submitting) {
     const openCount = questions.filter(q => q.type === 'OPEN' && answers[q.id]).length;
     return (
-      <div className="max-w-2xl mx-auto py-16 text-center space-y-4">
-        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-gray-500 text-sm">
-          {openCount > 0 ? `AI is grading ${openCount} open-ended question${openCount > 1 ? 's' : ''}...` : 'Grading your exam...'}
+      <div className="max-w-2xl mx-auto py-20 text-center space-y-4">
+        <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-slate-700 text-sm font-black font-display">
+          {openCount > 0 ? `AI is grading ${openCount} open-ended question${openCount > 1 ? 's' : ''}...` : 'Evaluating your final examination...'}
         </p>
       </div>
     );
@@ -281,53 +288,74 @@ export default function FinalExamPage() {
     const qMap = new Map(questions.map(q => [q.id, q]));
     return (
       <div className="max-w-2xl mx-auto space-y-6 py-4">
-        <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-200 text-center space-y-6 relative overflow-hidden">
-          <div className={`absolute top-0 left-0 w-full h-2 ${result.passed ? 'bg-emerald-500' : 'bg-red-500'}`} />
-          <div className={`w-20 h-20 rounded-full mx-auto flex items-center justify-center ${result.passed ? 'bg-emerald-100' : 'bg-red-100'}`}>
-            {result.passed ? <Trophy className="w-10 h-10 text-emerald-600" /> : <XCircle className="w-10 h-10 text-red-500" />}
+        <div className="bg-white rounded-3xl p-8 sm:p-10 shadow-[0_4px_25px_rgba(0,0,0,0.06)] border border-slate-100 text-center space-y-6 relative overflow-hidden">
+          <div className={`w-20 h-20 rounded-3xl mx-auto flex items-center justify-center ${
+            result.passed ? 'bg-emerald-600 text-white shadow-tactile-emerald' : 'bg-rose-600 text-white shadow-[0_4px_0_#be123c]'
+          }`}>
+            {result.passed ? <Trophy className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
           </div>
           <div>
-            <h2 className="text-2xl font-extrabold text-gray-900">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 font-display">
               {result.passed ? 'Congratulations! You earned your certificate!' : 'Not quite there yet.'}
             </h2>
-            <p className="text-gray-500 mt-1">
-              Passing score: {result.passing_score}%
-              {result.ai_graded && ' · Some questions AI-graded'}
+            <p className="text-xs text-slate-500 font-medium mt-1">
+              Passing score required: {result.passing_score}%
+              {result.ai_graded && ' • Verified AI scoring applied'}
             </p>
           </div>
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-gray-50 border border-gray-200">
-            <span className="text-4xl font-extrabold text-gray-900">{result.score}%</span>
-            <span className="text-sm text-gray-500">Score</span>
+          <div className="inline-flex items-center gap-4 px-8 py-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <span className="text-4xl sm:text-5xl font-black text-slate-900 font-display">{result.score}%</span>
+            <span className="text-xs font-black uppercase text-slate-500 tracking-wider">Final Score</span>
           </div>
           {result.passed && (
-            <Link href={`/courses/${slug}`} className="inline-block bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-xl transition">
-              View Certificate
-            </Link>
+            <div className="pt-2">
+              <Link 
+                href={`/courses/${slug}/certificate`} 
+                className="inline-block bg-emerald-600 hover:bg-emerald-500 text-white font-black py-4 px-8 rounded-2xl transition-all shadow-tactile-emerald active:translate-y-0.5 text-xs"
+              >
+                View &amp; Download Verified Certificate
+              </Link>
+            </div>
           )}
         </div>
 
         {/* Review */}
         <div className="space-y-3">
-          <h3 className="font-bold text-gray-900">Review Answers</h3>
+          <h3 className="font-black text-slate-900 text-sm uppercase tracking-wider font-display">Review Answers</h3>
           {result.results.map((r, i) => {
             const q = qMap.get(r.questionId);
             if (!q) return null;
             return (
-              <div key={i} className={`p-4 rounded-2xl border ${r.correct ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'}`}>
-                <div className="flex items-start gap-3">
-                  {r.correct ? <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" /> : <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
-                  <div className="space-y-1 flex-1">
-                    <p className="font-semibold text-gray-900 text-sm">{i + 1}. {q.question} ({r.points} pts)</p>
+              <div 
+                key={i} 
+                className={`p-5 rounded-2xl border transition-all ${
+                  r.correct 
+                    ? 'bg-white border-emerald-200/80 shadow-[0_2px_10px_rgba(22,163,74,0.04)]' 
+                    : 'bg-white border-rose-200/80'
+                }`}
+              >
+                <div className="flex items-start gap-3.5">
+                  {r.correct ? (
+                    <div className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckCircle2 className="w-4 h-4" />
+                    </div>
+                  ) : (
+                    <div className="w-7 h-7 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
+                      <XCircle className="w-4 h-4" />
+                    </div>
+                  )}
+                  <div className="space-y-1.5 flex-1 text-xs">
+                    <p className="font-black text-slate-900 text-sm font-display">{i + 1}. {q.question} ({r.points} pts)</p>
                     {r.type === 'MC' ? (
                       <>
-                        <p className="text-xs text-gray-600">Your: <span className={`font-bold ${r.correct ? 'text-emerald-600' : 'text-red-600'}`}>{r.user_answer}</span></p>
-                        {!r.correct && <p className="text-xs text-gray-600">Correct: <span className="font-bold text-emerald-600">{r.correct_answer}</span></p>}
+                        <p className="text-slate-600">Your: <span className={`font-black ${r.correct ? 'text-emerald-700' : 'text-rose-600'}`}>{r.user_answer}</span></p>
+                        {!r.correct && <p className="text-slate-600">Correct: <span className="font-black text-emerald-700">{r.correct_answer}</span></p>}
                       </>
                     ) : (
-                      <div className="space-y-1">
-                        <p className="text-xs text-gray-700 bg-white/60 p-2 rounded-lg border border-gray-100">{r.user_answer || '(no answer)'}</p>
-                        <p className="text-xs text-gray-600">AI Score: <span className={`font-bold ${r.score >= 6 ? 'text-emerald-600' : 'text-red-600'}`}>{r.score}/10</span></p>
-                        {r.feedback && <p className="text-xs text-gray-500 italic">{r.feedback}</p>}
+                      <div className="space-y-1.5 pt-1">
+                        <p className="text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200">{r.user_answer || '(no answer)'}</p>
+                        <p className="text-slate-700 font-bold">AI Score: <span className={`font-black ${r.score >= 6 ? 'text-emerald-700' : 'text-rose-600'}`}>{r.score}/10</span></p>
+                        {r.feedback && <p className="text-slate-500 italic">{r.feedback}</p>}
                       </div>
                     )}
                   </div>
@@ -337,7 +365,10 @@ export default function FinalExamPage() {
           })}
         </div>
 
-        <Link href={`/courses/${slug}`} className="block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-center transition">
+        <Link 
+          href={`/courses/${slug}`} 
+          className="block bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 font-black py-4 rounded-2xl text-center transition-all text-xs shadow-tactile active:translate-y-0.5"
+        >
           Back to Course
         </Link>
       </div>
@@ -346,54 +377,67 @@ export default function FinalExamPage() {
 
   if (!started) {
     return (
-      <div className="max-w-2xl mx-auto space-y-6 py-8">
-        <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-200 space-y-6">
-          <div className="flex items-center gap-3">
-            <Shield className="w-8 h-8 text-blue-600" />
-            <h1 className="text-2xl font-extrabold text-gray-900">Final Examination</h1>
+      <div className="max-w-2xl mx-auto space-y-6 py-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-[0_4px_25px_rgba(0,0,0,0.06)] border border-slate-100 space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-tactile-emerald font-black">
+              <Shield className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-black text-slate-900 font-display">Final Examination</h1>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">{examData?.description || 'Complete this proctored exam to earn your certificate.'}</p>
+            </div>
           </div>
-          <p className="text-gray-600">{examData?.description || 'Complete this proctored exam to earn your certificate.'}</p>
 
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3">
-            <h3 className="font-bold text-amber-800 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> Proctoring Requirements</h3>
-            <ul className="text-sm text-amber-700 space-y-1">
-              <li>• Your webcam must be enabled during the exam</li>
-              <li>• Screen sharing is recommended for verification</li>
-              <li>• Tab switching is monitored and recorded</li>
-              <li>• Right-click is disabled during the exam</li>
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+            <h3 className="font-black text-amber-900 text-xs flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-600" /> Proctoring &amp; Integrity Requirements
+            </h3>
+            <ul className="text-xs text-amber-800 space-y-1 font-medium">
+              <li>• Your webcam must be enabled during the proctored exam</li>
+              <li>• Screen sharing is monitored for verification integrity</li>
+              <li>• Tab switching is logged and recorded</li>
+              <li>• Right-click and copying are disabled during the session</li>
             </ul>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div className="bg-gray-50 rounded-xl p-3 text-center">
-              <p className="text-gray-500">Duration</p>
-              <p className="font-bold text-gray-900">{examData?.durationMin || 60} minutes</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="bg-slate-50 rounded-2xl p-3.5 text-center border border-slate-200/60">
+              <p className="text-slate-400 uppercase text-[10px] font-black">Duration</p>
+              <p className="font-black text-slate-900 text-base font-display mt-0.5">{examData?.durationMin || 60} mins</p>
             </div>
-            <div className="bg-gray-50 rounded-xl p-3 text-center">
-              <p className="text-gray-500">Passing Score</p>
-              <p className="font-bold text-gray-900">{examData?.passingScore || 50}%</p>
+            <div className="bg-slate-50 rounded-2xl p-3.5 text-center border border-slate-200/60">
+              <p className="text-slate-400 uppercase text-[10px] font-black">Passing Score</p>
+              <p className="font-black text-slate-900 text-base font-display mt-0.5">{examData?.passingScore || 50}%</p>
             </div>
-            <div className="bg-gray-50 rounded-xl p-3 text-center">
-              <p className="text-gray-500">Questions</p>
-              <p className="font-bold text-gray-900">{questions.length}</p>
+            <div className="bg-slate-50 rounded-2xl p-3.5 text-center border border-slate-200/60">
+              <p className="text-slate-400 uppercase text-[10px] font-black">Questions</p>
+              <p className="font-black text-slate-900 text-base font-display mt-0.5">{questions.length}</p>
             </div>
-            <div className="bg-gray-50 rounded-xl p-3 text-center">
-              <p className="text-gray-500">Attempts</p>
-              <p className="font-bold text-gray-900">{examData?.lastAttempt ? '1 used' : '0 used'}</p>
+            <div className="bg-slate-50 rounded-2xl p-3.5 text-center border border-slate-200/60">
+              <p className="text-slate-400 uppercase text-[10px] font-black">Attempts</p>
+              <p className="font-black text-slate-900 text-base font-display mt-0.5">{examData?.lastAttempt ? '1 used' : '0 used'}</p>
             </div>
           </div>
 
           {examData?.lastAttempt && (
-            <div className={`p-3 rounded-xl ${examData.lastAttempt.passed ? 'bg-emerald-50 border border-emerald-200' : 'bg-red-50 border border-red-200'}`}>
-              <p className="text-sm font-medium">
-                Last attempt: {examData.lastAttempt.score}% — {examData.lastAttempt.passed ? 'Passed' : 'Failed'}
+            <div className={`p-4 rounded-2xl text-xs font-black ${
+              examData.lastAttempt.passed 
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
+                : 'bg-amber-50 text-amber-800 border border-amber-200'
+            }`}>
+              <p>
+                Last attempt score: {examData.lastAttempt.score}% — {examData.lastAttempt.passed ? 'Passed ✓' : 'Failed — retake to qualify'}
               </p>
             </div>
           )}
 
-          <button onClick={handleStart} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition flex items-center justify-center gap-2">
+          <button 
+            onClick={handleStart} 
+            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-tactile-emerald text-xs active:translate-y-0.5"
+          >
             <Camera className="w-5 h-5" />
-            Start Exam (Enable Webcam)
+            <span>Start Proctored Exam (Enable Camera)</span>
           </button>
 
           <div className="hidden">
@@ -412,48 +456,52 @@ export default function FinalExamPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-6 py-4">
       {/* Proctoring bar */}
-      <div className="bg-gray-900 text-white rounded-xl px-4 py-2 flex items-center justify-between text-xs">
+      <div className="bg-slate-900 text-white rounded-2xl px-5 py-3 flex items-center justify-between text-xs shadow-sm">
         <div className="flex items-center gap-3">
-          <span className={`flex items-center gap-1 ${webcamEnabled ? 'text-emerald-400' : 'text-red-400'}`}>
+          <span className={`flex items-center gap-1 font-bold ${webcamEnabled ? 'text-emerald-400' : 'text-rose-400'}`}>
             <Camera className="w-3.5 h-3.5" /> Webcam {webcamEnabled ? 'On' : 'Off'}
           </span>
-          <span className={`flex items-center gap-1 ${screenShared ? 'text-emerald-400' : 'text-gray-400'}`}>
+          <span className={`flex items-center gap-1 font-bold ${screenShared ? 'text-emerald-400' : 'text-slate-400'}`}>
             <Monitor className="w-3.5 h-3.5" /> Screen {screenShared ? 'Shared' : 'Off'}
           </span>
         </div>
-        <div className="flex items-center gap-1 font-mono">
-          <Clock className="w-3.5 h-3.5" />
-          <span className={timeLeft < 300 ? 'text-red-400' : ''}>{formatTime(timeLeft)}</span>
+        <div className="flex items-center gap-1 font-mono font-black text-sm">
+          <Clock className="w-4 h-4" />
+          <span className={timeLeft < 300 ? 'text-rose-400 animate-pulse' : ''}>{formatTime(timeLeft)}</span>
         </div>
       </div>
 
       {/* Violation warning */}
       {showViolation && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-center text-sm text-red-700 flex items-center justify-center gap-2">
-          <AlertTriangle className="w-4 h-4" /> Violation recorded — tab switching is monitored
+        <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-center text-xs font-black text-rose-700 flex items-center justify-center gap-2">
+          <AlertTriangle className="w-4 h-4" /> Violation logged — tab switching is monitored and reported
         </div>
       )}
 
       {/* Header */}
       <div className="flex items-center justify-between">
-        <button onClick={handlePrev} disabled={currentIdx === 0} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500 disabled:opacity-30">
-          <ArrowLeft className="w-5 h-5" />
+        <button 
+          onClick={handlePrev} 
+          disabled={currentIdx === 0} 
+          className="p-2 rounded-xl hover:bg-slate-100 text-slate-500 disabled:opacity-30 transition-all"
+        >
+          <ArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex-1 px-4">
-          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-            <div className="h-full bg-blue-600 rounded-full transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-2.5 bg-slate-200/80 rounded-full overflow-hidden p-0.5">
+            <div className="h-full bg-emerald-600 rounded-full transition-all" style={{ width: `${progress}%` }} />
           </div>
         </div>
-        <span className="text-xs font-bold text-gray-500">{currentIdx + 1}/{questions.length}</span>
+        <span className="text-xs font-black text-slate-700 font-display">{currentIdx + 1}/{questions.length}</span>
       </div>
 
       {/* Question */}
-      <div className="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-6">
+      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.05)] space-y-6">
         <div className="flex items-start gap-2">
-          {isOpen && <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-lg">AI-Graded</span>}
-          <span className="bg-gray-100 text-gray-600 text-xs font-bold px-2 py-0.5 rounded-lg">{currentQ.points} pts</span>
+          {isOpen && <span className="bg-emerald-50 text-emerald-800 text-xs font-black px-2.5 py-0.5 rounded-full border border-emerald-200/60">AI-Graded</span>}
+          <span className="bg-slate-100 text-slate-700 text-xs font-black px-2.5 py-0.5 rounded-full">{currentQ.points} pts</span>
         </div>
-        <h3 className="text-lg font-bold text-gray-900 leading-snug">{currentQ.question}</h3>
+        <h3 className="text-base sm:text-lg font-black text-slate-900 leading-snug font-display">{currentQ.question}</h3>
 
         {isOpen ? (
           <div className="space-y-3">
@@ -462,27 +510,33 @@ export default function FinalExamPage() {
               onChange={(e) => handleOpenAnswer(e.target.value)}
               placeholder="Type your answer here..."
               rows={6}
-              className="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none resize-none text-sm text-gray-700 transition"
+              className="w-full p-4 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-xs text-slate-900 font-medium transition"
             />
-            <p className="text-xs text-gray-400">This question will be graded by AI. Be specific and thorough.</p>
+            <p className="text-[11px] text-slate-400 font-medium">This question will be graded by AI. Be specific and thorough.</p>
           </div>
         ) : (
           <div className="space-y-3">
-            {currentQ.options.map(opt => (
-              <button
-                key={opt.id}
-                onClick={() => handleSelect(opt.id)}
-                className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
-                  selected === opt.id
-                    ? 'border-blue-600 bg-blue-50'
-                    : 'border-gray-200 hover:border-gray-300 bg-white'
-                }`}
-              >
-                <span className={`font-medium text-sm ${selected === opt.id ? 'text-blue-700' : 'text-gray-700'}`}>
-                  {opt.text}
-                </span>
-              </button>
-            ))}
+            {currentQ.options.map(opt => {
+              const isSel = selected === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  onClick={() => handleSelect(opt.id)}
+                  className={`w-full text-left p-4 rounded-2xl border-2 transition-all duration-150 flex items-center justify-between ${
+                    isSel
+                      ? 'border-emerald-500 bg-emerald-50/70 text-emerald-950 font-bold shadow-[0_3px_0_#16a34a] translate-y-0.5'
+                      : 'border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/20 bg-white text-slate-800 shadow-[0_3px_0_#e2e8f0]'
+                  }`}
+                >
+                  <span className="text-xs pr-4">{opt.text}</span>
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                    isSel ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'
+                  }`}>
+                    {isSel && <CheckCircle2 className="w-3.5 h-3.5" />}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
@@ -491,11 +545,13 @@ export default function FinalExamPage() {
       <button
         disabled={!canProceed}
         onClick={handleNext}
-        className={`w-full py-4 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 ${
-          canProceed ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+        className={`w-full py-4 rounded-2xl font-black text-xs transition-all flex items-center justify-center gap-2 active:translate-y-0.5 ${
+          canProceed 
+            ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-tactile-emerald' 
+            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
         }`}
       >
-        <span>{currentIdx < questions.length - 1 ? 'Next Question' : 'Submit Exam'}</span>
+        <span>{currentIdx < questions.length - 1 ? 'Next Question' : 'Submit Final Exam'}</span>
         <ArrowRight className="w-4 h-4" />
       </button>
     </div>

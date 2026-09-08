@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Briefcase,
   Search,
@@ -62,82 +63,15 @@ interface ApplicationItem {
 
 const CATEGORIES = ['All', 'Tech', 'Customer Support', 'Sales', 'Admin', 'Marketing'];
 
-const JOB_CARD_THEMES: Record<
-  string,
-  {
-    bg: string;
-    border: string;
-    pillBg: string;
-    pillText: string;
-    badgeBg: string;
-    badgeText: string;
-    btnBg: string;
-    btnHover: string;
-  }
-> = {
-  Tech: {
-    bg: 'bg-gradient-to-br from-[#eaf2ff] via-[#f0f6ff] to-[#e1edff]',
-    border: 'border-blue-200/80',
-    pillBg: 'bg-white/90',
-    pillText: 'text-blue-900',
-    badgeBg: 'bg-blue-600',
-    badgeText: 'text-white',
-    btnBg: 'bg-blue-600',
-    btnHover: 'hover:bg-blue-700',
-  },
-  'Customer Support': {
-    bg: 'bg-gradient-to-br from-[#e6f4f1] via-[#f0faf8] to-[#def5f0]',
-    border: 'border-teal-200/80',
-    pillBg: 'bg-white/90',
-    pillText: 'text-teal-900',
-    badgeBg: 'bg-teal-600',
-    badgeText: 'text-white',
-    btnBg: 'bg-teal-600',
-    btnHover: 'hover:bg-teal-700',
-  },
-  Marketing: {
-    bg: 'bg-gradient-to-br from-[#f4e8f7] via-[#f9f0fb] to-[#ead6f0]',
-    border: 'border-purple-200/80',
-    pillBg: 'bg-white/90',
-    pillText: 'text-purple-900',
-    badgeBg: 'bg-purple-600',
-    badgeText: 'text-white',
-    btnBg: 'bg-purple-600',
-    btnHover: 'hover:bg-purple-700',
-  },
-  Sales: {
-    bg: 'bg-gradient-to-br from-[#fff6e6] via-[#fffbf2] to-[#ffebd0]',
-    border: 'border-amber-200/80',
-    pillBg: 'bg-white/90',
-    pillText: 'text-amber-950',
-    badgeBg: 'bg-amber-600',
-    badgeText: 'text-white',
-    btnBg: 'bg-amber-600',
-    btnHover: 'hover:bg-amber-700',
-  },
-  Admin: {
-    bg: 'bg-gradient-to-br from-[#f0f4f8] via-[#f7fafc] to-[#e2e8f0]',
-    border: 'border-slate-300/80',
-    pillBg: 'bg-white/90',
-    pillText: 'text-slate-900',
-    badgeBg: 'bg-slate-700',
-    badgeText: 'text-white',
-    btnBg: 'bg-slate-800',
-    btnHover: 'hover:bg-slate-900',
-  },
-};
-
-const DEFAULT_THEME = JOB_CARD_THEMES.Tech;
-
 const STATUS_CONFIG: Record<
   string,
   { label: string; bg: string; text: string; border: string; desc: string }
 > = {
-  applied: { label: 'Applied', bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200', desc: 'Submitted to employer' },
-  viewed: { label: 'Viewed', bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', desc: 'Reviewed by recruiter' },
-  shortlisted: { label: 'Shortlisted 🎉', bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200', desc: 'Selected for next stage' },
-  rejected: { label: 'Not Selected', bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200', desc: 'Position closed' },
-  hired: { label: 'Hired! 🚀', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', desc: 'Congratulations!' },
+  applied: { label: 'Applied', bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', desc: 'Submitted to employer' },
+  viewed: { label: 'Viewed', bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200', desc: 'Reviewed by recruiter' },
+  shortlisted: { label: 'Shortlisted 🎉', bg: 'bg-purple-50', text: 'text-purple-800', border: 'border-purple-200', desc: 'Selected for next stage' },
+  rejected: { label: 'Not Selected', bg: 'bg-rose-50', text: 'text-rose-800', border: 'border-rose-200', desc: 'Position closed' },
+  hired: { label: 'Hired! 🚀', bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', desc: 'Congratulations!' },
 };
 
 export default function StudentJobsPage() {
@@ -159,14 +93,14 @@ export default function StudentJobsPage() {
         const [matchRes, savedRes, appsRes] = await Promise.all([
           fetch('/api/jobs/match'),
           fetch('/api/saved-jobs'),
-          fetch('/api/applications'),
+          fetch('/api/student/applications'),
         ]);
 
         if (matchRes.ok) {
           const matchData = await matchRes.json();
           setRecommendedJobs(matchData.recommended || []);
-          setAllJobs([...(matchData.recommended || []), ...(matchData.others || [])]);
-          setHasCv(matchData.hasCv ?? true);
+          setAllJobs(matchData.allJobs || []);
+          setHasCv(matchData.hasCv !== false);
         }
 
         if (savedRes.ok) {
@@ -179,21 +113,21 @@ export default function StudentJobsPage() {
           setApplications(appsData.applications || []);
         }
       } catch (err) {
-        console.error('Failed to load jobs:', err);
+        console.error('Error fetching jobs data:', err);
       } finally {
         setLoading(false);
       }
     }
-
     loadJobsData();
   }, []);
 
   const toggleBookmark = async (jobId: string, e: React.MouseEvent) => {
-    e.preventDefault();
     e.stopPropagation();
+    e.preventDefault();
 
     const isSaved = savedJobIds.includes(jobId);
-    setSavedJobIds((prev) => (isSaved ? prev.filter((id) => id !== jobId) : [...prev, jobId]));
+    const newSaved = isSaved ? savedJobIds.filter((id) => id !== jobId) : [...savedJobIds, jobId];
+    setSavedJobIds(newSaved);
 
     try {
       if (isSaved) {
@@ -226,25 +160,36 @@ export default function StudentJobsPage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto pb-6">
-      {/* Soft Pastel Hero Section */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#eaf2ff] via-[#f0f6ff] to-[#e1edff] p-6 sm:p-8 border border-blue-200/80 shadow-xs">
-        <div className="relative z-10 max-w-xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-extrabold shadow-2xs">
-            <Target className="w-3.5 h-3.5" />
-            <span>Job AI Match Engine</span>
+      {/* Lively Photographic Hero Section */}
+      <div className="relative overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_4px_25px_rgba(0,0,0,0.06)]">
+        <div className="relative h-48 sm:h-56 w-full overflow-hidden">
+          <Image
+            src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1200&auto=format&fit=crop&q=80"
+            alt="Verified Opportunities"
+            fill
+            className="object-cover"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-900/30" />
+          
+          <div className="absolute inset-0 p-6 sm:p-8 flex flex-col justify-end space-y-2 text-white">
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md text-emerald-300 border border-emerald-400/30 text-xs font-black w-fit">
+              <Target className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Job AI Match Engine</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight font-display drop-shadow-sm">
+              Verified Jobs &amp; Entry-Level Roles
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium max-w-xl">
+              Listings matched directly to your credentials, verified skills, and Job AI CV.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Verified Jobs &amp; Entry-Level Roles
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-            Listings matched directly to your certificates, skills, and Job AI CV.
-          </p>
         </div>
 
         {/* Search & Filter Controls */}
-        <div className="relative z-10 mt-6 grid grid-cols-1 sm:grid-cols-12 gap-3 bg-white/80 backdrop-blur-md p-2.5 rounded-2xl border border-blue-100/80 shadow-xs">
-          <div className="sm:col-span-8 flex items-center bg-white rounded-xl px-3.5 py-2 text-slate-900 border border-slate-200/80">
-            <Search className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
+        <div className="p-4 sm:p-5 bg-white grid grid-cols-1 sm:grid-cols-12 gap-3 border-t border-slate-100">
+          <div className="sm:col-span-8 flex items-center bg-slate-50 rounded-2xl px-4 py-2.5 text-slate-900 border border-slate-200/80 focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-100 transition-all">
+            <Search className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
             <input
               type="text"
               value={searchQuery}
@@ -257,10 +202,10 @@ export default function StudentJobsPage() {
           <div className="sm:col-span-4 flex items-center justify-end">
             <button
               onClick={() => setRemoteOnly(!remoteOnly)}
-              className={`w-full py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 border transition ${
+              className={`w-full py-3 px-4 rounded-2xl text-xs font-black flex items-center justify-center gap-2 border transition-all active:translate-y-0.5 ${
                 remoteOnly
-                  ? 'bg-blue-600 border-blue-600 text-white shadow-2xs'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                  ? 'bg-emerald-600 border-emerald-600 text-white shadow-tactile-emerald'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
@@ -272,54 +217,54 @@ export default function StudentJobsPage() {
 
       {/* Recommended Banner */}
       {!hasCv ? (
-        <div className="p-5 rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-6 rounded-3xl bg-white border border-amber-200/80 shadow-[0_4px_20px_rgba(245,158,11,0.05)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-amber-700" />
-              <h3 className="text-sm font-black text-amber-950">Build Your CV to Unlock Match Scores</h3>
+              <FileText className="w-5 h-5 text-amber-600" />
+              <h3 className="text-sm font-black text-slate-900 font-display">Build Your CV to Unlock Match Scores</h3>
             </div>
-            <p className="text-xs text-amber-800 font-medium">
-              Build your Job AI CV to see 1-click apply and percentage match scores.
+            <p className="text-xs text-slate-500 font-medium">
+              Create your Job AI CV to enable 1-click applications and real-time AI synergy matching.
             </p>
           </div>
 
           <Link
             href="/student/cv"
-            className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-xs transition shrink-0"
+            className="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow-[0_4px_0_#b45309] active:translate-y-0.5 transition-all shrink-0"
           >
             Build Your CV
           </Link>
         </div>
       ) : recommendedJobs.length > 0 && activeTab === 'all' && (
-        <div className="p-5 rounded-3xl bg-gradient-to-r from-[#e6f4f1] via-[#f0faf8] to-[#def5f0] border border-teal-200/80 shadow-xs space-y-3.5">
+        <div className="p-6 rounded-3xl bg-white border border-emerald-200/80 shadow-[0_4px_25px_rgba(22,163,74,0.06)] space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-2xs font-bold">
-                <Zap className="w-4 h-4" />
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-tactile-emerald font-bold">
+                <Zap className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-teal-950">Recommended by Job AI</h3>
-                <p className="text-[11px] text-teal-800 font-medium">Matched to your verified skills profile</p>
+                <h3 className="text-sm font-black text-slate-900 font-display">Recommended for You</h3>
+                <p className="text-[11px] text-slate-500 font-medium">Matched to your verified certificates and skills profile</p>
               </div>
             </div>
-            <span className="text-[10px] font-black bg-teal-600 text-white px-2.5 py-0.5 rounded-full">
+            <span className="text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200/60 px-3 py-1 rounded-full font-display">
               {recommendedJobs.length} Top Matches
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {recommendedJobs.slice(0, 4).map((job) => (
               <Link
                 key={`rec-${job.id}`}
                 href={`/student/jobs/${job.id}`}
-                className="p-4 rounded-2xl bg-white/95 border border-teal-200/80 hover:border-teal-400 hover:shadow-md transition-all group space-y-2 block"
+                className="p-5 rounded-2xl bg-[#F8F9FA] border border-slate-100 hover:border-emerald-300 hover:shadow-md transition-all group space-y-2 block"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="text-[10px] font-black text-emerald-800 bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-md inline-block mb-1">
+                    <span className="text-[10px] font-black text-emerald-800 bg-emerald-100 border border-emerald-200 px-2.5 py-0.5 rounded-full inline-block mb-1 font-display">
                       {job.matchScore}% Synergy Match
                     </span>
-                    <h4 className="text-sm font-extrabold text-slate-900 group-hover:text-teal-700 transition truncate">
+                    <h4 className="text-sm font-black text-slate-900 group-hover:text-emerald-700 transition truncate font-display">
                       {job.title}
                     </h4>
                     <p className="text-xs font-semibold text-slate-500">{job.company}</p>
@@ -327,7 +272,7 @@ export default function StudentJobsPage() {
                 </div>
 
                 {job.matchReasons && job.matchReasons.length > 0 && (
-                  <p className="text-[11px] text-teal-900 bg-teal-50 p-2 rounded-xl font-medium border border-teal-100 line-clamp-1">
+                  <p className="text-[11px] text-slate-600 bg-white p-2 rounded-xl font-medium border border-slate-100 line-clamp-1">
                     💡 {job.matchReasons[0]}
                   </p>
                 )}
@@ -338,13 +283,13 @@ export default function StudentJobsPage() {
       )}
 
       {/* 3 Tabs: All Listings, Saved Jobs, My Applications */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 border-b border-slate-200/80 pb-2 overflow-x-auto scrollbar-none">
+      <div className="space-y-3.5">
+        <div className="flex items-center gap-2 border-b border-slate-100 pb-2 overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveTab('all')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition whitespace-nowrap ${
+            className={`px-5 py-2.5 rounded-2xl text-xs font-black transition-all whitespace-nowrap active:translate-y-0.5 ${
               activeTab === 'all'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-slate-900 text-white shadow-tactile'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
@@ -352,9 +297,9 @@ export default function StudentJobsPage() {
           </button>
           <button
             onClick={() => setActiveTab('saved')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-5 py-2.5 rounded-2xl text-xs font-black transition-all flex items-center gap-1.5 whitespace-nowrap active:translate-y-0.5 ${
               activeTab === 'saved'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-slate-900 text-white shadow-tactile'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
@@ -363,9 +308,9 @@ export default function StudentJobsPage() {
           </button>
           <button
             onClick={() => setActiveTab('applications')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-5 py-2.5 rounded-2xl text-xs font-black transition-all flex items-center gap-1.5 whitespace-nowrap active:translate-y-0.5 ${
               activeTab === 'applications'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-slate-900 text-white shadow-tactile'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
@@ -381,10 +326,10 @@ export default function StudentJobsPage() {
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-150 active:translate-y-0.5 ${
                   selectedCategory === cat
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                    ? 'bg-emerald-600 text-white shadow-tactile-emerald'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
                 }`}
               >
                 {cat}
@@ -398,23 +343,25 @@ export default function StudentJobsPage() {
       {activeTab === 'applications' ? (
         <div className="space-y-3.5">
           {applications.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mx-auto shadow-xs">
-                <FileCheck className="w-7 h-7" />
+            <div className="bg-white rounded-3xl border border-slate-100 p-12 sm:p-16 text-center space-y-4 shadow-[0_4px_25px_rgba(0,0,0,0.04)]">
+              <div className="w-16 h-16 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
+                <FileCheck className="w-8 h-8" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-base font-black text-slate-800">No applications submitted yet</h3>
+                <h3 className="text-base font-black text-slate-900 font-display">No applications submitted yet</h3>
                 <p className="text-xs text-slate-500 max-w-xs mx-auto font-medium">
                   Browse our verified job directory and apply with 1-click using your Job AI CV.
                 </p>
               </div>
-              <button
-                onClick={() => setActiveTab('all')}
-                className="inline-flex items-center gap-2 text-xs font-extrabold text-white bg-blue-600 hover:bg-blue-700 px-5 py-2.5 rounded-xl transition shadow-md shadow-blue-500/20"
-              >
-                <Briefcase className="w-4 h-4" />
-                <span>Browse Active Jobs</span>
-              </button>
+              <div className="pt-2">
+                <button
+                  onClick={() => setActiveTab('all')}
+                  className="inline-flex items-center gap-2 text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 px-6 py-3 rounded-2xl transition-all shadow-tactile-emerald active:translate-y-0.5"
+                >
+                  <Briefcase className="w-4 h-4" />
+                  <span>Browse Active Jobs</span>
+                </button>
+              </div>
             </div>
           ) : (
             applications.map((app) => {
@@ -422,15 +369,15 @@ export default function StudentJobsPage() {
               return (
                 <div
                   key={app.id}
-                  className="p-5 rounded-2xl border border-slate-200/80 hover:border-blue-200 bg-white transition flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  className="p-6 rounded-3xl border border-slate-100 hover:border-emerald-200 bg-white shadow-[0_3px_15px_rgba(0,0,0,0.03)] hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   <div className="space-y-2 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}>
+                      <span className={`text-[10px] font-black px-3 py-0.5 rounded-full border ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border} font-display`}>
                         {statusCfg.label}
                       </span>
                       {app.job.isRemote && (
-                        <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">
+                        <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">
                           Remote
                         </span>
                       )}
@@ -438,7 +385,7 @@ export default function StudentJobsPage() {
 
                     <Link
                       href={`/student/jobs/${app.job.id}`}
-                      className="text-base font-extrabold text-slate-900 hover:text-blue-600 transition block truncate"
+                      className="text-base font-black text-slate-900 hover:text-emerald-700 transition block truncate font-display"
                     >
                       {app.job.title}
                     </Link>
@@ -456,12 +403,12 @@ export default function StudentJobsPage() {
 
                   <div className="flex items-center gap-3 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 justify-between md:justify-end">
                     <div className="text-left md:text-right">
-                      <div className="text-[11px] font-bold text-slate-600">{statusCfg.desc}</div>
+                      <div className="text-[11px] font-bold text-slate-500">{statusCfg.desc}</div>
                     </div>
 
                     <Link
                       href={`/student/jobs/${app.job.id}`}
-                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs flex items-center gap-1 transition"
+                      className="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-900 font-black text-xs flex items-center gap-1 transition-all shadow-tactile active:translate-y-0.5"
                     >
                       <span>View Job</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -473,14 +420,17 @@ export default function StudentJobsPage() {
           )}
         </div>
       ) : (
-        /* Tab Content 1 & 2: Main Soft Pastel Job Cards List */
+        /* Tab Content 1 & 2: Main Pure White Tactile Job Cards List */
         <div className="space-y-4">
           {loading ? (
-            <div className="py-16 text-center text-xs font-bold text-slate-400">Loading active opportunities...</div>
+            <div className="py-20 text-center text-xs font-bold text-slate-400 font-display">
+              <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              Loading active opportunities...
+            </div>
           ) : filteredJobs.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center space-y-3">
-              <Briefcase className="w-10 h-10 text-slate-300 mx-auto" />
-              <h3 className="text-base font-extrabold text-slate-800">
+            <div className="bg-white rounded-3xl border border-slate-100 p-12 sm:p-16 text-center space-y-3 shadow-[0_4px_25px_rgba(0,0,0,0.04)]">
+              <Briefcase className="w-12 h-12 text-slate-300 mx-auto" />
+              <h3 className="text-base font-black text-slate-900 font-display">
                 {activeTab === 'saved' ? 'No saved jobs yet' : 'No jobs found'}
               </h3>
               <p className="text-xs text-slate-500 max-w-xs mx-auto font-medium">
@@ -492,38 +442,37 @@ export default function StudentJobsPage() {
           ) : (
             filteredJobs.map((job) => {
               const isSaved = savedJobIds.includes(job.id);
-              const theme = JOB_CARD_THEMES[job.category || 'Tech'] || DEFAULT_THEME;
               const skillsList = Array.isArray(job.skills) ? job.skills : [];
 
               return (
                 <div
                   key={job.id}
-                  className={`group rounded-3xl p-6 border ${theme.bg} ${theme.border} hover:shadow-md transition-all space-y-4 relative`}
+                  className="group rounded-3xl p-6 sm:p-7 border border-slate-100 bg-white hover:border-emerald-200/80 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] shadow-[0_4px_20px_rgba(0,0,0,0.03)] transition-all duration-300 space-y-4 relative"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-white/90 shadow-2xs text-slate-900 border border-slate-200/80 flex items-center justify-center font-black text-xl shrink-0">
+                      <div className="w-13 h-13 rounded-2xl bg-slate-50 text-slate-900 border border-slate-200/80 flex items-center justify-center font-black text-xl shrink-0 font-display">
                         {job.company.charAt(0).toUpperCase()}
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap mb-1">
                           {job.category && (
-                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${theme.badgeBg} ${theme.badgeText}`}>
+                            <span className="px-3 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200/60 font-display">
                               {job.category}
                             </span>
                           )}
                           {job.isRemote && (
-                            <span className="px-2 py-0.5 rounded-full bg-white/80 text-slate-800 text-[10px] font-extrabold border border-slate-200/80">
+                            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
                               Remote
                             </span>
                           )}
                         </div>
 
-                        <h3 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-blue-600 transition">
+                        <h3 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-emerald-700 transition font-display">
                           {job.title}
                         </h3>
 
-                        <p className="text-xs font-extrabold text-slate-600 flex items-center gap-1 mt-0.5">
+                        <p className="text-xs font-bold text-slate-500 flex items-center gap-1.5 mt-0.5">
                           <Building className="w-3.5 h-3.5 text-slate-400" />
                           {job.company}
                         </p>
@@ -532,54 +481,54 @@ export default function StudentJobsPage() {
 
                     <button
                       onClick={(e) => toggleBookmark(job.id, e)}
-                      className={`p-2.5 rounded-xl transition border bg-white ${
+                      className={`p-3 rounded-2xl transition-all border ${
                         isSaved
-                          ? 'border-blue-300 text-blue-600 shadow-2xs'
-                          : 'border-slate-200 text-slate-400 hover:text-slate-600'
+                          ? 'border-emerald-300 text-emerald-600 bg-emerald-50 shadow-sm'
+                          : 'border-slate-200 bg-white text-slate-400 hover:text-slate-600 shadow-tactile'
                       }`}
                       title={isSaved ? 'Remove Bookmark' : 'Save Job'}
                     >
-                      <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-blue-600' : ''}`} />
+                      <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-emerald-600' : ''}`} />
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-3 flex-wrap text-xs text-slate-600 font-semibold">
-                    <span className="flex items-center gap-1 bg-white/80 px-2.5 py-1 rounded-xl border border-slate-200/60">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                  <div className="flex items-center gap-2.5 flex-wrap text-xs text-slate-600 font-semibold">
+                    <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                       {job.location}
                     </span>
                     {job.salary && (
-                      <span className="flex items-center gap-1 bg-white/80 px-2.5 py-1 rounded-xl border border-slate-200/60">
-                        <DollarSign className="w-3.5 h-3.5 text-slate-400" />
+                      <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 font-black text-slate-900 font-display">
+                        <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
                         {job.salary}
                       </span>
                     )}
                     {job.type && (
-                      <span className="px-2.5 py-1 rounded-xl bg-white/80 text-slate-700 font-bold border border-slate-200/60 text-[11px]">
+                      <span className="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-600 font-bold border border-slate-100 text-[11px]">
                         {job.type}
                       </span>
                     )}
                   </div>
 
                   {job.matchScore !== undefined && job.matchScore >= 40 && (
-                    <div className="p-3 rounded-2xl bg-white/80 border border-blue-100 flex items-center justify-between gap-2">
+                    <div className="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Zap className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                        <span className="text-[11px] text-slate-800 font-semibold truncate">
-                          {job.matchReasons?.[0] || 'Matches your profile skills'}
+                        <Zap className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span className="text-[11px] text-slate-800 font-bold truncate">
+                          {job.matchReasons?.[0] || 'Matches your verified skill set'}
                         </span>
                       </div>
-                      <span className="text-[10px] font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200 shrink-0">
-                        {job.matchScore}% Synergy Match
+                      <span className="text-[10px] font-black text-emerald-800 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0 font-display">
+                        {job.matchScore}% Match
                       </span>
                     </div>
                   )}
 
-                  <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-200/60">
+                  <div className="pt-3 flex items-center justify-between gap-3 border-t border-slate-100">
                     {skillsList.length > 0 ? (
                       <div className="hidden sm:flex items-center gap-1.5 flex-wrap">
                         {skillsList.slice(0, 3).map((skill) => (
-                          <span key={skill} className="px-2.5 py-0.5 rounded-md bg-white/70 text-slate-700 text-[11px] font-medium border border-slate-200/60">
+                          <span key={skill} className="px-2.5 py-1 rounded-xl bg-slate-50 text-slate-600 text-[11px] font-bold border border-slate-100">
                             {skill}
                           </span>
                         ))}
@@ -588,7 +537,7 @@ export default function StudentJobsPage() {
 
                     <Link
                       href={`/student/jobs/${job.id}`}
-                      className={`w-full sm:w-auto px-5 py-2.5 rounded-xl ${theme.btnBg} ${theme.btnHover} text-white font-extrabold text-xs shadow-md shadow-blue-500/10 flex items-center justify-center gap-1.5 transition ml-auto`}
+                      className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-tactile-emerald flex items-center justify-center gap-2 transition-all active:translate-y-0.5 ml-auto"
                     >
                       <span>View Job &amp; Apply</span>
                       <ArrowRight className="w-3.5 h-3.5" />

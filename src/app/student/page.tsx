@@ -39,81 +39,67 @@ interface Course {
 }
 
 const cardThemes: Record<string, {
-  bgGradient: string;
-  titleColor: string;
-  descColor: string;
-  pillBg: string;
-  pillText: string;
-  btnBg: string;
-  btnHover: string;
-  btnText: string;
+  image: string;
+  categoryName: string;
+  badgeBg: string;
+  badgeText: string;
   accentIcon: string;
+  accentColor: string;
+  rating: string;
 }> = {
   JobReadiness: {
-    bgGradient: 'bg-gradient-to-br from-[#eaf2ff] via-[#f0f6ff] to-[#e1edff]',
-    titleColor: 'text-slate-900',
-    descColor: 'text-slate-700',
-    pillBg: 'bg-white/90 backdrop-blur-xs',
-    pillText: 'text-blue-900 font-bold',
-    btnBg: 'bg-blue-600',
-    btnHover: 'hover:bg-blue-500',
-    btnText: 'text-white',
+    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+    categoryName: 'Job Readiness',
+    badgeBg: 'bg-emerald-50 border border-emerald-200',
+    badgeText: 'text-emerald-800',
     accentIcon: '💼',
+    accentColor: '#16a34a',
+    rating: '4.9',
   },
   CVAndInterview: {
-    bgGradient: 'bg-gradient-to-br from-[#e6f4f1] via-[#edf7f5] to-[#dcf0eb]',
-    titleColor: 'text-slate-900',
-    descColor: 'text-teal-900/80',
-    pillBg: 'bg-white/90 backdrop-blur-xs',
-    pillText: 'text-teal-900 font-bold',
-    btnBg: 'bg-teal-700',
-    btnHover: 'hover:bg-teal-600',
-    btnText: 'text-white',
+    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
+    categoryName: 'CV & Interview',
+    badgeBg: 'bg-teal-50 border border-teal-200',
+    badgeText: 'text-teal-800',
     accentIcon: '📝',
+    accentColor: '#0d9488',
+    rating: '4.8',
   },
   DigitalSkills: {
-    bgGradient: 'bg-gradient-to-br from-[#f4e8f7] via-[#f8eef6] to-[#fae6f5]',
-    titleColor: 'text-slate-900',
-    descColor: 'text-purple-900/80',
-    pillBg: 'bg-white/90 backdrop-blur-xs',
-    pillText: 'text-purple-900 font-bold',
-    btnBg: 'bg-purple-600',
-    btnHover: 'hover:bg-purple-500',
-    btnText: 'text-white',
-    accentIcon: '🎨',
+    image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
+    categoryName: 'Digital Skills',
+    badgeBg: 'bg-purple-50 border border-purple-200',
+    badgeText: 'text-purple-800',
+    accentIcon: '💻',
+    accentColor: '#8b5cf6',
+    rating: '4.9',
   },
   AILiteracy: {
-    bgGradient: 'bg-gradient-to-br from-[#fff4e8] via-[#fff8f0] to-[#ffeedc]',
-    titleColor: 'text-slate-900',
-    descColor: 'text-amber-900/80',
-    pillBg: 'bg-white/90 backdrop-blur-xs',
-    pillText: 'text-amber-900 font-bold',
-    btnBg: 'bg-amber-600',
-    btnHover: 'hover:bg-amber-500',
-    btnText: 'text-white',
+    image: 'https://images.unsplash.com/photo-1677442136019-21780efad99a?auto=format&fit=crop&w=800&q=80',
+    categoryName: 'AI Literacy',
+    badgeBg: 'bg-amber-50 border border-amber-200',
+    badgeText: 'text-amber-800',
     accentIcon: '🤖',
+    accentColor: '#f59e0b',
+    rating: '5.0',
   },
   DataAnalytics: {
-    bgGradient: 'bg-gradient-to-br from-[#e6f7ff] via-[#edfaff] to-[#d6f2ff]',
-    titleColor: 'text-slate-900',
-    descColor: 'text-cyan-900/80',
-    pillBg: 'bg-white/90 backdrop-blur-xs',
-    pillText: 'text-cyan-900 font-bold',
-    btnBg: 'bg-cyan-700',
-    btnHover: 'hover:bg-cyan-600',
-    btnText: 'text-white',
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+    categoryName: 'Data Analytics',
+    badgeBg: 'bg-sky-50 border border-sky-200',
+    badgeText: 'text-sky-800',
     accentIcon: '📊',
+    accentColor: '#0284c7',
+    rating: '4.8',
   },
   Cybersecurity: {
-    bgGradient: 'bg-gradient-to-br from-[#ffeef2] via-[#fff5f7] to-[#ffdce4]',
-    titleColor: 'text-slate-900',
-    descColor: 'text-rose-900/80',
-    pillBg: 'bg-white/90 backdrop-blur-xs',
-    pillText: 'text-rose-900 font-bold',
-    btnBg: 'bg-rose-600',
-    btnHover: 'hover:bg-rose-500',
-    btnText: 'text-white',
+    image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80',
+    categoryName: 'Cybersecurity',
+    badgeBg: 'bg-rose-50 border border-rose-200',
+    badgeText: 'text-rose-800',
     accentIcon: '🔒',
+    accentColor: '#f43f5e',
+    rating: '4.9',
   },
 };
 
@@ -158,76 +144,84 @@ export default function StudentDashboard() {
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto py-2">
+    <div className="space-y-7 max-w-6xl mx-auto py-2">
       <OnboardingWidget />
 
-      {/* Soft Pastel Hero Header */}
-      <div className="bg-gradient-to-br from-[#eaf2ff] via-[#f0f6ff] to-[#e1edff] p-6 sm:p-8 rounded-[28px] shadow-xs border border-blue-200/60 space-y-3 relative overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+      {/* Hero Header - Dribbble/Duolingo High-End Porcelain Aesthetic */}
+      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4 relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative z-10">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-              Welcome, {user?.firstName || 'Learner'} 👋
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Active Learning Journey
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-slate-900">
+              Welcome back, {user?.firstName || 'Learner'} 👋
             </h1>
-            <p className="text-slate-600 text-xs sm:text-sm mt-1 font-medium">
-              Your career growth portal. {enrolled.length > 0 ? `You have ${inProgress.length} course${inProgress.length !== 1 ? 's' : ''} in progress.` : 'Explore verified courses & AI career tools.'}
+            <p className="text-slate-500 text-xs sm:text-sm mt-1 font-medium max-w-xl">
+              {enrolled.length > 0
+                ? `You have ${inProgress.length} track${inProgress.length !== 1 ? 's' : ''} in progress. Continue where you left off!`
+                : 'Explore certified learning tracks and AI-powered career tools to fast-track your employment.'}
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
-              href="/courses"
-              className="bg-blue-600 hover:bg-blue-500 text-white font-extrabold px-4 py-2.5 rounded-2xl transition text-xs flex items-center gap-1.5 shadow-sm"
+              href="/coach"
+              className="bg-energy-500 hover:bg-energy-600 text-white font-display font-bold px-4 sm:px-5 py-2.5 rounded-2xl transition text-xs sm:text-sm flex items-center gap-2 shadow-tactile-energy active:translate-y-0.5"
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Explore Tracks</span>
+              <Bot className="w-4 h-4" />
+              <span>AI Suggestions</span>
             </Link>
             <Link
-              href="/coach"
-              className="bg-white hover:bg-slate-50 text-slate-800 font-extrabold px-4 py-2.5 rounded-2xl border border-slate-200 transition text-xs flex items-center gap-1.5 shadow-xs"
+              href="/courses"
+              className="bg-slate-900 hover:bg-slate-800 text-white font-display font-bold px-4 sm:px-5 py-2.5 rounded-2xl transition text-xs sm:text-sm flex items-center gap-2 shadow-tactile active:translate-y-0.5"
             >
-              <Bot className="w-3.5 h-3.5 text-blue-600" />
-              <span>AI Coach</span>
+              <BookOpen className="w-4 h-4 text-emerald-400" />
+              <span>Explore Tracks</span>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Quick Stats Grid with Soft Pastel Styling */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {/* Quick Stats Grid - Tactile Cards with Saturated Brand Accents */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         {[
-          { label: 'Enrolled', value: enrolled.length, icon: BookOpen, color: 'text-blue-900 bg-[#eaf2ff] border-blue-200' },
-          { label: 'In Progress', value: inProgress.length, icon: PlayCircle, color: 'text-amber-900 bg-[#fff4e8] border-amber-200' },
-          { label: 'Completed', value: completed.length, icon: CheckCircle2, color: 'text-teal-900 bg-[#e6f4f1] border-teal-200' },
-          { label: 'Certificates', value: completed.length, icon: Award, color: 'text-purple-900 bg-[#f4e8f7] border-purple-200' },
+          { label: 'Enrolled Tracks', value: enrolled.length, icon: BookOpen, iconBg: 'bg-emerald-50 text-emerald-600 border border-emerald-200' },
+          { label: 'In Progress', value: inProgress.length, icon: PlayCircle, iconBg: 'bg-sky-50 text-sky-600 border border-sky-200' },
+          { label: 'Completed', value: completed.length, icon: CheckCircle2, iconBg: 'bg-amber-50 text-amber-600 border border-amber-200' },
+          { label: 'Certifications', value: completed.length, icon: Award, iconBg: 'bg-purple-50 text-purple-600 border border-purple-200' },
         ].map((stat, i) => (
-          <div key={i} className={`p-4 rounded-2xl border shadow-xs ${stat.color} flex items-center justify-between`}>
+          <div key={i} className="bg-white p-4 sm:p-5 rounded-[1.5rem] border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md transition-all flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-wider opacity-75">{stat.label}</p>
-              <p className="text-2xl font-black mt-0.5">{stat.value}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{stat.label}</p>
+              <p className="text-2xl sm:text-3xl font-display font-black text-slate-900 mt-0.5">{stat.value}</p>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-white/80 flex items-center justify-center shadow-xs">
-              <stat.icon className="w-4 h-4" />
+            <div className={`w-11 h-11 rounded-2xl ${stat.iconBg} flex items-center justify-center shadow-xs shrink-0`}>
+              <stat.icon className="w-5 h-5" />
             </div>
           </div>
         ))}
       </div>
 
-      {/* Active CV Quick Card - Soft Pastel */}
+      {/* Active CV Quick Card */}
       {savedCv && savedCv.personal && (
-        <div className="bg-gradient-to-r from-[#f4e8f7] via-[#f0eff8] to-[#eaf2ff] rounded-[28px] p-5 sm:p-6 border border-purple-200/60 shadow-xs">
+        <div className="bg-white rounded-[1.75rem] p-5 sm:p-6 border border-slate-100 shadow-[0_2px_16px_rgba(0,0,0,0.03)]">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-white/80 border border-purple-200/60 flex items-center justify-center shrink-0 shadow-xs">
-                <FileText className="w-5 h-5 text-purple-600" />
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0 text-emerald-600 shadow-xs">
+                <FileText className="w-6 h-6" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tracking-wider">
+                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 uppercase tracking-wider">
                     Active Resume
                   </span>
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900 truncate mt-1">
-                  {savedCv.personal.name || 'Your Resume'} — <span className="text-purple-700 font-normal">{savedCv.personal.targetRole || 'Professional'}</span>
+                <h3 className="text-sm sm:text-base font-display font-bold text-slate-900 truncate mt-1">
+                  {savedCv.personal.name || 'Your Resume'} — <span className="text-slate-500 font-medium">{savedCv.personal.targetRole || 'Professional Profile'}</span>
                 </h3>
               </div>
             </div>
@@ -235,14 +229,14 @@ export default function StudentDashboard() {
             <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
               <button
                 onClick={() => setShowCvModal(true)}
-                className="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-500 text-white font-extrabold px-4 py-2.5 rounded-2xl transition text-xs flex items-center justify-center gap-1.5 shadow-sm"
+                className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold px-4 py-2.5 rounded-xl transition text-xs flex items-center justify-center gap-1.5 shadow-tactile-emerald"
               >
                 <Eye className="w-4 h-4" />
                 <span>1-Click CV Preview</span>
               </button>
               <Link
                 href="/student/cv"
-                className="flex-1 sm:flex-none bg-white hover:bg-slate-50 text-slate-800 font-extrabold px-4 py-2.5 rounded-2xl border border-slate-200 transition text-xs flex items-center justify-center gap-1 shadow-xs"
+                className="flex-1 sm:flex-none bg-slate-50 hover:bg-slate-100 text-slate-700 font-display font-bold px-4 py-2.5 rounded-xl border border-slate-200 transition text-xs flex items-center justify-center gap-1"
               >
                 <span>Edit</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -254,62 +248,97 @@ export default function StudentDashboard() {
 
       {/* Career Modules Grid */}
       <div className="space-y-3">
-        <h2 className="text-xs font-black text-gray-900 uppercase tracking-widest">Career Modules</h2>
+        <h2 className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+          <span>Core Learning & Tools</span>
+        </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {[
-            { href: '/courses', icon: BookOpen, title: 'Browse Tracks', desc: 'Verified certificate tracks', theme: 'bg-[#eaf2ff] border-blue-200 text-blue-900' },
-            { href: '/student/cv', icon: FileText, title: 'Live CV Builder', desc: 'Real-time preview & ATS', theme: 'bg-[#e6f4f1] border-teal-200 text-teal-900' },
-            { href: '/coach?mode=interview', icon: Mic, title: 'Interview Prep', desc: 'STAR mock practice', theme: 'bg-[#f4e8f7] border-purple-200 text-purple-900' },
-            { href: '/jobs', icon: Briefcase, title: 'Job Board', desc: 'Verified opportunities', theme: 'bg-[#fff4e8] border-amber-200 text-amber-900' },
+            { href: '/courses', icon: BookOpen, title: 'Browse Tracks', desc: 'Verified certificate tracks', iconColor: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
+            { href: '/student/cv', icon: FileText, title: 'Live CV Builder', desc: 'Real-time preview & ATS', iconColor: 'text-teal-600 bg-teal-50 border-teal-200' },
+            { href: '/coach?mode=interview', icon: Mic, title: 'Interview Prep', desc: 'STAR mock practice', iconColor: 'text-purple-600 bg-purple-50 border-purple-200' },
+            { href: '/jobs', icon: Briefcase, title: 'Job Board', desc: 'Verified opportunities', iconColor: 'text-amber-600 bg-amber-50 border-amber-200' },
           ].map((action) => (
             <Link
               key={action.href}
               href={action.href}
-              className={`p-4 rounded-2xl border ${action.theme} shadow-xs hover:shadow-md transition group flex items-center gap-3.5 min-h-[76px]`}
+              className="bg-white p-4 rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-slate-200 transition group flex items-center gap-3.5 min-h-[76px]"
             >
-              <div className="w-10 h-10 rounded-xl bg-white/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
+              <div className={`w-11 h-11 rounded-2xl ${action.iconColor} border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs`}>
                 <action.icon className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="font-extrabold group-hover:text-blue-600 transition text-xs sm:text-sm truncate">{action.title}</h3>
-                <p className="text-[11px] opacity-80 truncate mt-0.5">{action.desc}</p>
+                <h3 className="font-display font-bold group-hover:text-emerald-600 transition text-sm text-slate-900 truncate">{action.title}</h3>
+                <p className="text-[11px] text-slate-500 truncate mt-0.5">{action.desc}</p>
               </div>
             </Link>
           ))}
         </div>
       </div>
 
-      {/* Continue Learning with Pastel Card Design */}
+      {/* Continue Learning with Modern Photographic Card Design */}
       {inProgress.length > 0 && (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-              <PlayCircle className="w-4 h-4 text-blue-600" />
+            <h2 className="text-base font-display font-extrabold text-slate-900 flex items-center gap-2">
+              <PlayCircle className="w-5 h-5 text-emerald-600" />
               Continue Learning
             </h2>
-            <Link href="/courses" className="text-xs font-extrabold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+            <Link href="/courses" className="text-xs font-display font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
               View all <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {inProgress.map(course => {
               const theme = cardThemes[course.category] || cardThemes.JobReadiness;
-              const courseHours = Math.max(12, course.durationHours || 12);
               return (
                 <Link 
                   key={course.id} 
                   href={`/courses/${course.slug}`} 
-                  className={`group rounded-2xl ${theme.bgGradient} p-5 space-y-3 border border-white/80 shadow-xs hover:shadow-md transition`}
+                  className="group bg-white rounded-[1.75rem] p-4 sm:p-5 border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all flex flex-col justify-between"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md ${theme.pillBg} ${theme.pillText}`}>
-                      {course.category.replace(/([A-Z])/g, ' $1').trim()}
-                    </span>
-                    <span className="text-xs font-black text-slate-800">{course.progress}%</span>
+                  {/* Photographic Header Container with Overlay */}
+                  <div className="relative h-40 w-full rounded-2xl overflow-hidden mb-3.5 bg-slate-100">
+                    <img
+                      src={theme.image}
+                      alt={course.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                    
+                    {/* Top Badges Floating Row */}
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                      <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur-md bg-white/90 text-slate-900 shadow-xs`}>
+                        {theme.categoryName}
+                      </span>
+                      <span className="text-[10px] font-black px-2.5 py-1 rounded-full backdrop-blur-md bg-black/50 text-white flex items-center gap-1">
+                        ★ {theme.rating}
+                      </span>
+                    </div>
+
+                    {/* Circular Action Disc */}
+                    <div className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-md group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                      <ArrowRight className="w-4 h-4" />
+                    </div>
                   </div>
-                  <h3 className={`font-extrabold ${theme.titleColor} group-hover:text-blue-600 transition truncate text-sm`}>{course.title}</h3>
-                  <div className="h-2 bg-white/80 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full bg-slate-900 transition-all duration-500" style={{ width: `${course.progress}%` }} />
+
+                  <div className="space-y-3">
+                    <h3 className="font-display font-extrabold text-slate-900 group-hover:text-emerald-600 transition truncate text-base">
+                      {course.title}
+                    </h3>
+                    
+                    {/* Modern Progress Bar */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span className="text-slate-500">Course Progress</span>
+                        <span className="text-emerald-600">{course.progress}%</span>
+                      </div>
+                      <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-500 transition-all duration-500"
+                          style={{ width: `${course.progress}%` }}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </Link>
               );
@@ -318,19 +347,19 @@ export default function StudentDashboard() {
         </div>
       )}
 
-      {/* Recommended Courses with Pastel Card Design */}
+      {/* Recommended Courses with Photographic Dribbble Cards */}
       {recommended.length > 0 && (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
-              Recommended Tracks
+            <h2 className="text-base font-display font-extrabold text-slate-900 flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-emerald-600" />
+              Featured Learning Tracks
             </h2>
-            <Link href="/courses" className="text-xs font-extrabold text-blue-600 hover:text-blue-700 flex items-center gap-1">
+            <Link href="/courses" className="text-xs font-display font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
               Browse all <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {recommended.map(course => {
               const theme = cardThemes[course.category] || cardThemes.JobReadiness;
               const courseHours = Math.max(12, course.durationHours || 12);
@@ -338,22 +367,48 @@ export default function StudentDashboard() {
                 <Link 
                   key={course.id} 
                   href={`/courses/${course.slug}`} 
-                  className={`group rounded-2xl ${theme.bgGradient} p-5 space-y-3 border border-white/80 shadow-xs hover:shadow-md transition flex flex-col justify-between`}
+                  className="group bg-white rounded-[1.75rem] p-4 border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all flex flex-col justify-between"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xl">{theme.accentIcon}</span>
-                      <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${theme.pillBg} ${theme.pillText}`}>
-                        {courseHours}h 00m
-                      </span>
+                  <div>
+                    {/* Header Image with Badges */}
+                    <div className="relative h-36 w-full rounded-2xl overflow-hidden mb-3 bg-slate-100">
+                      <img
+                        src={theme.image}
+                        alt={course.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                      
+                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
+                        <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-white/95 text-slate-900 backdrop-blur-xs shadow-xs">
+                          {theme.categoryName}
+                        </span>
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-black/60 text-white backdrop-blur-xs">
+                          ★ {theme.rating}
+                        </span>
+                      </div>
+
+                      <div className="absolute bottom-2.5 left-2.5">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/60 text-white backdrop-blur-xs flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-emerald-400" />
+                          {courseHours}h
+                        </span>
+                      </div>
+
+                      <div className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-md group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </div>
                     </div>
-                    <h3 className={`font-extrabold ${theme.titleColor} group-hover:text-blue-600 transition truncate text-xs`}>{course.title}</h3>
+
+                    <h3 className="font-display font-extrabold text-slate-900 group-hover:text-emerald-600 transition truncate text-sm">
+                      {course.title}
+                    </h3>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 pt-2 border-t border-white/60">
-                    <span>{course.level || 'Beginner'}</span>
-                    <span className="text-blue-600 font-extrabold flex items-center gap-0.5">
-                      Start <ArrowRight className="w-3 h-3" />
+                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 pt-3 border-t border-slate-100 mt-3">
+                    <span className="capitalize">{course.level || 'Beginner'} Level</span>
+                    <span className="text-emerald-600 font-display font-bold flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                      Enroll Track <ArrowRight className="w-3 h-3" />
                     </span>
                   </div>
                 </Link>

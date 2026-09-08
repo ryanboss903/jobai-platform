@@ -83,19 +83,19 @@ export default function EmployerJobsPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/employer"
-            className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+            className="p-2 rounded-xl bg-white border border-slate-100 text-slate-500 hover:bg-slate-50 transition shadow-sm"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900">Manage Job Postings</h1>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 font-display">Manage Job Postings</h1>
             <p className="text-xs text-slate-500 font-medium">View, edit, or close your published listings</p>
           </div>
         </div>
 
         <Link
           href="/employer/jobs/new"
-          className="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-2.5 rounded-xl transition flex items-center justify-center gap-2 text-xs shadow-md shadow-indigo-500/20"
+          className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-2.5 rounded-xl transition flex items-center justify-center gap-2 text-xs shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px]"
         >
           <PlusCircle className="w-4 h-4" />
           <span>Post a New Job</span>
@@ -103,11 +103,11 @@ export default function EmployerJobsPage() {
       </div>
 
       {/* Main List */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-5 sm:p-6 space-y-4">
         {loading ? (
           <div className="py-16 text-center text-xs font-bold text-slate-400">Loading postings...</div>
         ) : jobs.length === 0 ? (
-          <div className="py-16 text-center space-y-3 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+          <div className="py-16 text-center space-y-3 bg-[#f8f9fa] rounded-2xl border border-dashed border-slate-200">
             <Briefcase className="w-10 h-10 text-slate-300 mx-auto" />
             <h3 className="text-base font-extrabold text-slate-700">No job postings created yet</h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto font-medium">
@@ -115,7 +115,7 @@ export default function EmployerJobsPage() {
             </p>
             <Link
               href="/employer/jobs/new"
-              className="inline-flex items-center gap-2 text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 rounded-xl transition shadow-xs"
+              className="inline-flex items-center gap-2 text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 rounded-xl transition shadow-sm"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Create Your First Listing</span>
@@ -126,7 +126,7 @@ export default function EmployerJobsPage() {
             {jobs.map((job) => (
               <div
                 key={job.id}
-                className="p-5 rounded-2xl border border-slate-200/80 hover:border-indigo-200 bg-white transition flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-5 rounded-2xl border border-slate-100 hover:border-emerald-200 bg-white transition flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-2 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -142,12 +142,12 @@ export default function EmployerJobsPage() {
                       {job.status === 'active' ? '● ACTIVE' : job.status === 'closed' ? '✕ CLOSED' : 'DRAFT'}
                     </span>
                     {job.isRemote && (
-                      <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
                         Remote
                       </span>
                     )}
                     {job.category && (
-                      <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
                         {job.category}
                       </span>
                     )}
@@ -168,7 +168,7 @@ export default function EmployerJobsPage() {
                 <div className="flex items-center gap-2.5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 flex-wrap">
                   <Link
                     href={`/employer/jobs/${job.id}/applicants`}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold border border-indigo-200/80 transition"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold border border-emerald-200 transition"
                   >
                     <Users className="w-3.5 h-3.5" />
                     <span>Applicants ({job._count?.applications || 0})</span>

@@ -97,12 +97,12 @@ export default function Sidebar() {
   );
 
   return (
-    <aside className="hidden lg:flex flex-col w-[260px] min-h-screen bg-sidebar-bg border-r border-slate-800 fixed left-0 top-0 z-30">
+    <aside className="hidden lg:flex flex-col w-[260px] min-h-screen bg-white border-r border-slate-100 fixed left-0 top-0 z-30 shadow-[1px_0_12px_rgba(0,0,0,0.02)]">
       
       {/* Logo */}
-      <div className="px-5 py-5 border-b border-slate-800/60">
+      <div className="px-5 py-5 border-b border-slate-100">
         <Link href="/student" className="flex items-center gap-3 group">
-          <div className="relative w-9 h-9 rounded-xl overflow-hidden shadow-md shadow-blue-500/10 shrink-0 border border-slate-700/60">
+          <div className="relative w-9 h-9 rounded-xl overflow-hidden shadow-xs shrink-0 border border-slate-200">
             <Image
               src="/icon.png"
               alt="Job AI"
@@ -112,7 +112,7 @@ export default function Sidebar() {
           </div>
           <div className="relative h-8 w-32 shrink-0">
             <Image
-              src="/logo-dark.png"
+              src="/logo.png"
               alt="Job AI Technologies"
               fill
               className="object-contain object-left"
@@ -123,8 +123,8 @@ export default function Sidebar() {
 
       {/* Main Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-1">
-        <p className="px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider mb-2">
-          Main
+        <p className="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 font-display">
+          Main Menu
         </p>
         {mainNavItems.map((item) => {
           const Icon = item.icon;
@@ -135,34 +135,34 @@ export default function Sidebar() {
               href={item.href}
               className={`sidebar-link ${active ? 'sidebar-link-active' : ''}`}
             >
-              <Icon className="w-[18px] h-[18px] shrink-0" />
+              <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-emerald-600' : 'text-slate-400 group-hover:text-slate-700'}`} />
               <span className="flex-1">{item.label}</span>
               {active && (
-                <ChevronRight className="w-3.5 h-3.5 opacity-50" />
+                <ChevronRight className="w-3.5 h-3.5 text-emerald-600" />
               )}
             </Link>
           );
         })}
 
         {/* More (collapsible) */}
-        <div className="pt-2">
-          <p className="px-3 text-[10px] font-semibold text-slate-600 uppercase tracking-wider mb-2">
-            More
+        <div className="pt-3">
+          <p className="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 font-display">
+            Career Tools
           </p>
           <button
             onClick={() => setMoreOpen(!moreOpen)}
             className={`sidebar-link w-full ${isMoreActive ? 'sidebar-link-active' : ''}`}
           >
-            <MoreHorizontal className="w-[18px] h-[18px] shrink-0" />
-            <span className="flex-1 text-left">More</span>
+            <MoreHorizontal className="w-[18px] h-[18px] shrink-0 text-slate-400" />
+            <span className="flex-1 text-left">More Tools</span>
             {moreOpen ? (
-              <ChevronDown className="w-3.5 h-3.5 opacity-50" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             ) : (
-              <ChevronRight className="w-3.5 h-3.5 opacity-50" />
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             )}
           </button>
           {moreOpen && (
-            <div className="ml-2 mt-1 space-y-0.5 border-l border-slate-700 pl-3">
+            <div className="ml-2 mt-1 space-y-0.5 border-l-2 border-slate-100 pl-3">
               {moreNavItems.map((item) => {
                 const Icon = item.icon;
                 const active = item.match.some(m => pathname.startsWith(m));
@@ -170,13 +170,13 @@ export default function Sidebar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all ${
+                    className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
                       active 
-                        ? 'bg-blue-600/10 text-blue-400 font-semibold' 
-                        : 'text-slate-400 hover:bg-slate-800/50 hover:text-white'
+                        ? 'bg-emerald-50 text-emerald-800 font-bold' 
+                        : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                     }`}
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-emerald-600' : 'text-slate-400'}`} />
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -187,20 +187,20 @@ export default function Sidebar() {
       </nav>
 
       {/* Bottom Section */}
-      <div className="px-4 py-4 border-t border-slate-800/60">
-        <div className="p-3 rounded-xl bg-slate-800/50 space-y-2">
-          <p className="text-xs font-semibold text-slate-300">
-            Need help getting started?
+      <div className="px-4 py-4 border-t border-slate-100">
+        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+          <p className="text-xs font-display font-bold text-slate-900">
+            Need guidance?
           </p>
-          <p className="text-[11px] text-slate-500 leading-relaxed">
-            Try the AI Career Coach for personalized course recommendations.
+          <p className="text-[11px] text-slate-500 leading-relaxed font-medium">
+            Ask our AI Career Coach for customized learning & job roadmaps.
           </p>
           <Link
             href="/coach"
-            className="flex items-center gap-2 text-xs font-semibold text-blue-400 hover:text-blue-300 transition mt-1"
+            className="inline-flex items-center gap-1.5 text-xs font-display font-bold text-emerald-600 hover:text-emerald-700 transition pt-1"
           >
             <Bot className="w-3.5 h-3.5" />
-            <span>Chat with AI Coach</span>
+            <span>Open AI Coach →</span>
           </Link>
         </div>
       </div>

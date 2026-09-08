@@ -125,14 +125,14 @@ export default function OnboardingPage() {
     <div className="max-w-2xl mx-auto py-8 px-4 space-y-8">
       {/* Header */}
       <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">
-          <Target className="w-3.5 h-3.5 text-blue-600" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black border border-emerald-200">
+          <Target className="w-3.5 h-3.5 text-emerald-600" />
           <span>Step {step} of 2 — Personalized Career Setup</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-display">
           Welcome to Job AI Platform!
         </h1>
-        <p className="text-xs sm:text-sm text-slate-600 font-medium max-w-md mx-auto">
+        <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-md mx-auto">
           Tailor your career coach &amp; AI job matching profile in under 60 seconds.
         </p>
       </div>
@@ -140,15 +140,15 @@ export default function OnboardingPage() {
       {/* Progress Bar */}
       <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
         <div
-          className="bg-blue-600 h-full transition-all duration-300"
+          className="bg-emerald-500 h-full transition-all duration-500 ease-out"
           style={{ width: step === 1 ? '50%' : '100%' }}
         />
       </div>
 
       {/* Step 1: Role Selection */}
       {step === 1 && (
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
-          <h2 className="text-lg font-black text-slate-900 text-center">
+        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-6">
+          <h2 className="text-lg font-black text-slate-900 text-center font-display">
             How will you be using Job AI?
           </h2>
 
@@ -159,16 +159,16 @@ export default function OnboardingPage() {
               onClick={() => setRole('STUDENT')}
               className={`p-6 rounded-2xl border-2 text-left flex flex-col justify-between space-y-4 transition ${
                 role === 'STUDENT'
-                  ? 'border-blue-600 bg-gradient-to-br from-[#eaf2ff] via-[#f0f6ff] to-[#e1edff] shadow-sm'
+                  ? 'border-emerald-500 bg-gradient-to-br from-emerald-50 via-green-50 to-emerald-100/60 shadow-sm'
                   : 'border-slate-200 hover:border-slate-300 bg-white'
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-xs">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-[0_3px_0_#15803d]">
                   <UserCheck className="w-6 h-6" />
                 </div>
                 {role === 'STUDENT' && (
-                  <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                  <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm">
                     <Check className="w-4 h-4" />
                   </div>
                 )}
@@ -187,16 +187,16 @@ export default function OnboardingPage() {
               onClick={() => setRole('EMPLOYER')}
               className={`p-6 rounded-2xl border-2 text-left flex flex-col justify-between space-y-4 transition ${
                 role === 'EMPLOYER'
-                  ? 'border-indigo-600 bg-gradient-to-br from-indigo-50 via-purple-50 to-indigo-100 shadow-sm'
+                  ? 'border-emerald-500 bg-gradient-to-br from-emerald-50 via-green-50 to-emerald-100/60 shadow-sm'
                   : 'border-slate-200 hover:border-slate-300 bg-white'
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-xs">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-[0_3px_0_#15803d]">
                   <Building2 className="w-6 h-6" />
                 </div>
                 {role === 'EMPLOYER' && (
-                  <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+                  <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm">
                     <Check className="w-4 h-4" />
                   </div>
                 )}
@@ -213,7 +213,7 @@ export default function OnboardingPage() {
           <button
             type="button"
             onClick={() => setStep(2)}
-            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-base py-3.5 rounded-2xl shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2"
+            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base py-3.5 rounded-2xl shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px] transition flex items-center justify-center gap-2"
           >
             <span>Continue</span>
             <ArrowRight className="w-5 h-5" />
@@ -223,9 +223,9 @@ export default function OnboardingPage() {
 
       {/* Step 2: Thorough Profile Setup */}
       {step === 2 && (
-        <form onSubmit={handleComplete} className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
+        <form onSubmit={handleComplete} className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-6">
           <div className="space-y-1">
-            <h2 className="text-lg font-black text-slate-900">
+            <h2 className="text-lg font-black text-slate-900 font-display">
               {role === 'STUDENT' ? 'Tell us about your career goals & skills' : 'Tell us about your organization'}
             </h2>
             <p className="text-xs text-slate-500 font-medium">
@@ -244,7 +244,7 @@ export default function OnboardingPage() {
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
                   placeholder="e.g. Customer Support Associate, Junior IT Support Specialist"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
                 />
               </div>
 
@@ -254,7 +254,7 @@ export default function OnboardingPage() {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white outline-none focus:ring-2 focus:ring-blue-100"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-500"
                 >
                   <option value="Tech">Tech &amp; IT Support</option>
                   <option value="Customer Support">Customer Support &amp; CX</option>
@@ -271,7 +271,7 @@ export default function OnboardingPage() {
                 </label>
 
                 {/* Suggestions */}
-                <div className="flex flex-wrap gap-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/60">
+                <div className="flex flex-wrap gap-1.5 p-3 rounded-2xl bg-[#f8f9fa] border border-slate-100">
                   {(SKILL_SUGGESTIONS[category] || []).map((skill) => {
                     const isSelected = selectedSkills.includes(skill);
                     return (
@@ -281,8 +281,8 @@ export default function OnboardingPage() {
                         onClick={() => toggleSkillSuggestion(skill)}
                         className={`px-3 py-1 rounded-lg text-xs font-bold transition border ${
                           isSelected
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                            : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
+                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'
                         }`}
                       >
                         {skill} {isSelected ? '✓' : '+'}
@@ -304,12 +304,12 @@ export default function OnboardingPage() {
                       }
                     }}
                     placeholder="Add custom skill (e.g. Zendesk, Canva, SQL)..."
-                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium outline-none focus:border-blue-500"
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                   />
                   <button
                     type="button"
                     onClick={addCustomSkill}
-                    className="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-700 font-extrabold text-xs border border-blue-200 hover:bg-blue-100 transition"
+                    className="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold text-xs border border-emerald-200 hover:bg-emerald-100 transition"
                   >
                     Add Skill
                   </button>
@@ -321,13 +321,13 @@ export default function OnboardingPage() {
                     {selectedSkills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-extrabold"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold"
                       >
                         {skill}
                         <button
                           type="button"
                           onClick={() => removeSkill(skill)}
-                          className="text-blue-400 hover:text-blue-700"
+                          className="text-emerald-400 hover:text-emerald-700"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -344,7 +344,7 @@ export default function OnboardingPage() {
                   <select
                     value={experienceLevel}
                     onChange={(e) => setExperienceLevel(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                   >
                     <option>Entry-Level (0-2 years)</option>
                     <option>Internship / Student</option>
@@ -357,7 +357,7 @@ export default function OnboardingPage() {
                   <select
                     value={locationPreference}
                     onChange={(e) => setLocationPreference(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                   >
                     <option>Hybrid / Remote</option>
                     <option>Remote Only</option>
@@ -376,7 +376,7 @@ export default function OnboardingPage() {
                   placeholder="e.g. Flutterwave Global, Safaricom"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium outline-none focus:border-indigo-600"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                 />
               </div>
 
@@ -385,7 +385,7 @@ export default function OnboardingPage() {
                 <select
                   value={industry}
                   onChange={(e) => setIndustry(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                 >
                   <option>Technology &amp; Software</option>
                   <option>Digital Marketing &amp; Media</option>
@@ -399,7 +399,7 @@ export default function OnboardingPage() {
                 <select
                   value={hiringGoal}
                   onChange={(e) => setHiringGoal(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                 >
                   <option>Entry-Level &amp; Internships</option>
                   <option>Certified Skill Graduates</option>
@@ -420,7 +420,7 @@ export default function OnboardingPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-2/3 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm py-3.5 rounded-2xl shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-2/3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm py-3.5 rounded-2xl shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px] transition flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <span>{isSubmitting ? 'Saving Profile...' : 'Complete Setup & Enter Platform'}</span>
               <ArrowRight className="w-4 h-4" />

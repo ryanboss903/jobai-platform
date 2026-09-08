@@ -108,7 +108,7 @@ export default function BottomNav() {
           />
           <div className="relative z-10 bg-white rounded-t-3xl shadow-2xl border-t border-gray-100 p-5 pb-24 space-y-4 max-h-[85vh] overflow-y-auto animate-slide-up">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <Image
                   src="/icon.png"
@@ -119,7 +119,7 @@ export default function BottomNav() {
                 />
                 <div className="relative h-6 w-24 shrink-0">
                   <Image
-                    src="/logo-light.png"
+                    src="/logo.png"
                     alt="Job AI Technologies"
                     fill
                     className="object-contain object-left"
@@ -128,7 +128,7 @@ export default function BottomNav() {
               </div>
               <button
                 onClick={() => setMoreOpen(false)}
-                className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 transition"
+                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -146,8 +146,8 @@ export default function BottomNav() {
                     onClick={() => setMoreOpen(false)}
                     className={`flex items-center justify-between p-3 rounded-2xl transition-all border ${
                       active
-                        ? 'bg-blue-50/80 border-blue-200 text-blue-700'
-                        : 'bg-gray-50/60 hover:bg-gray-100 border-gray-100 text-gray-800'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-bold'
+                        : 'bg-slate-50/60 hover:bg-slate-100 border-slate-100 text-slate-800'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -156,17 +156,17 @@ export default function BottomNav() {
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-gray-900">{item.label}</span>
+                          <span className="text-sm font-semibold text-slate-900">{item.label}</span>
                           {item.badge && (
-                            <span className="px-1.5 py-0.5 text-[10px] font-bold bg-blue-600 text-white rounded-md">
+                            <span className="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-600 text-white rounded-md">
                               {item.badge}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500">{item.description}</p>
+                        <p className="text-xs text-slate-500">{item.description}</p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400" />
+                    <ChevronRight className="w-4 h-4 text-slate-400" />
                   </Link>
                 );
               })}
@@ -177,7 +177,7 @@ export default function BottomNav() {
 
       {/* Floating Bottom Navigation Bar */}
       <div className="lg:hidden fixed bottom-3 left-3 right-3 z-40 max-w-lg mx-auto pointer-events-none">
-        <nav className="pointer-events-auto bg-white/90 backdrop-blur-2xl border border-gray-200/80 shadow-[0_10px_35px_rgba(0,0,0,0.15)] rounded-2xl px-2 py-1.5 transition-all">
+        <nav className="pointer-events-auto bg-white/95 backdrop-blur-2xl border border-slate-200/80 shadow-[0_12px_36px_rgba(0,0,0,0.1)] rounded-2xl px-2 py-1.5 transition-all">
           <div className="flex items-center justify-around gap-1">
             {mainNavItems.map((item) => {
               const Icon = item.icon;
@@ -193,15 +193,15 @@ export default function BottomNav() {
                     <div
                       className={`w-12 h-12 rounded-2xl overflow-hidden shadow-lg transition-all duration-300 transform group-active:scale-95 border-2 ${
                         active
-                          ? 'border-blue-500 shadow-blue-500/40 ring-4 ring-blue-100'
-                          : 'border-slate-800 shadow-slate-900/30'
+                          ? 'border-emerald-500 shadow-emerald-500/30 ring-4 ring-emerald-100'
+                          : 'border-slate-200 shadow-slate-300/40'
                       }`}
                     >
                       <Image src="/icon.png" alt="Coach" width={48} height={48} className="w-full h-full object-cover" />
                     </div>
                     <span
                       className={`text-[10px] font-bold mt-1 tracking-tight ${
-                        active ? 'text-blue-600' : 'text-gray-600'
+                        active ? 'text-emerald-600' : 'text-slate-600'
                       }`}
                     >
                       {item.label}
@@ -216,11 +216,11 @@ export default function BottomNav() {
                   href={item.href}
                   className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all duration-200 ${
                     active
-                      ? 'text-blue-600 font-bold bg-blue-50/70'
-                      : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                      ? 'text-emerald-600 font-bold bg-emerald-50'
+                      : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <Icon className={`w-5 h-5 transition-transform ${active ? 'scale-110 text-blue-600' : ''}`} />
+                  <Icon className={`w-5 h-5 transition-transform ${active ? 'scale-110 text-emerald-600' : ''}`} />
                   <span className="text-[10px] font-medium mt-0.5">{item.label}</span>
                 </Link>
               );
@@ -231,11 +231,11 @@ export default function BottomNav() {
               onClick={() => setMoreOpen(!moreOpen)}
               className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-xl transition-all duration-200 ${
                 moreOpen
-                  ? 'text-blue-600 font-bold bg-blue-50/70'
-                  : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                  ? 'text-emerald-600 font-bold bg-emerald-50'
+                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              <LayoutGrid className={`w-5 h-5 transition-transform ${moreOpen ? 'scale-110 text-blue-600' : ''}`} />
+              <LayoutGrid className={`w-5 h-5 transition-transform ${moreOpen ? 'scale-110 text-emerald-600' : ''}`} />
               <span className="text-[10px] font-medium mt-0.5">More</span>
             </button>
           </div>

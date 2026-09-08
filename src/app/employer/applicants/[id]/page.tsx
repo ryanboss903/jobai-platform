@@ -111,7 +111,7 @@ export default function ApplicantDetailPage() {
     return (
       <div className="max-w-2xl mx-auto py-16 text-center space-y-4">
         <h2 className="text-lg font-bold text-slate-700">Applicant record not found</h2>
-        <Link href="/employer/jobs" className="text-xs font-extrabold text-indigo-600 hover:underline">
+        <Link href="/employer/jobs" className="text-xs font-extrabold text-emerald-600 hover:underline">
           Return to postings
         </Link>
       </div>
@@ -124,17 +124,17 @@ export default function ApplicantDetailPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6 py-2">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
         <div className="flex items-center gap-3">
           <Link
             href={`/employer/jobs/${application.job.id}/applicants`}
-            className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 transition shrink-0"
+            className="p-2.5 rounded-xl bg-[#f8f9fa] border border-slate-100 text-slate-500 hover:bg-slate-100 transition shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-black text-slate-900">
+              <h1 className="text-lg sm:text-xl font-black text-slate-900 font-display">
                 {application.applicant.name || 'Student Candidate'}
               </h1>
               {matchColor && application.matchScore !== null && (
@@ -158,7 +158,7 @@ export default function ApplicantDetailPage() {
               value={application.status}
               onChange={(e) => handleStatusChange(e.target.value)}
               disabled={updating}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-extrabold bg-indigo-50 text-indigo-900 outline-none cursor-pointer focus:ring-2 focus:ring-indigo-200"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-extrabold bg-emerald-50 text-emerald-900 outline-none cursor-pointer focus:ring-2 focus:ring-emerald-200"
             >
               {STATUS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -170,7 +170,7 @@ export default function ApplicantDetailPage() {
 
           <a
             href={`mailto:${application.applicant.email}?subject=Regarding your application for ${encodeURIComponent(application.job.title)} at ${encodeURIComponent(application.job.company)}`}
-            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-md shadow-indigo-500/20 transition"
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px] transition"
           >
             <Mail className="w-3.5 h-3.5" />
             <span>Contact Candidate</span>
@@ -181,7 +181,7 @@ export default function ApplicantDetailPage() {
       {/* Main Content Layout: Candidate Overview & CV */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Quick Info */}
-        <div className="lg:col-span-4 bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+        <div className="lg:col-span-4 bg-white p-5 rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-4">
           <div className="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2">
             Candidate Profile
           </div>
@@ -194,7 +194,7 @@ export default function ApplicantDetailPage() {
 
             <div>
               <span className="text-slate-400 block font-medium">Email Address</span>
-              <span className="text-indigo-600 font-bold">{application.applicant.email}</span>
+              <span className="text-emerald-600 font-bold">{application.applicant.email}</span>
             </div>
 
             {application.applicant.targetRole && (
@@ -207,7 +207,7 @@ export default function ApplicantDetailPage() {
             {application.applicant.bio && (
               <div>
                 <span className="text-slate-400 block font-medium mb-1">Bio Summary</span>
-                <p className="text-slate-700 leading-relaxed font-medium bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <p className="text-slate-700 leading-relaxed font-medium bg-[#f8f9fa] p-3 rounded-xl border border-slate-100">
                   {application.applicant.bio}
                 </p>
               </div>
@@ -219,18 +219,18 @@ export default function ApplicantDetailPage() {
         <div className="lg:col-span-8 space-y-3">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-indigo-600" />
+              <FileText className="w-4 h-4 text-emerald-600" />
               <span>Job AI Verified CV</span>
             </h2>
             <span className="text-[11px] font-semibold text-slate-400">PDF Snapshot View</span>
           </div>
 
           {cvData ? (
-            <div className="overflow-x-auto bg-slate-100/60 p-4 sm:p-6 rounded-3xl border border-slate-200/80">
+            <div className="overflow-x-auto bg-[#f8f9fa] p-4 sm:p-6 rounded-3xl border border-slate-100">
               <CVDocumentView cv={cvData} />
             </div>
           ) : (
-            <div className="bg-white p-12 rounded-3xl border border-slate-200 text-center space-y-2">
+            <div className="bg-white p-12 rounded-3xl border border-slate-100 text-center space-y-2 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
               <FileText className="w-10 h-10 text-slate-300 mx-auto" />
               <p className="text-sm font-bold text-slate-600">No CV document attached</p>
               <p className="text-xs text-slate-400">This applicant submitted without a stored CV document.</p>

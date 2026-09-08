@@ -178,15 +178,23 @@ export default function StudentJobDetailPage() {
   };
 
   if (loading) {
-    return <div className="py-20 text-center text-xs font-bold text-slate-400">Loading opportunity details...</div>;
+    return (
+      <div className="py-20 text-center text-xs font-bold text-slate-400 font-display">
+        <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        Loading opportunity details...
+      </div>
+    );
   }
 
   if (!job) {
     return (
       <div className="max-w-2xl mx-auto py-16 text-center space-y-4">
-        <h2 className="text-lg font-bold text-slate-700">Job posting not found</h2>
-        <Link href="/student/jobs" className="text-xs font-extrabold text-blue-600 hover:underline">
-          Return to jobs directory
+        <h2 className="text-lg font-black text-slate-800 font-display">Job posting not found</h2>
+        <Link 
+          href="/student/jobs" 
+          className="inline-flex items-center gap-2 text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 px-6 py-3 rounded-2xl shadow-tactile-emerald transition-all active:translate-y-0.5"
+        >
+          <ArrowLeft className="w-4 h-4" /> Return to jobs directory
         </Link>
       </div>
     );
@@ -200,7 +208,7 @@ export default function StudentJobDetailPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/student/jobs"
-          className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition inline-flex items-center gap-1 text-xs font-extrabold"
+          className="p-3 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition inline-flex items-center gap-1.5 text-xs font-black shadow-tactile active:translate-y-0.5"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Jobs</span>
@@ -208,84 +216,84 @@ export default function StudentJobDetailPage() {
 
         <button
           onClick={toggleBookmark}
-          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${
+          className={`flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-black border transition-all active:translate-y-0.5 ${
             isSaved
-              ? 'bg-blue-50 border-blue-200 text-blue-600'
-              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-700 shadow-sm'
+              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
           }`}
         >
-          <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-blue-600' : ''}`} />
+          <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-emerald-600 text-emerald-600' : ''}`} />
           <span>{isSaved ? 'Saved' : 'Save Job'}</span>
         </button>
       </div>
 
       {/* Main Detail Header Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.04)] space-y-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-2xl shadow-md shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-2xl shadow-md shrink-0 font-display">
               {job.company.charAt(0).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-1">
                 {job.isRemote && (
-                  <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold border border-blue-100">
+                  <span className="px-3 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
                     Remote
                   </span>
                 )}
                 {job.category && (
-                  <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
+                  <span className="px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-black border border-emerald-200/60 font-display">
                     {job.category}
                   </span>
                 )}
               </div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900">{job.title}</h1>
-              <p className="text-sm font-extrabold text-slate-600 flex items-center gap-1.5 mt-0.5">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 font-display">{job.title}</h1>
+              <p className="text-sm font-bold text-slate-500 flex items-center gap-1.5 mt-0.5">
                 <Building className="w-4 h-4 text-slate-400" />
                 {job.company}
               </p>
             </div>
           </div>
 
-          {matchColor && matchScore !== null && (
-            <div className={`p-3 rounded-2xl border text-right ${matchColor.bg} ${matchColor.border}`}>
-              <div className={`text-lg font-black ${matchColor.text} flex items-center gap-1 justify-end`}>
-                <Zap className="w-4 h-4" />
+          {matchScore !== null && (
+            <div className="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 text-right">
+              <div className="text-lg font-black text-emerald-800 flex items-center gap-1 justify-end font-display">
+                <Zap className="w-4 h-4 text-emerald-600" />
                 {matchScore}%
               </div>
-              <div className="text-[10px] font-bold text-slate-500">{matchColor.label}</div>
+              <div className="text-[10px] font-black uppercase text-emerald-700 font-display">Synergy Match</div>
             </div>
           )}
         </div>
 
         {/* Key Info Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl text-xs font-medium">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl text-xs font-medium border border-slate-100">
           <div>
-            <span className="text-slate-400 block">Location</span>
-            <span className="text-slate-900 font-extrabold">{job.location}</span>
+            <span className="text-slate-400 block text-[10px] font-bold uppercase">Location</span>
+            <span className="text-slate-900 font-black font-display mt-0.5 block">{job.location}</span>
           </div>
           <div>
-            <span className="text-slate-400 block">Salary</span>
-            <span className="text-slate-900 font-extrabold">{job.salary || 'Competitive'}</span>
+            <span className="text-slate-400 block text-[10px] font-bold uppercase">Salary</span>
+            <span className="text-slate-900 font-black font-display mt-0.5 block">{job.salary || 'Competitive'}</span>
           </div>
           <div>
-            <span className="text-slate-400 block">Job Type</span>
-            <span className="text-slate-900 font-extrabold">{job.type || 'Full-time'}</span>
+            <span className="text-slate-400 block text-[10px] font-bold uppercase">Job Type</span>
+            <span className="text-slate-900 font-black font-display mt-0.5 block">{job.type || 'Full-time'}</span>
           </div>
           <div>
-            <span className="text-slate-400 block">Posted</span>
-            <span className="text-slate-900 font-extrabold">{new Date(job.createdAt).toLocaleDateString()}</span>
+            <span className="text-slate-400 block text-[10px] font-bold uppercase">Posted</span>
+            <span className="text-slate-900 font-black font-display mt-0.5 block">{new Date(job.createdAt).toLocaleDateString()}</span>
           </div>
         </div>
 
         {/* AI Reasons Banner if match reasons exist */}
         {matchReasons.length > 0 && (
-          <div className="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-100 space-y-1.5">
-            <span className="text-xs font-extrabold text-blue-950 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-blue-600" />
+          <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/60 space-y-1.5">
+            <span className="text-xs font-black text-emerald-950 flex items-center gap-1.5 font-display">
+              <Zap className="w-3.5 h-3.5 text-emerald-600" />
               Why you're a fit for this role
             </span>
-            <ul className="text-xs text-blue-900 space-y-1 font-medium pl-5 list-disc">
+            <ul className="text-xs text-emerald-900 space-y-1 font-medium pl-5 list-disc">
               {matchReasons.map((reason, idx) => (
                 <li key={idx}>{reason}</li>
               ))}
@@ -296,17 +304,17 @@ export default function StudentJobDetailPage() {
         {/* Primary Apply CTA */}
         <div className="pt-2">
           {alreadyApplied || applySuccess ? (
-            <div className="w-full py-3.5 px-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-sm flex items-center justify-center gap-2 shadow-xs">
+            <div className="w-full py-4 px-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-sm flex items-center justify-center gap-2 shadow-sm font-display">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               <span>Application Submitted with Job AI CV!</span>
             </div>
           ) : (
             <button
               onClick={handleApplyClick}
-              className={`w-full py-4 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all ${
+              className={`w-full py-4 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all active:translate-y-0.5 ${
                 !hasCv
-                  ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-500/20'
-                  : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-blue-500/30'
+                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-[0_4px_0_#b45309]'
+                  : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-tactile-emerald'
               }`}
             >
               {!hasCv ? (
@@ -326,9 +334,9 @@ export default function StudentJobDetailPage() {
       </div>
 
       {/* Description & Requirements */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.04)] space-y-6">
         <div className="space-y-3">
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Role Overview</h3>
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 font-display">Role Overview</h3>
           <p className="text-sm text-slate-800 leading-relaxed font-medium whitespace-pre-line">
             {job.description}
           </p>
@@ -336,7 +344,7 @@ export default function StudentJobDetailPage() {
 
         {job.requirements && (
           <div className="space-y-3 pt-4 border-t border-slate-100">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Requirements &amp; Qualifications</h3>
+            <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 font-display">Requirements &amp; Qualifications</h3>
             <p className="text-sm text-slate-800 leading-relaxed font-medium whitespace-pre-line">
               {job.requirements}
             </p>
@@ -359,14 +367,14 @@ export default function StudentJobDetailPage() {
 
           return (
             <div className="space-y-3 pt-4 border-t border-slate-100">
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">Required Skills</h3>
+              <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 font-display">Required Skills</h3>
               <div className="flex flex-wrap gap-2">
                 {skillsList.map((skill) => (
                   <span
                     key={skill}
-                    className="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-extrabold border border-blue-100 flex items-center gap-1.5"
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-black border border-emerald-200/60 flex items-center gap-1.5"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-500" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                     {skill}
                   </span>
                 ))}
@@ -378,39 +386,39 @@ export default function StudentJobDetailPage() {
 
       {/* Confirmation Modal before submitting Application */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                  <Zap className="w-4 h-4" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border border-slate-100 animate-slide-up">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                  <Zap className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-black text-slate-900">Confirm Application</h3>
+                <h3 className="text-base font-black text-slate-900 font-display">Confirm Application</h3>
               </div>
               <button
                 onClick={() => setShowConfirmModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+              <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
                 {errorMsg}
               </div>
             )}
 
             <div className="space-y-3 text-xs">
-              <p className="text-slate-600 font-medium">
-                You are about to apply for <span className="font-extrabold text-slate-900">{job.title}</span> at{' '}
-                <span className="font-extrabold text-slate-900">{job.company}</span>.
+              <p className="text-slate-600 font-medium leading-relaxed">
+                You are about to apply for <span className="font-black text-slate-900">{job.title}</span> at{' '}
+                <span className="font-black text-slate-900">{job.company}</span>.
               </p>
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Attached Document</span>
-                <div className="flex items-center gap-2 text-slate-900 font-extrabold text-xs">
-                  <FileText className="w-4 h-4 text-blue-600" />
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Attached Credential</span>
+                <div className="flex items-center gap-2 text-slate-900 font-black text-xs font-display">
+                  <FileText className="w-4 h-4 text-emerald-600" />
                   <span>{cvName || 'Verified Job AI CV'}</span>
                 </div>
               </div>
@@ -420,14 +428,14 @@ export default function StudentJobDetailPage() {
               <button
                 onClick={() => setShowConfirmModal(false)}
                 disabled={submitting}
-                className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition"
+                className="px-5 py-2.5 rounded-2xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition shadow-tactile"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmApplication}
                 disabled={submitting}
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md shadow-blue-500/20 transition disabled:opacity-50"
+                className="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-tactile-emerald transition-all active:translate-y-0.5 disabled:opacity-50"
               >
                 {submitting ? 'Submitting...' : 'Confirm & Apply Now'}
               </button>

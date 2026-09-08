@@ -70,16 +70,16 @@ export default function EmployerDashboard() {
   return (
     <div className="space-y-6 max-w-5xl mx-auto py-2">
       {/* Header Banner */}
-      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white p-6 sm:p-10 rounded-3xl shadow-xl relative overflow-hidden space-y-4">
+      <div className="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white p-6 sm:p-10 rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.15)] relative overflow-hidden space-y-4">
         <div className="relative z-10 flex items-center justify-between">
-          <span className="bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold px-3.5 py-1 rounded-full flex items-center gap-1.5">
+          <span className="bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold px-3.5 py-1 rounded-full flex items-center gap-1.5">
             <Building2 className="w-3.5 h-3.5" />
             <span>Employer Portal</span>
           </span>
         </div>
 
         <div className="relative z-10 space-y-2">
-          <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight font-display">
             Employer Dashboard
           </h1>
           <p className="text-slate-300 text-xs sm:text-base max-w-2xl leading-relaxed font-medium">
@@ -90,7 +90,7 @@ export default function EmployerDashboard() {
         <div className="relative z-10 pt-2 flex flex-wrap gap-3">
           <Link
             href="/employer/jobs/new"
-            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-black px-6 py-3.5 rounded-xl shadow-lg transition flex items-center gap-2 text-sm sm:text-base"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-6 py-3.5 rounded-xl shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px] transition flex items-center gap-2 text-sm sm:text-base"
           >
             <PlusCircle className="w-5 h-5" />
             <span>Post a New Job</span>
@@ -105,13 +105,13 @@ export default function EmployerDashboard() {
         </div>
 
         {/* Soft Background Glow */}
-        <div className="absolute -top-24 -right-24 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -right-24 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* Summary Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center font-bold shrink-0">
+        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center font-bold shrink-0">
             <Briefcase className="w-6 h-6" />
           </div>
           <div>
@@ -120,8 +120,8 @@ export default function EmployerDashboard() {
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center font-bold shrink-0">
+        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center font-bold shrink-0">
             <Users className="w-6 h-6" />
           </div>
           <div>
@@ -130,8 +130,8 @@ export default function EmployerDashboard() {
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 text-purple-600 flex items-center justify-center font-bold shrink-0">
+        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center font-bold shrink-0">
             <FileCheck className="w-6 h-6" />
           </div>
           <div>
@@ -142,16 +142,16 @@ export default function EmployerDashboard() {
       </div>
 
       {/* Main Active Postings Table/List */}
-      <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-5">
+      <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-5">
         <div className="flex justify-between items-center flex-wrap gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 className="text-lg font-black text-slate-900">Your Active Postings</h2>
+            <h2 className="text-lg font-black text-slate-900 font-display">Your Active Postings</h2>
             <p className="text-xs font-medium text-slate-500">Manage listings and view candidate application matches.</p>
           </div>
 
           <Link
             href="/employer/jobs/new"
-            className="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 text-xs shadow-xs"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 text-xs shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px]"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Create Listing</span>
@@ -161,7 +161,7 @@ export default function EmployerDashboard() {
         {loading ? (
           <div className="py-12 text-center text-xs font-bold text-slate-400">Loading your postings...</div>
         ) : jobs.length === 0 ? (
-          <div className="py-12 text-center space-y-3 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+          <div className="py-12 text-center space-y-3 bg-[#f8f9fa] rounded-2xl border border-dashed border-slate-200">
             <Briefcase className="w-10 h-10 text-slate-300 mx-auto" />
             <h3 className="text-sm font-extrabold text-slate-700">No active job postings yet</h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto font-medium">
@@ -169,7 +169,7 @@ export default function EmployerDashboard() {
             </p>
             <Link
               href="/employer/jobs/new"
-              className="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-600 bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 px-4 py-2.5 rounded-xl transition"
+              className="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 px-4 py-2.5 rounded-xl transition"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Post Your First Job</span>
@@ -180,7 +180,7 @@ export default function EmployerDashboard() {
             {jobs.map((job) => (
               <div
                 key={job.id}
-                className="p-4 sm:p-5 rounded-2xl border border-slate-200/80 hover:border-indigo-300 transition-all bg-white hover:shadow-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
+                className="p-4 sm:p-5 rounded-2xl border border-slate-100 hover:border-emerald-200 transition-all bg-white hover:shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
               >
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -196,12 +196,12 @@ export default function EmployerDashboard() {
                       {job.status.toUpperCase()}
                     </span>
                     {job.category && (
-                      <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
                         {job.category}
                       </span>
                     )}
                   </div>
-                  <h3 className="text-base font-extrabold text-slate-900 hover:text-indigo-600 transition truncate">
+                  <h3 className="text-base font-extrabold text-slate-900 hover:text-emerald-600 transition truncate">
                     {job.title}
                   </h3>
                   <p className="text-xs text-slate-500 font-medium">
@@ -217,7 +217,7 @@ export default function EmployerDashboard() {
 
                   <Link
                     href={`/employer/jobs/${job.id}/applicants`}
-                    className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold px-3.5 py-2 rounded-xl text-xs border border-indigo-200/80 flex items-center gap-1.5 transition"
+                    className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold px-3.5 py-2 rounded-xl text-xs border border-emerald-200 flex items-center gap-1.5 transition"
                   >
                     <Users className="w-3.5 h-3.5" />
                     <span>View Applicants</span>

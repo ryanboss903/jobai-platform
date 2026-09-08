@@ -113,12 +113,12 @@ export default function JobApplicantsPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/employer/jobs"
-          className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+          className="p-2 rounded-xl bg-white border border-slate-100 text-slate-500 hover:bg-slate-50 transition shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 font-display">
             Applicants for {jobTitle || 'Job'}
           </h1>
           <p className="text-xs text-slate-500 font-medium">Review candidates and manage recruitment stage</p>
@@ -126,11 +126,11 @@ export default function JobApplicantsPage() {
       </div>
 
       {/* Main List */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-5 sm:p-6 space-y-4">
         {loading ? (
           <div className="py-16 text-center text-xs font-bold text-slate-400">Loading candidate applications...</div>
         ) : applications.length === 0 ? (
-          <div className="py-16 text-center space-y-3 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+          <div className="py-16 text-center space-y-3 bg-[#f8f9fa] rounded-2xl border border-dashed border-slate-200">
             <Users className="w-10 h-10 text-slate-300 mx-auto" />
             <h3 className="text-base font-extrabold text-slate-700">No applications received yet</h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto font-medium">
@@ -145,10 +145,10 @@ export default function JobApplicantsPage() {
               return (
                 <div
                   key={app.id}
-                  className="p-4 sm:p-5 rounded-2xl border border-slate-200/80 hover:border-indigo-200 bg-white transition flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  className="p-4 sm:p-5 rounded-2xl border border-slate-100 hover:border-emerald-200 bg-white transition flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black text-base shrink-0 shadow-xs">
+                    <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center font-black text-base shrink-0">
                       {app.applicant.name ? app.applicant.name.charAt(0).toUpperCase() : 'S'}
                     </div>
 
@@ -184,7 +184,7 @@ export default function JobApplicantsPage() {
                         value={app.status}
                         onChange={(e) => handleStatusChange(app.id, e.target.value)}
                         disabled={updatingId === app.id}
-                        className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-extrabold bg-slate-50 text-slate-800 outline-none focus:ring-2 focus:ring-indigo-100 cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-extrabold bg-[#f8f9fa] text-slate-800 outline-none focus:ring-2 focus:ring-emerald-100 cursor-pointer"
                       >
                         {STATUS_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -196,7 +196,7 @@ export default function JobApplicantsPage() {
 
                     <Link
                       href={`/employer/applicants/${app.id}`}
-                      className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center gap-1 shadow-xs transition"
+                      className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1 shadow-sm transition"
                     >
                       <span>View CV</span>
                       <ChevronRight className="w-3.5 h-3.5" />

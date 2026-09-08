@@ -148,9 +148,12 @@ export default function LessonReaderPage({
 
   if (!course || !currentLesson) {
     return (
-      <div className="max-w-4xl mx-auto py-12 text-center space-y-4">
-        <h2 className="text-2xl font-extrabold text-gray-900">Lesson Not Found</h2>
-        <Link href={`/courses/${params.slug}`} className="inline-flex items-center gap-2 bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
+      <div className="max-w-4xl mx-auto py-16 text-center space-y-4">
+        <h2 className="text-2xl font-black text-slate-900 font-display">Lesson Not Found</h2>
+        <Link 
+          href={`/courses/${params.slug}`} 
+          className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-3 rounded-2xl text-xs shadow-tactile-emerald transition-all"
+        >
           Back to Course Overview
         </Link>
       </div>
@@ -160,11 +163,16 @@ export default function LessonReaderPage({
   // Check enrollment
   if (!enrollment) {
     return (
-      <div className="max-w-4xl mx-auto py-12 text-center space-y-4">
-        <Lock className="w-12 h-12 text-gray-400 mx-auto" />
-        <h2 className="text-2xl font-extrabold text-gray-900">Enroll to Access Lessons</h2>
-        <p className="text-xs text-gray-500">You need to enroll in this course before accessing lesson content.</p>
-        <Link href={`/courses/${params.slug}`} className="inline-flex items-center gap-2 bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
+      <div className="max-w-4xl mx-auto py-16 text-center space-y-4">
+        <div className="w-16 h-16 rounded-3xl bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
+          <Lock className="w-8 h-8" />
+        </div>
+        <h2 className="text-2xl font-black text-slate-900 font-display">Enroll to Access Lessons</h2>
+        <p className="text-xs text-slate-500">You need to enroll in this course before accessing lesson content.</p>
+        <Link 
+          href={`/courses/${params.slug}`} 
+          className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-2xl text-xs shadow-tactile-emerald transition-all"
+        >
           Go to Course Page &amp; Enroll
         </Link>
       </div>
@@ -182,11 +190,16 @@ export default function LessonReaderPage({
 
   if (isLocked) {
     return (
-      <div className="max-w-4xl mx-auto py-12 text-center space-y-4">
-        <Lock className="w-12 h-12 text-amber-500 mx-auto" />
-        <h2 className="text-2xl font-extrabold text-gray-900">Lesson Locked</h2>
-        <p className="text-xs text-gray-500">Complete <strong>{lessons[currentIndex - 1].title}</strong> first to unlock this lesson.</p>
-        <Link href={`/courses/${params.slug}/lessons/${lessons[currentIndex - 1].id}`} className="inline-flex items-center gap-2 bg-blue-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs">
+      <div className="max-w-4xl mx-auto py-16 text-center space-y-4">
+        <div className="w-16 h-16 rounded-3xl bg-amber-50 flex items-center justify-center mx-auto text-amber-600">
+          <Lock className="w-8 h-8" />
+        </div>
+        <h2 className="text-2xl font-black text-slate-900 font-display">Lesson Locked</h2>
+        <p className="text-xs text-slate-500">Complete <strong>{lessons[currentIndex - 1].title}</strong> first to unlock this lesson.</p>
+        <Link 
+          href={`/courses/${params.slug}/lessons/${lessons[currentIndex - 1].id}`} 
+          className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-2xl text-xs shadow-tactile-emerald transition-all"
+        >
           <ArrowLeft className="w-4 h-4" />
           Go to Previous Lesson
         </Link>
@@ -257,22 +270,22 @@ export default function LessonReaderPage({
   return (
     <div className="max-w-7xl mx-auto space-y-6 py-2">
       
-      {/* Top Header Breadcrumb Card - Soft Pastel Styling */}
-      <div className="flex items-center justify-between bg-gradient-to-r from-[#eaf2ff] via-[#f0f6ff] to-[#e1edff] p-4 rounded-[24px] border border-blue-200/70 shadow-xs">
+      {/* Top Header Breadcrumb Card */}
+      <div className="flex items-center justify-between bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href={`/courses/${course.slug}`}
-            className="p-2 rounded-xl bg-white/80 hover:bg-white transition text-slate-700 shrink-0 border border-slate-200/60 shadow-xs"
+            className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 transition text-slate-700 shrink-0 border border-slate-200/60"
             title="Back to course overview"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
 
           <div className="min-w-0">
-            <span className="text-[10px] font-black text-blue-700 uppercase tracking-widest block truncate">
+            <span className="text-[10px] font-black text-emerald-700 uppercase tracking-widest block truncate">
               {course.title}
             </span>
-            <h1 className="text-sm sm:text-base font-extrabold text-slate-900 truncate mt-0.5">
+            <h1 className="text-sm sm:text-base font-black text-slate-900 truncate mt-0.5 font-display">
               Module #{currentIndex + 1}: {currentLesson.title}
             </h1>
           </div>
@@ -281,7 +294,7 @@ export default function LessonReaderPage({
         {/* Mobile menu toggle */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="lg:hidden p-2 rounded-xl bg-white/80 text-slate-700 border border-slate-200/60 shadow-xs"
+          className="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200/60"
         >
           {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -291,12 +304,12 @@ export default function LessonReaderPage({
         
         {/* Main Lesson Content Reader Canvas (3 Cols) */}
         <div className="lg:col-span-3 space-y-6">
-          <div className="bg-gradient-to-br from-[#f8fafc] via-white to-[#f1f5f9] rounded-[28px] border border-slate-200/90 shadow-sm overflow-hidden p-6 sm:p-8 space-y-6">
+          <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.04)] overflow-hidden p-6 sm:p-8 space-y-6">
             
             {/* Toolbar: Section Indicator & Audio / Translation controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/60">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <span className="px-3.5 py-1 rounded-full bg-blue-50 text-blue-900 text-xs font-black border border-blue-200 shadow-xs">
+                <span className="px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-black border border-emerald-200/60">
                   Section {readingPage + 1} of {pages.length}
                 </span>
                 <span className="text-xs text-slate-500 font-bold hidden sm:inline">
@@ -307,10 +320,10 @@ export default function LessonReaderPage({
               <div className="flex items-center gap-2">
                 <button
                   onClick={toggleTts}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shadow-xs ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-sm ${
                     speaking 
                       ? 'bg-amber-500 text-slate-950 animate-pulse' 
-                      : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-50'
+                      : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
                   }`}
                 >
                   {speaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -328,11 +341,11 @@ export default function LessonReaderPage({
             />
 
             {/* Section Navigation Bar */}
-            <div className="pt-6 border-t border-slate-200/60 flex items-center justify-between flex-wrap gap-3">
+            <div className="pt-6 border-t border-slate-100 flex items-center justify-between flex-wrap gap-3">
               <button
                 onClick={() => setReadingPage(p => Math.max(0, p - 1))}
                 disabled={readingPage === 0}
-                className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 hover:bg-slate-50 disabled:opacity-40 transition flex items-center gap-1.5 shadow-xs"
+                className="px-5 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-black text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-all flex items-center gap-1.5 shadow-tactile active:translate-y-0.5"
               >
                 <ArrowLeft className="w-4 h-4" /> Previous Section
               </button>
@@ -340,7 +353,7 @@ export default function LessonReaderPage({
               {readingPage < pages.length - 1 ? (
                 <button
                   onClick={() => setReadingPage(p => Math.min(pages.length - 1, p + 1))}
-                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm"
+                  className="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-all flex items-center gap-1.5 shadow-tactile-emerald active:translate-y-0.5"
                 >
                   Next Section <ArrowRight className="w-4 h-4" />
                 </button>
@@ -348,11 +361,7 @@ export default function LessonReaderPage({
                 <button
                   onClick={handleToggleComplete}
                   disabled={updatingProgress}
-                  className={`px-5 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center gap-2 shadow-sm ${
-                    isCurrentCompleted
-                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                      : 'bg-blue-600 hover:bg-blue-500 text-white'
-                  }`}
+                  className="px-6 py-2.5 rounded-2xl text-xs font-black transition-all flex items-center gap-2 shadow-tactile-emerald active:translate-y-0.5 bg-emerald-600 hover:bg-emerald-500 text-white"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{isCurrentCompleted ? 'Completed ✓ Take Quiz' : 'Mark Complete & Take Quiz →'}</span>
@@ -365,9 +374,9 @@ export default function LessonReaderPage({
 
         {/* Course Curriculum Navigation Sidebar (1 Col) */}
         <div className={`lg:block ${sidebarOpen ? 'block' : 'hidden'} space-y-4`}>
-          <div className="bg-white rounded-[28px] border border-slate-200/90 p-5 shadow-xs space-y-4">
-            <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-blue-600" />
+          <div className="bg-white rounded-3xl border border-slate-100 p-5 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-4">
+            <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2 font-display">
+              <BookOpen className="w-4 h-4 text-emerald-600" />
               Course Curriculum
             </h3>
 
@@ -383,25 +392,31 @@ export default function LessonReaderPage({
                     key={item.id}
                     href={locked ? '#' : `/courses/${course.slug}/lessons/${item.id}`}
                     onClick={(e) => locked && e.preventDefault()}
-                    className={`p-3 rounded-2xl flex items-center justify-between text-xs font-extrabold transition border ${
+                    className={`p-3 rounded-2xl flex items-center justify-between text-xs font-extrabold transition-all border ${
                       isCurrent
-                        ? 'bg-[#eaf2ff] border-blue-200 text-blue-900 shadow-xs'
+                        ? 'bg-emerald-50 border-emerald-200/80 text-emerald-900 shadow-xs'
                         : isDone
-                        ? 'bg-[#e6f4f1] border-teal-200 text-teal-900'
+                        ? 'bg-slate-50 border-slate-100 text-slate-700'
                         : locked
-                        ? 'bg-slate-50 border-slate-100 text-slate-400 cursor-not-allowed'
-                        : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
+                        ? 'bg-slate-50/50 border-transparent text-slate-400 cursor-not-allowed'
+                        : 'bg-white border-slate-100 text-slate-800 hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 truncate">
-                      <span className="w-5 h-5 rounded-md bg-white/90 border flex items-center justify-center text-[10px] shrink-0">
+                      <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0 ${
+                        isCurrent
+                          ? 'bg-emerald-600 text-white'
+                          : isDone
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}>
                         {idx + 1}
                       </span>
                       <span className="truncate">{item.title}</span>
                     </div>
 
                     {isDone ? (
-                      <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     ) : locked ? (
                       <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     ) : (

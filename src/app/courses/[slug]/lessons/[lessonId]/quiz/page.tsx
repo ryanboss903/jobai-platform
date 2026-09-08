@@ -194,9 +194,9 @@ export default function QuizPage() {
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto py-16 text-center space-y-4">
-        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-slate-500 text-xs font-bold">Loading module quiz...</p>
+      <div className="max-w-2xl mx-auto py-20 text-center space-y-4">
+        <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-slate-500 text-xs font-bold font-display">Loading module quiz...</p>
       </div>
     );
   }
@@ -204,75 +204,95 @@ export default function QuizPage() {
   // Quiz Results Screen
   if (result) {
     const qMap = new Map(questions.map(q => [q.id, q]));
-    const nextLesson = courseData?.course?.lessons?.find((l: any) => l.order === (questions[0] ? 2 : 2));
 
     return (
       <div className="max-w-3xl mx-auto space-y-6 py-4">
-        <div className={`p-8 rounded-[28px] text-center space-y-4 border shadow-md ${
-          result.passed ? 'bg-gradient-to-br from-[#e6f4f1] via-[#edf7f5] to-[#dcf0eb] border-teal-200' : 'bg-gradient-to-br from-[#ffeef2] via-[#fff5f7] to-[#ffdce4] border-rose-200'
+        <div className={`p-8 sm:p-10 rounded-3xl text-center space-y-4 border shadow-[0_4px_25px_rgba(0,0,0,0.06)] ${
+          result.passed 
+            ? 'bg-white border-emerald-200' 
+            : 'bg-white border-rose-200'
         }`}>
-          <div className={`w-16 h-16 rounded-2xl mx-auto flex items-center justify-center shadow-xs ${
-            result.passed ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+          <div className={`w-20 h-20 rounded-3xl mx-auto flex items-center justify-center shadow-md ${
+            result.passed ? 'bg-emerald-600 text-white shadow-tactile-emerald' : 'bg-rose-600 text-white shadow-[0_4px_0_#be123c]'
           }`}>
-            {result.passed ? <Trophy className="w-8 h-8" /> : <XCircle className="w-8 h-8" />}
+            {result.passed ? <Trophy className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
           </div>
 
           <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 font-display">
               {result.passed ? 'Quiz Passed!' : 'Quiz Needs Review'}
             </h1>
-            <p className="text-xs font-bold text-slate-700">
+            <p className="text-xs font-bold text-slate-600">
               {result.passed ? 'Great job! You passed this module quiz.' : 'Score 70% or higher to pass.'}
             </p>
           </div>
 
-          <div className="text-4xl font-black text-slate-900 pt-2">
+          <div className="text-5xl font-black text-slate-900 pt-2 font-display">
             {result.score}%
           </div>
 
-          <div className="flex justify-center gap-6 text-xs font-extrabold text-slate-700 pt-2 border-t border-slate-900/10">
+          <div className="flex justify-center gap-6 text-xs font-black text-slate-700 pt-2 border-t border-slate-100">
             <span>Score: {result.correct_count}/{result.total_questions}</span>
             {result.total_open > 0 && <span>AI Evaluated: {result.total_open} open-ended</span>}
           </div>
 
           {violations.length > 0 && (
-            <p className="text-[11px] font-bold text-amber-800">{violations.length} violation(s) recorded</p>
+            <p className="text-[11px] font-bold text-amber-800 bg-amber-50 py-1.5 px-3 rounded-full inline-block border border-amber-200">
+              {violations.length} tab switch warning(s) logged
+            </p>
           )}
         </div>
 
         {/* Review Answers */}
         <div className="space-y-3">
-          <h3 className="font-extrabold text-slate-900 text-sm uppercase tracking-wider">Review Answers</h3>
+          <h3 className="font-black text-slate-900 text-sm uppercase tracking-wider font-display">Review Answers</h3>
           {result.results.map((r, i) => {
             const q = qMap.get(r.questionId);
             if (!q) return null;
             const explanation = lang === 'sw' && r.explain_sw ? r.explain_sw : r.explain;
             return (
-              <div key={i} className={`p-5 rounded-2xl border shadow-xs ${r.correct ? 'bg-[#e6f4f1] border-teal-200' : 'bg-[#ffeef2] border-rose-200'}`}>
-                <div className="flex items-start gap-3">
-                  {r.correct ? <CheckCircle2 className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" /> : <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />}
-                  <div className="space-y-1 flex-1 text-xs">
+              <div 
+                key={i} 
+                className={`p-5 rounded-2xl border shadow-xs transition-all ${
+                  r.correct 
+                    ? 'bg-white border-emerald-200/80 shadow-[0_2px_10px_rgba(22,163,74,0.04)]' 
+                    : 'bg-white border-rose-200/80'
+                }`}
+              >
+                <div className="flex items-start gap-3.5">
+                  {r.correct ? (
+                    <div className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckCircle2 className="w-4 h-4" />
+                    </div>
+                  ) : (
+                    <div className="w-7 h-7 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
+                      <XCircle className="w-4 h-4" />
+                    </div>
+                  )}
+                  <div className="space-y-1.5 flex-1 text-xs">
                     <div className="flex items-center gap-2">
-                      <p className="font-extrabold text-slate-900 text-sm">{i + 1}. {lang === 'sw' && q.question_sw ? q.question_sw : q.question}</p>
-                      {r.type === 'OPEN' && <PenLine className="w-3.5 h-3.5 text-blue-600" />}
+                      <p className="font-black text-slate-900 text-sm font-display">
+                        {i + 1}. {lang === 'sw' && q.question_sw ? q.question_sw : q.question}
+                      </p>
+                      {r.type === 'OPEN' && <PenLine className="w-3.5 h-3.5 text-emerald-600" />}
                     </div>
                     {r.type === 'MC' ? (
                       <>
-                        <p className="text-slate-700">Your answer: <span className={`font-black ${r.correct ? 'text-teal-800' : 'text-rose-700'}`}>{r.user_answer}</span></p>
+                        <p className="text-slate-600">Your answer: <span className={`font-black ${r.correct ? 'text-emerald-700' : 'text-rose-600'}`}>{r.user_answer}</span></p>
                         {!r.correct && (
-                          <p className="text-slate-700">Correct: <span className="font-black text-teal-800">{r.correct_answer}</span></p>
+                          <p className="text-slate-600">Correct answer: <span className="font-black text-emerald-700">{r.correct_answer}</span></p>
                         )}
                       </>
                     ) : (
-                      <div className="space-y-1 pt-1">
+                      <div className="space-y-1.5 pt-1">
                         <p className="text-slate-500 font-bold">Your answer:</p>
-                        <p className="text-slate-800 bg-white/80 p-2.5 rounded-xl border border-white/90">{r.user_answer || '(no answer)'}</p>
-                        <p className="text-slate-700">AI Score: <span className={`font-black ${r.score >= 6 ? 'text-teal-800' : 'text-rose-700'}`}>{r.score}/10</span></p>
+                        <p className="text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200">{r.user_answer || '(no answer)'}</p>
+                        <p className="text-slate-700 font-bold">AI Score: <span className={`font-black ${r.score >= 6 ? 'text-emerald-700' : 'text-rose-600'}`}>{r.score}/10</span></p>
                         {r.feedback && <p className="text-slate-600 italic">{r.feedback}</p>}
                       </div>
                     )}
                     {explanation && !r.correct && (
-                      <p className="text-slate-500 italic pt-1">{explanation}</p>
+                      <p className="text-slate-500 italic pt-1 bg-slate-50 p-2.5 rounded-xl border border-slate-100">{explanation}</p>
                     )}
                   </div>
                 </div>
@@ -281,21 +301,27 @@ export default function QuizPage() {
           })}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Link href={`/courses/${slug}`} className="flex-1 bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 font-extrabold py-3 rounded-xl text-center transition text-xs shadow-xs">
+        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+          <Link 
+            href={`/courses/${slug}`} 
+            className="flex-1 bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 font-black py-3.5 rounded-2xl text-center transition-all text-xs shadow-tactile active:translate-y-0.5"
+          >
             Back to Course
           </Link>
           {!result.passed && (
             <button
               onClick={() => window.location.reload()}
-              className="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-extrabold py-3 rounded-xl transition text-xs flex items-center justify-center gap-2 shadow-xs"
+              className="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3.5 rounded-2xl transition-all text-xs flex items-center justify-center gap-2 shadow-[0_4px_0_#b45309] active:translate-y-0.5"
             >
               Retake Quiz
             </button>
           )}
           {result.passed && (
-            <Link href={`/courses/${slug}`} className="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-3 rounded-xl text-center transition text-xs shadow-xs flex items-center justify-center gap-1">
-              <span>Continue Track</span> <ArrowRight className="w-4 h-4" />
+            <Link 
+              href={`/courses/${slug}`} 
+              className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3.5 rounded-2xl text-center transition-all text-xs shadow-tactile-emerald flex items-center justify-center gap-1 active:translate-y-0.5"
+            >
+              <span>Continue Learning Track</span> <ArrowRight className="w-4 h-4" />
             </Link>
           )}
         </div>
@@ -305,9 +331,11 @@ export default function QuizPage() {
 
   if (questions.length === 0) {
     return (
-      <div className="max-w-2xl mx-auto py-12 text-center space-y-4">
+      <div className="max-w-2xl mx-auto py-16 text-center space-y-4">
         <p className="text-slate-500 text-xs font-bold">No quiz available for this lesson.</p>
-        <Link href={`/courses/${slug}/lessons/${lessonId}`} className="text-blue-600 font-bold text-xs">Back to Lesson</Link>
+        <Link href={`/courses/${slug}/lessons/${lessonId}`} className="text-emerald-600 font-bold text-xs hover:underline">
+          Back to Lesson
+        </Link>
       </div>
     );
   }
@@ -316,50 +344,50 @@ export default function QuizPage() {
   if (!started) {
     return (
       <div className="max-w-2xl mx-auto space-y-6 py-6">
-        <div className="bg-gradient-to-br from-[#eaf2ff] via-[#f0f6ff] to-[#e1edff] rounded-[28px] p-6 sm:p-8 border border-white/80 shadow-md space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-xs font-black">
-              <Shield className="w-5 h-5" />
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.06)] space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-tactile-emerald font-black">
+              <Shield className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-slate-900">Module Quiz &amp; Verification</h1>
-              <p className="text-xs text-slate-600 font-medium mt-0.5">Test your understanding of this lesson.</p>
+              <h1 className="text-2xl font-black text-slate-900 font-display">Module Quiz &amp; Verification</h1>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">Test your understanding of this lesson.</p>
             </div>
           </div>
 
-          <div className="bg-white/90 backdrop-blur-xs border border-white rounded-2xl p-4 space-y-2.5 shadow-xs">
-            <h3 className="font-extrabold text-slate-900 text-xs flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-600" /> Quiz Rules &amp; Guidelines
+          <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-4 space-y-2.5">
+            <h3 className="font-black text-slate-900 text-xs flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-500" /> Quiz Rules &amp; Guidelines
             </h3>
-            <ul className="text-xs text-slate-700 space-y-1 font-medium">
+            <ul className="text-xs text-slate-600 space-y-1 font-medium">
               <li>• Time limit: {QUIZ_TIME_SECONDS / 60} minutes for {questions.length} questions</li>
               <li>• Tab switching is monitored and recorded</li>
               <li>• Mix of multiple choice and AI-graded open-ended questions</li>
             </ul>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 text-xs font-extrabold">
-            <div className="bg-white/80 rounded-xl p-3 text-center border border-white shadow-xs">
-              <p className="text-slate-400 uppercase text-[10px]">Time Limit</p>
-              <p className="text-slate-900 text-base">{QUIZ_TIME_SECONDS / 60} min</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-extrabold">
+            <div className="bg-white rounded-2xl p-3.5 text-center border border-slate-200 shadow-sm">
+              <p className="text-slate-400 uppercase text-[10px] font-black">Time Limit</p>
+              <p className="text-slate-900 text-base font-black font-display mt-0.5">{QUIZ_TIME_SECONDS / 60} min</p>
             </div>
-            <div className="bg-white/80 rounded-xl p-3 text-center border border-white shadow-xs">
-              <p className="text-slate-400 uppercase text-[10px]">Questions</p>
-              <p className="text-slate-900 text-base">{questions.length}</p>
+            <div className="bg-white rounded-2xl p-3.5 text-center border border-slate-200 shadow-sm">
+              <p className="text-slate-400 uppercase text-[10px] font-black">Questions</p>
+              <p className="text-slate-900 text-base font-black font-display mt-0.5">{questions.length}</p>
             </div>
-            <div className="bg-white/80 rounded-xl p-3 text-center border border-white shadow-xs">
-              <p className="text-slate-400 uppercase text-[10px]">Passing Score</p>
-              <p className="text-slate-900 text-base">70%</p>
+            <div className="bg-white rounded-2xl p-3.5 text-center border border-slate-200 shadow-sm">
+              <p className="text-slate-400 uppercase text-[10px] font-black">Passing Score</p>
+              <p className="text-slate-900 text-base font-black font-display mt-0.5">70%</p>
             </div>
-            <div className="bg-white/80 rounded-xl p-3 text-center border border-white shadow-xs">
-              <p className="text-slate-400 uppercase text-[10px]">AI-Graded</p>
-              <p className="text-slate-900 text-base">{questions.filter(q => q.type === 'OPEN').length} questions</p>
+            <div className="bg-white rounded-2xl p-3.5 text-center border border-slate-200 shadow-sm">
+              <p className="text-slate-400 uppercase text-[10px] font-black">AI-Graded</p>
+              <p className="text-slate-900 text-base font-black font-display mt-0.5">{questions.filter(q => q.type === 'OPEN').length} questions</p>
             </div>
           </div>
 
           <button 
             onClick={() => setStarted(true)} 
-            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-3.5 rounded-2xl transition flex items-center justify-center gap-2 shadow-sm text-xs"
+            className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-tactile-emerald text-xs active:translate-y-0.5"
           >
             <Clock className="w-4 h-4" />
             <span>Start Module Quiz ({QUIZ_TIME_SECONDS / 60} min)</span>
@@ -377,37 +405,44 @@ export default function QuizPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-5 py-2">
       {/* Timer bar */}
-      <div className={`flex items-center justify-between px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xs ${
+      <div className={`flex items-center justify-between px-5 py-3 rounded-2xl text-xs font-bold shadow-sm ${
         timeLeft < 120 ? 'bg-rose-900 text-rose-100' : 'bg-slate-900 text-white'
       }`}>
         <div className="flex items-center gap-2">
-          <Shield className="w-3.5 h-3.5 text-blue-400" />
-          <span>Quiz Monitored</span>
+          <Shield className="w-4 h-4 text-emerald-400" />
+          <span className="font-display font-black tracking-wide">Quiz Monitored</span>
         </div>
-        <div className="flex items-center gap-1 font-mono">
-          <Clock className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-1.5 font-mono text-sm font-black">
+          <Clock className="w-4 h-4" />
           <span className={timeLeft < 120 ? 'text-rose-300 animate-pulse' : ''}>{formatTime(timeLeft)}</span>
         </div>
       </div>
 
       {/* Progress header */}
       <div className="flex items-center justify-between">
-        <button onClick={handlePrev} disabled={currentIdx === 0} className="p-2 rounded-xl hover:bg-slate-100 text-slate-500 disabled:opacity-30">
+        <button 
+          onClick={handlePrev} 
+          disabled={currentIdx === 0} 
+          className="p-2 rounded-xl hover:bg-slate-100 text-slate-500 disabled:opacity-30 transition-all"
+        >
           <ArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex-1 px-4">
-          <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
-            <div className="h-full bg-blue-600 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
+          <div className="h-2.5 bg-slate-200/80 rounded-full overflow-hidden p-0.5">
+            <div 
+              className="h-full bg-emerald-600 rounded-full transition-all duration-300 shadow-sm" 
+              style={{ width: `${progress}%` }} 
+            />
           </div>
         </div>
-        <span className="text-xs font-black text-slate-700">{currentIdx + 1}/{questions.length}</span>
+        <span className="text-xs font-black text-slate-700 font-display">{currentIdx + 1}/{questions.length}</span>
       </div>
 
-      {/* Question Card in Soft Pastel Card Styling */}
-      <div className="bg-white p-6 sm:p-8 rounded-[28px] border border-slate-200/90 shadow-sm space-y-6">
-        <div className="flex items-start gap-2.5">
-          {isOpen && <PenLine className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />}
-          <h3 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
+      {/* Question Card in Tactile Card Styling */}
+      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.05)] space-y-6">
+        <div className="flex items-start gap-3">
+          {isOpen && <PenLine className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />}
+          <h3 className="text-base sm:text-lg font-black text-slate-900 leading-snug font-display">
             {lang === 'sw' && currentQ.question_sw ? currentQ.question_sw : currentQ.question}
           </h3>
         </div>
@@ -419,27 +454,27 @@ export default function QuizPage() {
               onChange={(e) => handleOpenAnswer(e.target.value)}
               placeholder="Type your answer here..."
               rows={5}
-              className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 text-xs text-slate-900 outline-none transition"
+              className="w-full p-4 rounded-2xl border-2 border-slate-200 bg-white focus:border-emerald-500 text-xs text-slate-900 outline-none transition font-medium"
             />
             <p className="text-[11px] text-slate-400 font-medium">Graded by AI using standard rubric guidelines.</p>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {(shuffledOptions[currentQ.id] || currentQ.options || []).map(opt => {
               const isSel = selected === opt.id;
               return (
                 <button
                   key={opt.id}
                   onClick={() => handleSelectOption(opt.id)}
-                  className={`w-full p-4 rounded-2xl border text-left text-xs font-bold transition flex items-center justify-between shadow-xs ${
+                  className={`w-full p-4 rounded-2xl border-2 text-left text-xs font-bold transition-all duration-150 flex items-center justify-between ${
                     isSel 
-                      ? 'bg-[#eaf2ff] border-blue-300 text-blue-950' 
-                      : 'bg-slate-50 border-slate-200/80 text-slate-800 hover:bg-slate-100'
+                      ? 'bg-emerald-50/70 border-emerald-500 text-emerald-950 shadow-[0_3px_0_#16a34a] translate-y-0.5' 
+                      : 'bg-white border-slate-200 text-slate-800 hover:border-emerald-300 hover:bg-emerald-50/20 shadow-[0_3px_0_#e2e8f0]'
                   }`}
                 >
-                  <span>{lang === 'sw' && opt.text_sw ? opt.text_sw : opt.text}</span>
-                  <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                    isSel ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'
+                  <span className="pr-4">{lang === 'sw' && opt.text_sw ? opt.text_sw : opt.text}</span>
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                    isSel ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'
                   }`}>
                     {isSel && <CheckCircle2 className="w-3.5 h-3.5" />}
                   </div>
@@ -453,7 +488,7 @@ export default function QuizPage() {
           <button
             onClick={handlePrev}
             disabled={currentIdx === 0}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-30"
+            className="px-5 py-2.5 rounded-2xl border border-slate-200 text-xs font-black text-slate-700 hover:bg-slate-50 disabled:opacity-30 transition-all shadow-tactile active:translate-y-0.5"
           >
             Previous
           </button>
@@ -462,7 +497,7 @@ export default function QuizPage() {
             <button
               onClick={handleNext}
               disabled={!canProceed}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold disabled:opacity-40 transition shadow-xs flex items-center gap-1"
+              className="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black disabled:opacity-40 transition-all shadow-tactile-emerald flex items-center gap-1 active:translate-y-0.5"
             >
               <span>Next</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -471,7 +506,7 @@ export default function QuizPage() {
             <button
               onClick={submitQuiz}
               disabled={submitting || !canProceed}
-              className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black disabled:opacity-40 transition shadow-xs flex items-center gap-1.5"
+              className="px-7 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black disabled:opacity-40 transition-all shadow-tactile-emerald flex items-center gap-2 active:translate-y-0.5"
             >
               {submitting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
               <span>{submitting ? 'Evaluating...' : 'Submit Quiz'}</span>

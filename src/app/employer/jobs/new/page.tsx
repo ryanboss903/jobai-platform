@@ -89,14 +89,14 @@ export default function PostJobPage() {
   if (success) {
     return (
       <div className="max-w-2xl mx-auto py-16 text-center space-y-4">
-        <div className="w-16 h-16 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto">
           <Check className="w-8 h-8 text-emerald-600" />
         </div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Job Posted Successfully!</h1>
+        <h1 className="text-2xl font-extrabold text-slate-900 font-display">Job Posted Successfully!</h1>
         <p className="text-sm text-slate-600">Your listing is now live and students can start applying.</p>
         <Link
           href="/employer/jobs"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-500 transition"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-500 transition shadow-[0_3px_0_#15803d]"
         >
           View Your Listings
         </Link>
@@ -110,12 +110,12 @@ export default function PostJobPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/employer/jobs"
-          className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+          className="p-2 rounded-xl bg-white border border-slate-100 text-slate-500 hover:bg-slate-50 transition shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">Post a New Job</h1>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display">Post a New Job</h1>
           <p className="text-xs text-slate-500 font-medium">Fill in the details to create a job listing</p>
         </div>
       </div>
@@ -127,11 +127,11 @@ export default function PostJobPage() {
       )}
 
       {/* Form */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
         {/* Basic Info */}
         <div className="p-5 sm:p-6 space-y-5 border-b border-slate-100">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
-            <Briefcase className="w-3.5 h-3.5 text-indigo-500" />
+            <Briefcase className="w-3.5 h-3.5 text-emerald-500" />
             Basic Information
           </div>
 
@@ -143,7 +143,7 @@ export default function PostJobPage() {
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder="e.g. Junior IT Support Specialist"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition"
               />
             </div>
 
@@ -154,7 +154,7 @@ export default function PostJobPage() {
                 value={company}
                 onChange={e => setCompany(e.target.value)}
                 placeholder="e.g. Safaricom Telecommunications"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition"
               />
             </div>
 
@@ -164,7 +164,7 @@ export default function PostJobPage() {
                 <select
                   value={type}
                   onChange={e => setType(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition bg-white"
                 >
                   {JOB_TYPES.map(t => (
                     <option key={t} value={t}>{t}</option>
@@ -177,7 +177,7 @@ export default function PostJobPage() {
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition bg-white"
                 >
                   <option value="">Select category</option>
                   {CATEGORIES.map(c => (
@@ -192,7 +192,7 @@ export default function PostJobPage() {
         {/* Location & Salary */}
         <div className="p-5 sm:p-6 space-y-5 border-b border-slate-100">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
-            <MapPin className="w-3.5 h-3.5 text-indigo-500" />
+            <MapPin className="w-3.5 h-3.5 text-emerald-500" />
             Location & Compensation
           </div>
 
@@ -204,13 +204,13 @@ export default function PostJobPage() {
                 value={location}
                 onChange={e => setLocation(e.target.value)}
                 placeholder="e.g. Nairobi, Kenya"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition"
               />
             </div>
 
             <label className="flex items-center gap-3 cursor-pointer">
               <div
-                className={`w-10 h-6 rounded-full transition-colors relative ${isRemote ? 'bg-indigo-500' : 'bg-slate-200'}`}
+                className={`w-10 h-6 rounded-full transition-colors relative ${isRemote ? 'bg-emerald-500' : 'bg-slate-200'}`}
                 onClick={() => setIsRemote(!isRemote)}
               >
                 <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${isRemote ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
@@ -228,7 +228,7 @@ export default function PostJobPage() {
                 value={salary}
                 onChange={e => setSalary(e.target.value)}
                 placeholder="e.g. KES 65,000 - 85,000 / mo"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition"
               />
             </div>
           </div>
@@ -237,7 +237,7 @@ export default function PostJobPage() {
         {/* Description & Requirements */}
         <div className="p-5 sm:p-6 space-y-5 border-b border-slate-100">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
-            <FileText className="w-3.5 h-3.5 text-indigo-500" />
+            <FileText className="w-3.5 h-3.5 text-emerald-500" />
             Job Details
           </div>
 
@@ -249,7 +249,7 @@ export default function PostJobPage() {
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Describe the role, responsibilities, and what a typical day looks like..."
                 rows={5}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition resize-none"
               />
             </div>
 
@@ -260,7 +260,7 @@ export default function PostJobPage() {
                 onChange={e => setRequirements(e.target.value)}
                 placeholder="List qualifications, education level, years of experience, etc."
                 rows={4}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition resize-none"
               />
             </div>
           </div>
@@ -269,7 +269,7 @@ export default function PostJobPage() {
         {/* Skills */}
         <div className="p-5 sm:p-6 space-y-5 border-b border-slate-100">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+            <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
             Required Skills
           </div>
           <p className="text-[11px] text-slate-500 -mt-3">Add skills to help our AI match the best candidates to your role.</p>
@@ -281,12 +281,12 @@ export default function PostJobPage() {
               onChange={e => setSkillInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill(); } }}
               placeholder="Type a skill and press Enter"
-              className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none transition"
             />
             <button
               type="button"
               onClick={addSkill}
-              className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 border border-indigo-200 transition"
+              className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border border-emerald-200 transition"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -297,10 +297,10 @@ export default function PostJobPage() {
               {skills.map(skill => (
                 <span
                   key={skill}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200"
                 >
                   {skill}
-                  <button onClick={() => removeSkill(skill)} className="text-indigo-400 hover:text-indigo-700 transition">
+                  <button onClick={() => removeSkill(skill)} className="text-emerald-400 hover:text-emerald-700 transition">
                     <X className="w-3 h-3" />
                   </button>
                 </span>
@@ -310,7 +310,7 @@ export default function PostJobPage() {
         </div>
 
         {/* Actions */}
-        <div className="p-5 sm:p-6 flex items-center justify-between gap-3 bg-slate-50/50">
+        <div className="p-5 sm:p-6 flex items-center justify-between gap-3 bg-[#f8f9fa]">
           <button
             onClick={() => handleSubmit('draft')}
             disabled={loading}
@@ -323,7 +323,7 @@ export default function PostJobPage() {
           <button
             onClick={() => handleSubmit('active')}
             disabled={loading}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-500 transition shadow-md shadow-indigo-500/20 disabled:opacity-50"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-500 transition shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px] disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             {loading ? 'Publishing...' : 'Publish Job'}

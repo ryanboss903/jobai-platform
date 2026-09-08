@@ -9,7 +9,7 @@ import NotificationBell from '@/components/NotificationBell';
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 shadow-xs">
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-100 shadow-[0_1px_12px_rgba(0,0,0,0.02)]">
       <div className="flex items-center justify-between h-14 px-4 sm:px-6">
         
         {/* Mobile Logo & Icon (Shown on mobile) */}
@@ -24,7 +24,7 @@ export default function Navbar() {
           </div>
           <div className="relative h-7 w-28 overflow-hidden shrink-0">
             <Image
-              src="/logo-light.png"
+              src="/logo.png"
               alt="Job AI Technologies"
               fill
               className="object-contain object-left"
@@ -41,8 +41,8 @@ export default function Navbar() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search courses, lessons, skills..."
-              className="w-full h-9 pl-9 pr-4 rounded-xl bg-slate-100/80 border border-slate-200/60 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition outline-none"
+              placeholder="Search courses, skills, certifications..."
+              className="w-full h-9 pl-9 pr-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition outline-none font-medium"
             />
           </div>
         </div>
@@ -62,8 +62,8 @@ export default function Navbar() {
               afterSignOutUrl="/sign-in"
               appearance={{
                 elements: {
-                  avatarBox: "w-8 h-8 rounded-xl ring-2 ring-blue-500/20",
-                  userButtonPopoverCard: "shadow-2xl rounded-2xl border border-gray-200",
+                  avatarBox: "w-8 h-8 rounded-xl ring-2 ring-emerald-500/30",
+                  userButtonPopoverCard: "shadow-2xl rounded-2xl border border-slate-100",
                 }
               }}
             />

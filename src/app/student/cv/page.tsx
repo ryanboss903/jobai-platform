@@ -102,7 +102,7 @@ export interface CVData {
 
 const DEFAULT_CV: CVData = {
   template: 'modern',
-  accentColor: '#2563eb', // Blue
+  accentColor: '#16a34a', // Job AI Emerald
   personal: {
     name: 'Faith Achieng',
     targetRole: 'Customer Experience & Operations Associate',
@@ -179,8 +179,8 @@ const DEFAULT_CV: CVData = {
 };
 
 const ACCENT_COLORS = [
+  { name: 'Job AI Emerald', hex: '#16a34a' },
   { name: 'Royal Blue', hex: '#2563eb' },
-  { name: 'Emerald', hex: '#059669' },
   { name: 'Navy Slate', hex: '#1e293b' },
   { name: 'Purple Violet', hex: '#7c3aed' },
   { name: 'Crimson Rose', hex: '#e11d48' },
@@ -335,19 +335,19 @@ export default function CVBuilderPage() {
 
   return (
     <div className="space-y-4 pb-20">
-      {/* Top Header & Toolbar - Soft Pastel */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-[#eaf2ff] via-[#f0f6ff] to-[#e1edff] p-4 sm:p-5 rounded-[24px] border border-blue-200/70 shadow-xs">
+      {/* Top Header & Toolbar - Elevated White Styling */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.04)]">
         <div className="flex items-center gap-3">
           <Link
             href="/coach"
-            className="p-2 rounded-xl bg-white/80 hover:bg-white text-slate-700 transition border border-slate-200/60 shadow-xs"
+            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200/60"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-black text-slate-900">Job AI Live CV Builder</h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 border border-emerald-200 font-extrabold text-[10px]">
+              <h1 className="text-base sm:text-lg font-black text-slate-900 font-display">Job AI Live CV Builder</h1>
+              <span className="px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/60 font-black text-[10px] font-display">
                 Live ATS Sync
               </span>
             </div>
@@ -360,19 +360,19 @@ export default function CVBuilderPage() {
         {/* Action Controls */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Mobile Tab Switcher */}
-          <div className="lg:hidden flex bg-white/80 border border-slate-200/80 p-1 rounded-xl">
+          <div className="lg:hidden flex bg-slate-100 p-1 rounded-2xl border border-slate-200/60">
             <button
               onClick={() => setMobileView('editor')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                mobileView === 'editor' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600'
+              className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all ${
+                mobileView === 'editor' ? 'bg-slate-900 text-white shadow-tactile' : 'text-slate-600'
               }`}
             >
               Edit Form
             </button>
             <button
               onClick={() => setMobileView('preview')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${
-                mobileView === 'preview' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600'
+              className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all ${
+                mobileView === 'preview' ? 'bg-emerald-600 text-white shadow-tactile-emerald' : 'text-slate-600'
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -384,16 +384,16 @@ export default function CVBuilderPage() {
           <button
             onClick={handleAiReview}
             disabled={isAiLoading}
-            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-black px-4 py-2.5 rounded-2xl shadow-tactile transition-all active:translate-y-0.5 disabled:opacity-50"
           >
-            <Sparkles className={`w-3.5 h-3.5 ${isAiLoading ? 'animate-spin' : ''}`} />
+            <Sparkles className={`w-3.5 h-3.5 text-emerald-400 ${isAiLoading ? 'animate-spin' : ''}`} />
             {isAiLoading ? 'Analyzing...' : 'AI CV Polish'}
           </button>
 
           {/* Download PDF Button */}
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition"
+            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-5 py-2.5 rounded-2xl shadow-tactile-emerald transition-all active:translate-y-0.5"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download PDF</span>
@@ -409,8 +409,8 @@ export default function CVBuilderPage() {
             mobileView === 'preview' ? 'hidden lg:block' : 'block'
           }`}
         >
-          {/* Section Navigation Tabs in Soft Pastel Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto bg-white p-2 rounded-[20px] border border-slate-200/80 shadow-xs scrollbar-none">
+          {/* Section Navigation Tabs in Modern Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto bg-white p-2 rounded-2xl border border-slate-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] scrollbar-none">
             {[
               { id: 'personal', label: 'Personal', icon: User },
               { id: 'experience', label: 'Experience', icon: Briefcase },
@@ -425,16 +425,16 @@ export default function CVBuilderPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all duration-150 active:translate-y-0.5 ${
                     active
-                      ? 'bg-[#eaf2ff] text-blue-900 border border-blue-200 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'bg-emerald-50 text-emerald-950 border border-emerald-200/80 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className={`w-3.5 h-3.5 ${active ? 'text-emerald-600' : ''}`} />
                   <span>{tab.label}</span>
                   {tab.badge && (
-                    <span className="ml-1 px-1.5 py-0.2 bg-emerald-500 text-white rounded text-[10px] font-black">
+                    <span className="ml-1 px-1.5 py-0.2 bg-emerald-600 text-white rounded text-[10px] font-black">
                       {tab.badge}
                     </span>
                   )}
@@ -443,8 +443,8 @@ export default function CVBuilderPage() {
             })}
           </div>
 
-          {/* Form Content Cards in Soft Pastel Card Container */}
-          <div className="bg-white rounded-[28px] p-6 border border-slate-200/90 shadow-xs space-y-5">
+          {/* Form Content Cards */}
+          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.04)] space-y-5">
             {/* 1. PERSONAL INFORMATION */}
             {activeTab === 'personal' && (
               <div className="space-y-4">
