@@ -111,18 +111,19 @@ export default function BottomNav() {
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <div className="flex items-center gap-2.5">
                 <Image
-                  src="/icon.jpg"
+                  src="/icon.png"
                   alt="Job AI"
                   width={32}
                   height={32}
                   className="rounded-lg shadow-xs shrink-0"
                 />
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-1">
-                    <span className="text-base font-extrabold text-slate-900 tracking-tight">Job</span>
-                    <span className="text-xs font-black px-1.5 py-0.5 rounded-md bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs">AI</span>
-                  </div>
-                  <span className="text-[10px] text-slate-500 font-medium">Career Hub &amp; Tools</span>
+                <div className="relative h-6 w-24 shrink-0">
+                  <Image
+                    src="/logo-light.png"
+                    alt="Job AI Technologies"
+                    fill
+                    className="object-contain object-left"
+                  />
                 </div>
               </div>
               <button
@@ -196,7 +197,7 @@ export default function BottomNav() {
                           : 'border-slate-800 shadow-slate-900/30'
                       }`}
                     >
-                      <Image src="/icon.jpg" alt="Coach" width={48} height={48} className="w-full h-full object-cover" />
+                      <Image src="/icon.png" alt="Coach" width={48} height={48} className="w-full h-full object-cover" />
                     </div>
                     <span
                       className={`text-[10px] font-bold mt-1 tracking-tight ${

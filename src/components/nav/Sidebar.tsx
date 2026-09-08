@@ -102,21 +102,21 @@ export default function Sidebar() {
       {/* Logo */}
       <div className="px-5 py-5 border-b border-slate-800/60">
         <Link href="/student" className="flex items-center gap-3 group">
-          <Image
-            src="/icon.jpg"
-            alt="Job AI"
-            width={34}
-            height={34}
-            className="rounded-xl shadow-md shadow-blue-500/20 shrink-0"
-          />
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1">
-              <span className="text-base font-extrabold text-white tracking-tight">Job</span>
-              <span className="text-xs font-black px-1.5 py-0.5 rounded-md bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-xs">AI</span>
-            </div>
-            <span className="text-[10px] text-slate-400 font-medium tracking-wide">
-              Career Platform
-            </span>
+          <div className="relative w-9 h-9 rounded-xl overflow-hidden shadow-md shadow-blue-500/10 shrink-0 border border-slate-700/60">
+            <Image
+              src="/icon.png"
+              alt="Job AI"
+              fill
+              className="object-cover"
+            />
+          </div>
+          <div className="relative h-8 w-32 shrink-0">
+            <Image
+              src="/logo-dark.png"
+              alt="Job AI Technologies"
+              fill
+              className="object-contain object-left"
+            />
           </div>
         </Link>
       </div>

@@ -47,17 +47,17 @@ export default function HomePage() {
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="relative w-8 h-8 rounded-xl overflow-hidden shadow-xs border border-slate-200 shrink-0">
               <Image
-                src="/icon.jpg"
+                src="/icon.png"
                 alt="Job AI Icon"
                 fill
                 className="object-cover"
                 priority
               />
             </div>
-            <div className="relative h-6 w-24 overflow-hidden shrink-0">
+            <div className="relative h-7 w-28 overflow-hidden shrink-0">
               <Image
-                src="/logo.jpg"
-                alt="Job AI Logo"
+                src="/logo-light.png"
+                alt="Job AI Technologies"
                 fill
                 className="object-contain object-left"
                 priority
@@ -232,7 +232,7 @@ export default function HomePage() {
             <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-3xl overflow-hidden bg-white shadow-2xl shadow-slate-300/50 border border-slate-200/80 p-1.5 mx-auto transition-transform hover:scale-105 duration-300">
               <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-xs">
                 <Image
-                  src="/icon.jpg"
+                  src="/icon.png"
                   alt="Job AI Platform"
                   fill
                   className="object-cover"
@@ -320,15 +320,22 @@ export default function HomePage() {
       <footer className="py-12 border-t border-slate-200/80 bg-[#fafbfc]">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-500">
           <div className="flex items-center gap-2.5">
-            <div className="relative w-6 h-6 rounded-lg overflow-hidden border border-slate-200 shrink-0">
+            <div className="relative w-7 h-7 rounded-lg overflow-hidden border border-slate-200 shrink-0">
               <Image
-                src="/icon.jpg"
+                src="/icon.png"
                 alt="Job AI"
                 fill
                 className="object-cover"
               />
             </div>
-            <span className="font-black text-slate-900">Job AI Platform</span>
+            <div className="relative h-6 w-24 overflow-hidden shrink-0">
+              <Image
+                src="/logo-light.png"
+                alt="Job AI Technologies"
+                fill
+                className="object-contain object-left"
+              />
+            </div>
             <span>• Silicon Village Tech Hub</span>
           </div>
           <p>&copy; {new Date().getFullYear()} Job AI Technologies. All rights reserved.</p>

@@ -16,16 +16,16 @@ export default function Navbar() {
         <Link href="/student" className="flex items-center gap-2.5 lg:hidden">
           <div className="relative w-8 h-8 rounded-xl overflow-hidden shadow-xs border border-slate-200 shrink-0">
             <Image
-              src="/icon.jpg"
+              src="/icon.png"
               alt="Job AI Icon"
               fill
               className="object-cover"
             />
           </div>
-          <div className="relative h-6 w-24 overflow-hidden shrink-0">
+          <div className="relative h-7 w-28 overflow-hidden shrink-0">
             <Image
-              src="/logo.jpg"
-              alt="Job AI Logo"
+              src="/logo-light.png"
+              alt="Job AI Technologies"
               fill
               className="object-contain object-left"
             />

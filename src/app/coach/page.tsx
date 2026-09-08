@@ -141,7 +141,7 @@ function CoachThinking() {
   return (
     <div className="flex items-start gap-3">
       <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 shadow-sm ring-2 ring-blue-100 animate-pulse">
-        <Image src="/icon.jpg" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
+        <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
       </div>
       <div className="bg-gradient-to-br from-[#eaf2ff] to-[#f0f6ff] border border-blue-200/80 rounded-2xl rounded-tl-none px-5 py-3.5 shadow-xs">
         <div className="flex items-center gap-3">
@@ -373,7 +373,7 @@ function CoachContent() {
       <div className="h-[calc(100dvh-4.5rem)] lg:h-[calc(100vh-4rem)] flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl overflow-hidden mx-auto animate-pulse ring-4 ring-blue-100">
-            <Image src="/icon.jpg" alt="Job AI" width={48} height={48} className="w-full h-full object-cover" />
+            <Image src="/icon.png" alt="Job AI" width={48} height={48} className="w-full h-full object-cover" />
           </div>
           <p className="text-xs font-bold text-slate-500">Loading Career Coach...</p>
         </div>
@@ -397,7 +397,7 @@ function CoachContent() {
             <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-50/80 to-indigo-50/80">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl overflow-hidden shadow-xs ring-2 ring-blue-100">
-                  <Image src="/icon.jpg" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
+                  <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <h2 className="font-extrabold text-slate-900 text-xs">Chat Sessions</h2>
@@ -499,7 +499,7 @@ function CoachContent() {
         <div className="p-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg overflow-hidden">
-              <Image src="/icon.jpg" alt="Job AI" width={28} height={28} className="w-full h-full object-cover" />
+              <Image src="/icon.png" alt="Job AI" width={28} height={28} className="w-full h-full object-cover" />
             </div>
             <h2 className="font-extrabold text-slate-900 text-xs">Sessions</h2>
           </div>
@@ -576,7 +576,7 @@ function CoachContent() {
             </button>
             
             <div className="w-8 h-8 rounded-xl overflow-hidden shadow-xs ring-2 ring-blue-100 shrink-0">
-              <Image src="/icon.jpg" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
+              <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
             </div>
             
             <div className="min-w-0">
@@ -633,7 +633,7 @@ function CoachContent() {
                 {/* Welcome Logo */}
                 <div className="space-y-3 sm:space-y-4">
                   <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl overflow-hidden mx-auto shadow-lg ring-4 ring-blue-100">
-                    <Image src="/icon.jpg" alt="Job AI" width={64} height={64} className="w-full h-full object-cover" />
+                    <Image src="/icon.png" alt="Job AI" width={64} height={64} className="w-full h-full object-cover" />
                   </div>
                   <div className="space-y-1">
                     <h2 className="text-lg sm:text-2xl font-black text-slate-900">
@@ -680,7 +680,7 @@ function CoachContent() {
                     </div>
                   ) : (
                     <div className="w-8 h-8 rounded-xl overflow-hidden shrink-0 shadow-sm ring-2 ring-blue-100">
-                      <Image src="/icon.jpg" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
+                      <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
                     </div>
                   )}
 

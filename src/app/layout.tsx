@@ -9,6 +9,10 @@ import { ClerkProvider } from "@clerk/nextjs";
 export const metadata: Metadata = {
   title: "Job AI — Career Readiness Platform",
   description: "Free certification courses, AI career coaching, and job matching for students and job seekers.",
+  icons: {
+    icon: "/icon.png",
+    apple: "/icon.png",
+  },
 };
 
 export default function RootLayout({

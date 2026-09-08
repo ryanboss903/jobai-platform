@@ -48,7 +48,7 @@ export default function CertificateVerificationPage({
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl overflow-hidden mx-auto animate-pulse ring-4 ring-blue-100">
-            <Image src="/icon.jpg" alt="Job AI" width={48} height={48} className="w-full h-full object-cover" />
+            <Image src="/icon.png" alt="Job AI" width={48} height={48} className="w-full h-full object-cover" />
           </div>
           <p className="text-xs font-bold text-slate-500">Verifying credential signature...</p>
         </div>
@@ -104,7 +104,10 @@ export default function CertificateVerificationPage({
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl overflow-hidden shadow-xs border border-slate-200 shrink-0">
-                <Image src="/icon.jpg" alt="Job AI" width={40} height={40} className="w-full h-full object-cover" />
+                <Image src="/icon.png" alt="Job AI" width={40} height={40} className="w-full h-full object-cover" />
+              </div>
+              <div className="relative h-7 w-28 shrink-0">
+                <Image src="/logo-light.png" alt="Job AI Technologies" fill className="object-contain object-left" />
               </div>
               <div>
                 <h3 className="font-black text-slate-900 text-sm">Silicon Village Tech Hub</h3>
