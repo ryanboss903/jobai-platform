@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
+import QRCode from 'qrcode';
 
 interface CertificateTemplateProps {
   recipientName: string;
@@ -41,11 +42,27 @@ export default function CertificateTemplate({
   averageScore = 95
 }: CertificateTemplateProps) {
   const formattedDate = formatOrdinalDate(issuedDate);
+  const [qrCode, setQrCode] = useState<string>('');
+  const verificationOrigin = typeof window === 'undefined' ? 'https://jobaitechnologies.com' : window.location.origin;
+  const verificationUrl = `${verificationOrigin}/verify/${encodeURIComponent(certificateNumber)}`;
+
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(verificationUrl, {
+      errorCorrectionLevel: 'H',
+      margin: 1,
+      width: 320,
+      color: { dark: '#111827', light: '#ffffff' },
+    }).then((url) => {
+      if (active) setQrCode(url);
+    }).catch(() => setQrCode(''));
+    return () => { active = false; };
+  }, [verificationUrl]);
 
   return (
-    <div 
+    <div
       id="printable-certificate"
-      className="printable-certificate-container relative w-full aspect-[1024/708] max-w-5xl mx-auto bg-[#faf9f5] rounded-xl overflow-hidden shadow-2xl text-slate-900 font-sans select-none flex flex-col justify-between p-7 sm:p-10 md:p-12 print:p-6 print:m-0 print:shadow-none print:w-full print:aspect-[1024/708]"
+      className="printable-certificate-container relative mx-auto aspect-[1.414/1] w-[min(100%,1120px)] min-w-[760px] overflow-hidden bg-[#faf9f5] text-slate-900 font-sans select-none shadow-2xl print:m-0 print:h-[210mm] print:w-[297mm] print:min-w-0 print:aspect-auto print:shadow-none"
       style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' } as React.CSSProperties}
     >
       {/* Background Frame Layer with Vintage Concave Double Gold Border */}
@@ -60,12 +77,12 @@ export default function CertificateTemplate({
       </div>
 
       {/* Content Container (Layered above frame) */}
-      <div className="relative z-10 flex flex-col justify-between h-full px-2 sm:px-6 md:px-8 py-2">
+      <div className="relative z-10 flex h-full flex-col justify-between px-[5.5%] py-[3.2%]">
         
         {/* 1. Header Logo Row (Silicon Village Tech Hub | Divider | JOB AI Technologies) */}
-        <div className="flex items-center justify-center gap-4 sm:gap-8 pt-1 sm:pt-2">
+        <div className="flex items-center justify-center gap-[3.5%] pt-[1%]">
           {/* Left: Silicon Village Tech Hub Logo */}
-          <div className="relative h-12 sm:h-16 md:h-18 w-36 sm:w-48 md:w-56 shrink-0">
+          <div className="relative h-[9.5%] w-[22%] shrink-0">
             <Image
               src="/silicon-village-logo.png"
               alt="Silicon Village Tech Hub"
@@ -79,7 +96,7 @@ export default function CertificateTemplate({
           <div className="h-10 sm:h-14 md:h-16 w-[1.5px] bg-slate-300 shrink-0" />
 
           {/* Right: JOB AI Technologies Official Brand Logo */}
-          <div className="relative h-12 sm:h-16 md:h-18 w-36 sm:w-48 md:w-56 shrink-0">
+          <div className="relative h-[9.5%] w-[22%] shrink-0">
             <Image
               src="/logo-light.png"
               alt="Job AI Technologies"
@@ -92,7 +109,7 @@ export default function CertificateTemplate({
 
         {/* 2. Main Certificate Title Section */}
         <div className="text-center space-y-0.5 sm:space-y-1 my-auto">
-          <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-[44px] font-serif font-normal tracking-[0.22em] text-[#111827] uppercase leading-tight">
+          <h1 className="text-[clamp(1.6rem,5.2vw,4.2rem)] font-serif font-normal tracking-[0.22em] text-[#111827] uppercase leading-tight">
             CERTIFICATE
           </h1>
           <p className="text-[11px] sm:text-sm md:text-base font-serif font-bold tracking-[0.28em] text-[#111827] uppercase mt-0.5 sm:mt-1">
@@ -104,7 +121,7 @@ export default function CertificateTemplate({
 
           {/* Recipient Name in Bold Gold Typography */}
           <div className="py-1 sm:py-2">
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-serif font-bold text-[#c59324] tracking-wide drop-shadow-xs">
+            <h2 className="text-[clamp(1.8rem,5.8vw,4.8rem)] font-serif font-bold text-[#c59324] tracking-wide drop-shadow-xs">
               {recipientName || 'Lucy Mungai'}
             </h2>
           </div>
@@ -128,7 +145,7 @@ export default function CertificateTemplate({
         </div>
 
         {/* 3. Footer Row (Issued Date | Seal Badge | QR Code | Signature) */}
-        <div className="grid grid-cols-4 gap-2 sm:gap-4 items-end pb-2 sm:pb-4 px-2 sm:px-4">
+        <div className="grid grid-cols-4 items-end gap-[3%] px-[2%] pb-[1%]">
           
           {/* (1) Issued On */}
           <div className="text-left flex flex-col justify-end">
@@ -147,7 +164,7 @@ export default function CertificateTemplate({
 
           {/* (2) Gold Circular Seal Badge */}
           <div className="flex justify-center items-center">
-            <div className="relative w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 shrink-0">
+            <div className="relative aspect-square w-[clamp(4.8rem,11vw,8rem)] shrink-0">
               <Image
                 src="/cert-seal.png"
                 alt="Completing Job Market Readiness Essentials Badge"
@@ -160,15 +177,13 @@ export default function CertificateTemplate({
 
           {/* (3) QR Code Verification with Job AI Logo */}
           <div className="flex justify-center items-center">
-            <div className="p-0.5 sm:p-1 bg-white rounded-md sm:rounded-lg border border-[#c59324]/50 shadow-xs">
-              <div className="relative w-12 h-12 sm:w-18 sm:h-18 md:w-20 md:h-20">
-                <Image
-                  src="/cert-qr.png"
-                  alt="Credential QR Code"
-                  fill
-                  priority
-                  className="object-contain"
-                />
+            <div className="bg-white p-[0.45%] border border-[#c59324]/60 shadow-xs">
+              <div className="relative aspect-square w-[clamp(4rem,9vw,7rem)]">
+                {qrCode ? (
+                  <Image src={qrCode} alt={`Scan to verify certificate ${certificateNumber}`} fill unoptimized priority className="object-contain" />
+                ) : (
+                  <div className="h-full w-full bg-white" aria-label="Generating credential QR code" />
+                )}
               </div>
             </div>
           </div>
