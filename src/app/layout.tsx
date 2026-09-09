@@ -1,14 +1,22 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Navbar from "@/components/nav/Navbar";
 import MobileNav from "@/components/nav/MobileNav";
 import Sidebar from "@/components/nav/Sidebar";
 import ShellDetector from "@/components/ShellDetector";
 import { ClerkProvider } from "@clerk/nextjs";
+import InstallAppPrompt from "@/components/InstallAppPrompt";
+
+export const viewport: Viewport = {
+  themeColor: '#059669',
+  width: 'device-width',
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   title: "Job AI — Career Readiness Platform",
   description: "Free certification courses, AI career coaching, and job matching for students and job seekers.",
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icon.png",
     apple: "/icon.png",
@@ -25,6 +33,7 @@ export default function RootLayout({
       <html lang="en" className="antialiased">
         <body>
           <AppShell>{children}</AppShell>
+          <InstallAppPrompt />
         </body>
       </html>
     </ClerkProvider>
