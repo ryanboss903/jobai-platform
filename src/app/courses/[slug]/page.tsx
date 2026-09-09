@@ -86,11 +86,12 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
   const [justEnrolled, setJustEnrolled] = useState(false);
+  const [enrollmentError, setEnrollmentError] = useState('');
 
   useEffect(() => {
     async function fetchCourse() {
       try {
-        const res = await fetch(`/api/courses/${params.slug}`);
+        const res = await fetch(`/api/courses/${params.slug}`, { credentials: 'include', cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           setCourse(data.course);
@@ -111,31 +112,43 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
   }, [params.slug]);
 
   const handleEnroll = async () => {
-    if (!course) return;
+    if (!course || enrolling) return;
     setEnrolling(true);
-    
+    setEnrollmentError('');
+
     try {
       const res = await fetch('/api/courses/enroll', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ courseId: course.id })
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ courseId: course.id }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setEnrollment(data.enrollment);
-        setJustEnrolled(true);
-        const refreshRes = await fetch(`/api/courses/${params.slug}`);
-        if (refreshRes.ok) {
-          const refreshData = await refreshRes.json();
-          setEnrollment(refreshData.enrollment);
-          setCompletedLessonIds(refreshData.completedLessonIds || []);
-        }
-      } else {
-        setEnrollment(null);
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 401) {
+        const redirectUrl = `${window.location.pathname}${window.location.search}`;
+        router.push(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || 'We could not enroll you right now. Please try again.');
+      }
+
+      setEnrollment(data.enrollment);
+      setJustEnrolled(true);
+      const refreshRes = await fetch(`/api/courses/${params.slug}`, {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      if (refreshRes.ok) {
+        const refreshData = await refreshRes.json();
+        setEnrollment(refreshData.enrollment);
+        setCompletedLessonIds(refreshData.completedLessonIds || []);
       }
     } catch (err) {
-      setEnrollment(null);
-      console.error('Enrollment error:', err);
+      setEnrollmentError(err instanceof Error ? err.message : 'We could not enroll you right now. Please try again.');
     } finally {
       setEnrolling(false);
     }
@@ -306,8 +319,12 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
                   <h3 className="font-extrabold text-slate-900 text-sm font-display">Ready to master this track?</h3>
                   <p className="text-xs text-slate-500">Enroll for free to track your progress &amp; earn your official certificate.</p>
                 </div>
-                <button
-                  onClick={handleEnroll}
+        {enrollmentError && (
+          <p role="alert" className="mt-3 text-xs font-semibold text-rose-600">{enrollmentError}</p>
+        )}
+        <button
+          type="button"
+          onClick={handleEnroll}
                   disabled={enrolling}
                   className="w-full sm:w-auto px-6 py-3 rounded-2xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 transition-all shadow-tactile-emerald flex items-center justify-center gap-2 active:translate-y-0.5 disabled:opacity-50"
                 >
