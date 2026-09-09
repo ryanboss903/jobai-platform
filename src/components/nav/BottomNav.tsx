@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useJobAIUser } from '@/hooks/use-jobai-user';
 import Image from 'next/image';
 import {
   Home,
@@ -20,7 +21,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
-const mainNavItems = [
+const studentMainNavItems = [
   { href: '/student', label: 'Home', icon: Home, match: ['/student'] },
   { href: '/courses', label: 'Courses', icon: BookOpen, match: ['/courses'] },
   { href: '/coach', label: 'Coach', icon: Sparkles, match: ['/coach'], highlight: true },
@@ -88,9 +89,15 @@ const moreItems = [
   },
 ];
 
+const employerMainNavItems = [
+  { href: '/employer', label: 'Dashboard', icon: Building2, match: ['/employer'], highlight: false },
+];
+
 export default function BottomNav() {
   const pathname = usePathname();
+  const { isEmployer } = useJobAIUser();
   const [moreOpen, setMoreOpen] = useState(false);
+  const mainNavItems = isEmployer ? employerMainNavItems : studentMainNavItems;
 
   // Close drawer on path change
   useEffect(() => {
@@ -136,7 +143,7 @@ export default function BottomNav() {
 
             {/* Quick Actions List */}
             <div className="space-y-2">
-              {moreItems.map((item) => {
+              {(isEmployer ? moreItems.filter((item) => item.href === '/settings') : moreItems.filter((item) => item.href !== '/employer')).map((item) => {
                 const Icon = item.icon;
                 const active = item.match.some((m) => pathname.startsWith(m));
                 return (

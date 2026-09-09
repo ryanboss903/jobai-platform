@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { getCourseImage } from '@/lib/course-images';
 import { 
   BookOpen, 
   Clock, 
@@ -50,6 +51,7 @@ interface CourseDetail {
   certificateType: string;
   description: string;
   level: string;
+  imageUrl?: string | null;
   lessons: Lesson[];
   finalExam?: FinalExamMeta | null;
 }
@@ -164,7 +166,7 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
   }
 
   const categoryBadge = categoryBadges[course.category] || categoryBadges.JobReadiness;
-  const headerImage = categoryImages[course.category] || categoryImages.JobReadiness;
+  const headerImage = getCourseImage(course, 1200);
   const isEnrolled = !!enrollment;
   const progress = enrollment?.progress || 0;
   const firstUnfinishedLesson = course.lessons.find(l => !completedLessonIds.includes(l.id)) || course.lessons[0];

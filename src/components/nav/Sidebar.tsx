@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useJobAIUser } from '@/hooks/use-jobai-user';
 import { usePathname } from 'next/navigation';
 import { 
   BookOpen, 
@@ -19,7 +20,7 @@ import {
   Building2,
 } from 'lucide-react';
 
-const mainNavItems = [
+const studentMainNavItems = [
   {
     href: '/student',
     label: 'Home',
@@ -43,6 +44,15 @@ const mainNavItems = [
     label: 'Jobs',
     icon: Briefcase,
     match: ['/student/jobs', '/jobs'],
+  },
+];
+
+const employerMainNavItems = [
+  {
+    href: '/employer',
+    label: 'Employer Dashboard',
+    icon: Building2,
+    match: ['/employer'],
   },
 ];
 
@@ -87,9 +97,11 @@ const moreNavItems = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const { role } = useJobAIUser();
   const [moreOpen, setMoreOpen] = useState(false);
+  const mainNavItems = role === 'EMPLOYER' ? employerMainNavItems : studentMainNavItems;
 
-  const isActive = (item: typeof mainNavItems[0]) =>
+  const isActive = (item: typeof studentMainNavItems[0]) =>
     item.match.some(m => pathname.startsWith(m));
 
   const isMoreActive = moreNavItems.some(item => 
@@ -144,8 +156,7 @@ export default function Sidebar() {
           );
         })}
 
-        {/* More (collapsible) */}
-        <div className="pt-3">
+        {role === 'STUDENT' && <div className="pt-3">
           <p className="px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 font-display">
             Career Tools
           </p>
@@ -183,7 +194,7 @@ export default function Sidebar() {
               })}
             </div>
           )}
-        </div>
+        </div>}
       </nav>
 
       {/* Bottom Section */}

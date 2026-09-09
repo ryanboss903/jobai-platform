@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
+import { getCourseImage } from '@/lib/course-images';
 import { 
   BookOpen, 
   Bot, 
@@ -33,6 +34,7 @@ interface Course {
   provider: string;
   durationHours: number;
   level?: string;
+  imageUrl?: string | null;
   enrolled?: boolean;
   progress?: number;
   _count?: { lessons: number };
@@ -290,6 +292,7 @@ export default function StudentDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {inProgress.map(course => {
               const theme = cardThemes[course.category] || cardThemes.JobReadiness;
+              const courseImage = getCourseImage(course);
               return (
                 <Link 
                   key={course.id} 
@@ -299,7 +302,7 @@ export default function StudentDashboard() {
                   {/* Photographic Header Container with Overlay */}
                   <div className="relative h-40 w-full rounded-2xl overflow-hidden mb-3.5 bg-slate-100">
                     <img
-                      src={theme.image}
+                      src={courseImage}
                       alt={course.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
@@ -362,6 +365,7 @@ export default function StudentDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {recommended.map(course => {
               const theme = cardThemes[course.category] || cardThemes.JobReadiness;
+              const courseImage = getCourseImage(course);
               const courseHours = Math.max(12, course.durationHours || 12);
               return (
                 <Link 
@@ -373,7 +377,7 @@ export default function StudentDashboard() {
                     {/* Header Image with Badges */}
                     <div className="relative h-36 w-full rounded-2xl overflow-hidden mb-3 bg-slate-100">
                       <img
-                        src={theme.image}
+                        src={courseImage}
                         alt={course.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />

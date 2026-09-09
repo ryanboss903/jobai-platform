@@ -6,6 +6,7 @@ import { Search, Settings } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import NotificationBell from '@/components/NotificationBell';
+import ThemeToggle from '@/components/ThemeToggle';
 
 export default function Navbar() {
   return (
@@ -50,6 +51,7 @@ export default function Navbar() {
         {/* Right Section */}
         <div className="flex items-center gap-3">
           <NotificationBell />
+          <ThemeToggle />
 
           <Link href="/settings" className="p-2 rounded-xl hover:bg-slate-100 transition text-slate-500 hover:text-slate-900">
             <Settings className="w-4 h-4" />

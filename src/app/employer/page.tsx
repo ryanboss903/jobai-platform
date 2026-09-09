@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Building2,
   PlusCircle,
@@ -33,13 +34,30 @@ interface JobPosting {
 export default function EmployerDashboard() {
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
   const [stats, setStats] = useState({
     activeCount: 0,
     totalApplications: 0,
     totalPostings: 0,
   });
+  const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
+    fetch('/api/user/me')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        const role = data?.user?.role;
+        if (role === 'EMPLOYER' || role === 'ADMIN') {
+          setAuthorized(true);
+        } else {
+          router.replace('/student');
+        }
+      })
+      .catch(() => router.replace('/student'));
+  }, [router]);
+
+  useEffect(() => {
+    if (!authorized) return;
     async function fetchEmployerData() {
       try {
         const res = await fetch('/api/jobs?employerId=me&limit=100');
@@ -66,6 +84,10 @@ export default function EmployerDashboard() {
 
     fetchEmployerData();
   }, []);
+
+  if (!authorized) {
+    return <div className="py-16 text-center text-sm font-semibold text-slate-500">Checking your workspace access…</div>;
+  }
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto py-2">

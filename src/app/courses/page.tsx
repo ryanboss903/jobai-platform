@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { getCourseImage } from '@/lib/course-images';
 import { 
   BookOpen, 
   Search, 
@@ -27,6 +28,7 @@ interface Course {
   description: string;
   level: string;
   certificateType: string;
+  imageUrl?: string | null;
   enrolled?: boolean;
   progress?: number;
   _count?: { lessons: number };
@@ -204,6 +206,7 @@ export default function CoursesPage() {
             const progress = course.progress || 0;
             const isCompleted = progress === 100;
             const theme = cardThemes[course.category] || cardThemes.JobReadiness;
+            const courseImage = getCourseImage(course);
             const courseHours = Math.max(12, course.durationHours || 12);
             const isLiked = !!likedCourses[course.id];
 
@@ -215,7 +218,7 @@ export default function CoursesPage() {
                 {/* Photographic Header with Badges */}
                 <div className="relative h-44 w-full rounded-2xl overflow-hidden mb-4 bg-slate-100">
                   <img
-                    src={theme.image}
+                    src={courseImage}
                     alt={course.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />

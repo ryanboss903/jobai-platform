@@ -5,6 +5,7 @@ import { useUser } from '@clerk/nextjs';
 import { UserButton } from '@clerk/nextjs';
 import { Settings, Bell, Shield, Globe, Palette, Save, CheckCircle2, ArrowLeft, Mail, Phone, BookOpen } from 'lucide-react';
 import Link from 'next/link';
+import ThemeToggle from '@/components/ThemeToggle';
 
 interface UserProfile {
   id: string;
@@ -288,9 +289,19 @@ export default function SettingsPage() {
           {/* Account Tab */}
           {activeTab === 'account' && (
             <div className="space-y-6">
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
-                <div className="p-6 border-b border-slate-100">
-                  <h2 className="font-bold text-slate-900 font-display">Account Security</h2>
+          <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
+            <div className="p-6 border-b border-slate-100">
+              <h2 className="font-bold text-slate-900 font-display">Appearance</h2>
+              <p className="text-sm text-slate-500 mt-1">Choose a comfortable viewing mode for Job AI.</p>
+            </div>
+            <div className="p-3">
+              <ThemeToggle />
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
+            <div className="p-6 border-b border-slate-100">
+              <h2 className="font-bold text-slate-900 font-display">Account Security</h2>
                   <p className="text-sm text-slate-500 mt-1">Manage your account security settings.</p>
                 </div>
                 <div className="p-6 space-y-4">
