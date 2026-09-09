@@ -3,9 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Bot, Briefcase, LayoutDashboard, Award } from 'lucide-react';
+import { useJobAIUser } from '@/hooks/use-jobai-user';
+import { BookOpen, Bot, Briefcase, LayoutDashboard, Award, Building2 } from 'lucide-react';
 
-const navItems = [
+const studentNavItems = [
   { href: '/student', label: 'Home', icon: LayoutDashboard, match: ['/student', '/admin'] },
   { href: '/courses', label: 'Courses', icon: BookOpen, match: ['/courses'] },
   { href: '/coach', label: 'Coach', icon: Bot, match: ['/coach'] },
@@ -13,8 +14,14 @@ const navItems = [
   { href: '/certificates', label: 'Certs', icon: Award, match: ['/certificates'] },
 ];
 
+const employerNavItems = [
+  { href: '/employer', label: 'Dashboard', icon: Building2, match: ['/employer'] },
+];
+
 export default function MobileNav() {
   const pathname = usePathname();
+  const { isEmployer } = useJobAIUser();
+  const navItems = isEmployer ? employerNavItems : studentNavItems;
 
   return (
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-t border-gray-200/60 px-1 pb-safe">

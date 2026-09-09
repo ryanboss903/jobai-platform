@@ -57,6 +57,7 @@ export default function LessonReaderPage({
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [readingPage, setReadingPage] = useState(0);
+  const [voiceReady, setVoiceReady] = useState(false);
 
   useEffect(() => {
     setReadingPage(0);
@@ -91,23 +92,50 @@ export default function LessonReaderPage({
     loadData();
   }, [params.slug, params.lessonId, retryCount]);
 
-  // TTS functions
+  // TTS functions. Voices load asynchronously in some browsers, so choose a
+  // matching English or Swahili voice when available and queue long lessons.
   const startSpeaking = () => {
-    if (!currentLesson?.content) return;
-    window.speechSynthesis.cancel();
+    if (!currentLesson?.content || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
     const text = currentLesson.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = ttsLang;
-    utterance.rate = 0.9;
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    utteranceRef.current = utterance;
-    window.speechSynthesis.speak(utterance);
+    const chunks = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map((chunk) => chunk.trim()).filter(Boolean) || [text];
+    const voices = window.speechSynthesis.getVoices();
+    const languagePrefix = ttsLang.split('-')[0];
+    const voice = voices.find((candidate) => candidate.lang.toLowerCase() === ttsLang.toLowerCase())
+      || voices.find((candidate) => candidate.lang.toLowerCase().startsWith(languagePrefix));
+
+    window.speechSynthesis.cancel();
+    let index = 0;
+    const speakNext = () => {
+      if (index >= chunks.length) {
+        setSpeaking(false);
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(chunks[index++]);
+      utterance.lang = ttsLang;
+      utterance.voice = voice || null;
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.onend = speakNext;
+      utterance.onerror = () => setSpeaking(false);
+      utteranceRef.current = utterance;
+      window.speechSynthesis.speak(utterance);
+    };
+
     setSpeaking(true);
+    speakNext();
   };
 
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [currentLesson?.id, ttsLang]);
+
   const stopSpeaking = () => {
-    window.speechSynthesis.cancel();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setSpeaking(false);
   };
 
