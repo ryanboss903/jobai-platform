@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
-import { getCourseImage } from '@/lib/course-images';
+import { getCourseFallback, getCourseImage } from '@/lib/course-images';
 import { 
   BookOpen, 
   Bot, 
@@ -379,6 +379,10 @@ export default function StudentDashboard() {
                       <img
                         src={courseImage}
                         alt={course.title}
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = getCourseFallback(course);
+                        }}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

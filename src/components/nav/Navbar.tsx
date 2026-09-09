@@ -25,13 +25,13 @@ export default function Navbar() {
           </div>
           <div className="relative h-7 w-28 overflow-hidden shrink-0">
             <Image
-              src="/logo-dark.png"
+              src="/logo-light.png"
               alt="Job AI Technologies"
               fill
               className="object-contain object-left dark:hidden"
             />
             <Image
-              src="/logo-light.png"
+              src="/logo-dark.png"
               alt="Job AI Technologies"
               fill
               className="hidden object-contain object-left dark:block"
