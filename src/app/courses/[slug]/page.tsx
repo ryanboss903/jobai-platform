@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { getCourseImage } from '@/lib/course-images';
+import { getCourseFallback, getCourseImage } from '@/lib/course-images';
 import { 
   BookOpen, 
   Clock, 
@@ -205,6 +205,9 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
             src={headerImage}
             alt={course.title}
             fill
+            onError={(event) => {
+              event.currentTarget.src = getCourseFallback(course);
+            }}
             className="object-cover"
             priority
           />

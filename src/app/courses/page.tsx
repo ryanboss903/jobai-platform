@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getCourseImage } from '@/lib/course-images';
+import { getCourseFallback, getCourseImage } from '@/lib/course-images';
 import { 
   BookOpen, 
   Search, 
@@ -220,6 +220,10 @@ export default function CoursesPage() {
                   <img
                     src={courseImage}
                     alt={course.title}
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = getCourseFallback(course);
+                    }}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
