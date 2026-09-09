@@ -1,116 +1,24 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
+import Link from 'next/link';
 import { SignUp } from '@clerk/nextjs';
-import { ArrowLeft, Shield } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
+
+const benefits = ['Learn practical skills at your pace', 'Get a clearer career direction', 'Join a community building forward'];
 
 export default function SignUpPage() {
   return (
-    <div className="min-h-screen bg-[#f8f9fa] text-slate-900 flex flex-col justify-between p-4 sm:p-8 relative selection:bg-emerald-100 selection:text-emerald-900">
-      {/* Subtle dot matrix background */}
-      <div
-        className="absolute inset-0 opacity-[0.45] pointer-events-none"
-        style={{
-          backgroundImage: `radial-gradient(#cbd5e1 1.1px, transparent 1.1px)`,
-          backgroundSize: '24px 24px',
-        }}
-      />
-
-      {/* Top Bar with Back Button */}
-      <div className="max-w-md w-full mx-auto flex items-center justify-between relative z-10">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 shadow-sm hover:border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 transition"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 text-slate-500" />
-          <span>Back to Home</span>
-        </Link>
-
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold shadow-sm">
-          <Shield className="w-3 h-3 text-emerald-600" />
-          <span>100% Free Platform</span>
-        </div>
+    <main className="min-h-screen bg-[#dff4ed] text-slate-950 selection:bg-emerald-200 selection:text-emerald-950">
+      <div className="mx-auto grid min-h-screen max-w-7xl lg:grid-cols-[.9fr_1.1fr]">
+        <section className="relative hidden overflow-hidden bg-[#075c4f] px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-16">
+          <div className="absolute -right-32 top-24 size-96 rounded-full border border-white/10" /><div className="absolute -bottom-48 -left-24 size-[30rem] rounded-full border border-emerald-300/10" />
+          <Link href="/" className="relative z-10 flex items-center gap-3"><span className="relative size-10 overflow-hidden rounded-xl bg-white"><Image src="/icon.png" alt="" fill className="object-cover" /></span><span className="relative h-8 w-32"><Image src="/logo-dark.png" alt="Job AI Technologies" fill className="object-contain object-left" /></span></Link>
+          <div className="relative z-10 max-w-lg pb-16"><p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-black uppercase tracking-[.14em] text-emerald-100"><Sparkles className="size-3.5" /> Start with possibility</p><h1 className="text-balance text-5xl font-black leading-[.98] tracking-[-.05em] xl:text-6xl">Build a future that feels like yours.</h1><p className="mt-6 max-w-md text-base leading-7 text-emerald-50/75">One account connects your learning, career coaching, certificates, and next opportunity.</p><div className="mt-9 flex flex-col gap-3 text-sm font-bold text-emerald-50/90">{benefits.map((benefit) => <span key={benefit} className="flex items-center gap-3"><CheckCircle2 className="size-5 text-emerald-300" />{benefit}</span>)}</div></div>
+          <p className="relative z-10 text-xs font-semibold text-emerald-100/60">Silicon Village Tech Hub · Job AI Technologies</p>
+        </section>
+        <section className="flex min-h-screen flex-col px-5 py-6 sm:px-10 sm:py-10"><div className="flex items-center justify-between lg:justify-end"><Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 transition hover:text-emerald-700 lg:hidden"><ArrowLeft className="size-4" /> Home</Link><Link href="/sign-in" className="text-sm font-bold text-slate-600">Already a member? <span className="text-emerald-700">Sign in</span></Link></div><div className="my-auto flex justify-center py-8"><div className="w-full max-w-md rounded-[2rem] bg-white p-6 shadow-[0_24px_80px_rgba(18,91,76,.12)] sm:p-10"><div className="mb-8 lg:hidden"><Link href="/" className="flex items-center gap-3"><span className="relative size-9 overflow-hidden rounded-xl"><Image src="/icon.png" alt="" fill className="object-cover" /></span><span className="relative h-7 w-28"><Image src="/logo-light.png" alt="Job AI Technologies" fill className="object-contain object-left" /></span></Link></div><div className="mb-7"><p className="text-xs font-black uppercase tracking-[.16em] text-emerald-700">Your next chapter</p><h2 className="mt-2 text-3xl font-black tracking-[-.04em]">Create your Job AI account</h2><p className="mt-2 text-sm leading-6 text-slate-500">Start learning free and unlock your next move.</p></div><SignUp path="/sign-up" routing="path" signInUrl="/sign-in" fallbackRedirectUrl="/student" appearance={{ variables: { colorPrimary: '#078b6f', colorText: '#10231f', colorTextSecondary: '#64756f', colorBackground: 'transparent', borderRadius: '1rem', fontFamily: 'inherit' }, elements: { rootBox: 'w-full', card: 'w-full bg-transparent shadow-none p-0', headerTitle: 'hidden', headerSubtitle: 'hidden', socialButtonsBlockButton: 'h-12 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-700 shadow-none hover:bg-emerald-50 hover:border-emerald-200', socialButtonsProviderIcon: 'size-5', dividerLine: 'bg-slate-200', dividerText: 'text-xs font-bold text-slate-400', formFieldLabel: 'text-xs font-black text-slate-700', formFieldInput: 'h-12 rounded-xl border-slate-200 bg-slate-50 text-sm shadow-none focus:border-emerald-500 focus:ring-emerald-500', formButtonPrimary: 'h-12 rounded-xl bg-emerald-700 text-sm font-black shadow-none hover:bg-emerald-800', footerActionLink: 'font-black text-emerald-700 hover:text-emerald-800' } }} /></div></div><p className="text-center text-xs font-semibold text-slate-500">Free to start. Built for your next opportunity.</p></section>
       </div>
-
-      {/* Main Centered Floating Auth Card */}
-      <div className="max-w-md w-full mx-auto my-auto py-6 relative z-10">
-        <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-100 shadow-[0_8px_40px_rgba(0,0,0,0.06)] p-6 sm:p-8 space-y-6">
-          {/* Logo & Header */}
-          <div className="text-center space-y-3">
-            <Link href="/" className="inline-flex items-center gap-2.5 justify-center">
-              <div className="relative w-10 h-10 rounded-2xl overflow-hidden shadow-sm border border-slate-200 shrink-0">
-                <Image
-                  src="/icon.png"
-                  alt="Job AI Icon"
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
-              <div className="relative h-8 w-32 overflow-hidden shrink-0">
-                <Image
-                  src="/logo-light.png"
-                  alt="Job AI Technologies"
-                  fill
-                  className="object-contain object-left"
-                  priority
-                />
-              </div>
-            </Link>
-
-            <div className="space-y-1">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight font-display">
-                Create Your Job AI Account
-              </h1>
-              <p className="text-xs font-semibold text-slate-500">
-                Start learning free and unlock 1-click job matching.
-              </p>
-            </div>
-          </div>
-
-          {/* Clerk SignUp Component with Custom Styling */}
-          <div className="flex justify-center">
-            <SignUp
-              path="/sign-up"
-              routing="path"
-              signInUrl="/sign-in"
-              appearance={{
-                variables: {
-                  colorPrimary: '#16a34a',
-                  colorText: '#0f172a',
-                  colorTextSecondary: '#64748b',
-                  borderRadius: '0.75rem',
-                  fontFamily: 'inherit',
-                },
-                elements: {
-                  rootBox: 'w-full flex justify-center',
-                  card: 'w-full shadow-none p-0 border-none bg-transparent',
-                  headerTitle: 'hidden',
-                  headerSubtitle: 'hidden',
-                  socialButtonsBlockButton:
-                    'bg-slate-50 border border-slate-200 hover:bg-slate-100 hover:border-slate-300 text-slate-700 font-extrabold text-xs rounded-xl py-2.5 transition shadow-sm',
-                  formButtonPrimary:
-                    'bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl py-3 shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px] transition',
-                  formFieldInput:
-                    'bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none transition font-medium',
-                  footerActionLink: 'text-emerald-600 hover:text-emerald-700 font-extrabold text-xs',
-                  dividerLine: 'bg-slate-200',
-                  dividerText: 'text-slate-400 text-[11px] font-bold uppercase',
-                },
-              }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="max-w-md w-full mx-auto text-center py-2 relative z-10">
-        <p className="text-[11px] font-semibold text-slate-400">
-          &copy; {new Date().getFullYear()} Job AI Technologies • Silicon Village Tech Hub
-        </p>
-      </div>
-    </div>
+    </main>
   );
 }
