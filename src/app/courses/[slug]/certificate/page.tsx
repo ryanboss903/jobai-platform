@@ -211,7 +211,7 @@ export default function CertificatePage() {
         </div>
 
         {/* Printable Certificate Template Container */}
-        <div className="printable-certificate-container w-full">
+        <div className="certificate-preview-scroll printable-certificate-container w-full overflow-x-auto pb-3">
           <CertificateTemplate
             recipientName={recipientName}
             courseTitle={courseTitle || 'Job Market Readiness Essentials'}
