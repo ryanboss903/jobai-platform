@@ -10,7 +10,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-100 shadow-[0_1px_12px_rgba(0,0,0,0.02)]">
+    <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/90 backdrop-blur-xl shadow-[0_1px_12px_rgba(0,0,0,0.02)] transition-colors dark:border-slate-800 dark:bg-slate-950/90">
       <div className="flex items-center justify-between h-14 px-4 sm:px-6">
         
         {/* Mobile Logo & Icon (Shown on mobile) */}
@@ -25,10 +25,16 @@ export default function Navbar() {
           </div>
           <div className="relative h-7 w-28 overflow-hidden shrink-0">
             <Image
-              src="/logo.png"
+              src="/logo-dark.png"
               alt="Job AI Technologies"
               fill
-              className="object-contain object-left"
+              className="object-contain object-left dark:hidden"
+            />
+            <Image
+              src="/logo-light.png"
+              alt="Job AI Technologies"
+              fill
+              className="hidden object-contain object-left dark:block"
             />
           </div>
         </Link>
