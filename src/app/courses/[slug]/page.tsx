@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@clerk/nextjs';
 import { getCourseFallback, getCourseImage } from '@/lib/course-images';
 import { 
   BookOpen, 
@@ -76,6 +77,7 @@ const categoryBadges: Record<string, { bg: string; text: string; icon: string }>
 
 export default function CourseDetailPage({ params }: { params: { slug: string } }) {
   const router = useRouter();
+  const { isLoaded, isSignedIn } = useAuth();
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [enrollment, setEnrollment] = useState<any>(null);
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
@@ -112,18 +114,28 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
   }, [params.slug]);
 
   const handleEnroll = async () => {
-    if (!course || enrolling) return;
+    if (!course || enrolling || !isLoaded) return;
+    if (!isSignedIn) {
+      const redirectUrl = `${window.location.pathname}${window.location.search}`;
+      router.push(`/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}`);
+      return;
+    }
     setEnrolling(true);
     setEnrollmentError('');
 
     try {
-      const res = await fetch('/api/courses/enroll', {
+      const requestEnrollment = () => fetch('/api/courses/enroll', {
         method: 'POST',
         credentials: 'include',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ courseId: course.id }),
       });
+      let res = await requestEnrollment();
+      if (res.status === 401) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        res = await requestEnrollment();
+      }
       const data = await res.json().catch(() => ({}));
 
       if (res.status === 401) {
