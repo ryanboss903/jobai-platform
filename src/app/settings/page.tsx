@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { UserButton } from '@clerk/nextjs';
-import { Settings, Bell, Shield, Globe, Palette, Save, CheckCircle2, ArrowLeft, Mail, Phone, BookOpen } from 'lucide-react';
+import { Settings, Bell, Shield, Globe, Palette, Save, CheckCircle2, ArrowLeft, Mail, Phone, BookOpen, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import ThemeToggle from '@/components/ThemeToggle';
 
 interface UserProfile {
@@ -17,14 +18,17 @@ interface UserProfile {
 
 export default function SettingsPage() {
   const { user } = useUser();
+  const searchParams = useSearchParams();
+  const highlightName = searchParams.get('highlight') === 'name';
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [activeTab, setActiveTab] = useState<'profile' | 'notifications' | 'language' | 'account'>('profile');
 
-  // Editable fields
-  const [name, setName] = useState('');
+  // Editable fields — first/last name to match Clerk
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [preferredLang, setPreferredLang] = useState('en');
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [pushNotifications, setPushNotifications] = useState(true);
@@ -36,21 +40,47 @@ export default function SettingsPage() {
       .then(r => r.json())
       .then(d => {
         setProfile(d);
-        setName(d.name || '');
+        // Pre-fill from DB name, split into first/last if possible
+        const dbName = d.name || '';
+        if (!firstName && !lastName) {
+          const parts = dbName.split(' ');
+          setFirstName(user?.firstName || parts[0] || '');
+          setLastName(user?.lastName || parts.slice(1).join(' ') || '');
+        }
         setPreferredLang(d.preferredLang || 'en');
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, []);
+  }, [user]);
+
+  // Auto-scroll to name field if coming from dashboard banner
+  useEffect(() => {
+    if (highlightName) {
+      setActiveTab('profile');
+      setTimeout(() => {
+        document.getElementById('first-name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('first-name')?.focus();
+      }, 300);
+    }
+  }, [highlightName]);
 
   const handleSave = async () => {
     setSaving(true);
+    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
     try {
+      // Save to our DB
       await fetch('/api/user/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, preferredLang }),
+        body: JSON.stringify({ name: fullName, preferredLang }),
       });
+      // Save to Clerk
+      if (user) {
+        await user.update({
+          firstName: firstName.trim() || undefined,
+          lastName: lastName.trim() || undefined,
+        });
+      }
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
@@ -66,6 +96,8 @@ export default function SettingsPage() {
     { id: 'language' as const, label: 'Language', icon: Globe },
     { id: 'account' as const, label: 'Account', icon: Shield },
   ];
+
+  const hasName = !!(user?.firstName || user?.lastName || profile?.name);
 
   if (loading) {
     return (
@@ -93,6 +125,21 @@ export default function SettingsPage() {
           <UserButton afterSignOutUrl="/" />
         </div>
       </div>
+
+      {/* Name Completion Banner — prominent when no name */}
+      {!hasName && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-3.5 shadow-sm">
+          <div className="w-10 h-10 rounded-2xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <AlertTriangle className="w-5 h-5" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-black text-amber-900 font-display">Add your first and last name</p>
+            <p className="text-xs text-amber-700 font-medium mt-1 leading-relaxed">
+              Your name appears on certificates and credentials. Please enter your first and last name below so it shows correctly on all documents.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Sidebar Tabs */}
@@ -128,10 +175,10 @@ export default function SettingsPage() {
                 {/* Avatar */}
                 <div className="flex items-center gap-4 p-4 bg-[#f8f9fa] rounded-xl border border-slate-100">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white text-xl font-black shadow-[0_3px_0_#15803d]">
-                    {(profile?.name || user?.firstName || 'U')[0].toUpperCase()}
+                    {(firstName || profile?.name || user?.firstName || 'U')[0].toUpperCase()}
                   </div>
                   <div>
-                    <p className="font-bold text-slate-900">{profile?.name || user?.firstName || 'User'}</p>
+                    <p className="font-bold text-slate-900">{`${firstName} ${lastName}`.trim() || profile?.name || user?.firstName || 'User'}</p>
                     <p className="text-sm text-slate-500">{profile?.email || user?.emailAddresses?.[0]?.emailAddress}</p>
                     <span className="inline-block mt-1 text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
                       {profile?.role || 'Student'}
@@ -139,15 +186,28 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                {/* Name */}
+                {/* First Name */}
                 <div className="space-y-2">
-                  <label className="text-sm font-bold text-slate-700">Full Name</label>
+                  <label className="text-sm font-bold text-slate-700">First Name</label>
+                  <input
+                    id="first-name"
+                    type="text"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400 transition outline-none"
+                    placeholder="Enter your first name"
+                  />
+                </div>
+
+                {/* Last Name */}
+                <div className="space-y-2">
+                  <label className="text-sm font-bold text-slate-700">Last Name</label>
                   <input
                     type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400 transition outline-none"
-                    placeholder="Enter your name"
+                    placeholder="Enter your last name"
                   />
                 </div>
 
@@ -267,7 +327,7 @@ export default function SettingsPage() {
                 </div>
                 <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
                   <p className="text-sm text-emerald-700 font-medium">
-                    💡 Course content, quizzes, and the AI Career Coach all support both English and Kiswahili.
+                    Course content, quizzes, and the AI Career Coach all support both English and Kiswahili.
                   </p>
                 </div>
                 <button

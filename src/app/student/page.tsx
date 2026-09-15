@@ -201,7 +201,7 @@ export default function StudentDashboard() {
             </div>
           </div>
           <Link
-            href="/settings"
+            href="/settings?highlight=name"
             className="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-black shadow-sm transition-all active:translate-y-0.5"
           >
             Add Your Name
