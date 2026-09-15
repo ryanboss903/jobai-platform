@@ -26,22 +26,18 @@ export default function FullScreenCertViewer({
   onClose,
 }: FullScreenCertProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const certRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
 
-  // A4 landscape ratio
   const CERT_W = 1100;
   const CERT_H = CERT_W / 1.414;
 
   const calcScale = useCallback(() => {
     if (!containerRef.current) return;
-    const container = containerRef.current;
     const padX = 32;
     const padY = 32;
-    const availW = container.clientWidth - padX;
-    const availH = container.clientHeight - padY;
-    const s = Math.min(availW / CERT_W, availH / CERT_H, 1);
-    setScale(s);
+    const availW = containerRef.current.clientWidth - padX;
+    const availH = containerRef.current.clientHeight - padY;
+    setScale(Math.min(availW / CERT_W, availH / CERT_H, 1));
   }, []);
 
   useEffect(() => {
@@ -49,64 +45,51 @@ export default function FullScreenCertViewer({
     const ro = new ResizeObserver(calcScale);
     if (containerRef.current) ro.observe(containerRef.current);
     window.addEventListener('resize', calcScale);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', calcScale);
-    };
+    return () => { ro.disconnect(); window.removeEventListener('resize', calcScale); };
   }, [calcScale]);
 
   const handlePrint = () => window.print();
 
+  const certProps = {
+    recipientName,
+    courseTitle,
+    issuedDate,
+    certificateNumber,
+    averageScore,
+    quizScores,
+    finalExamScore,
+  };
+
   return (
-    <div className="fixed inset-0 z-[100] bg-slate-950 flex flex-col print:bg-white print:fixed print:inset-0">
-      {/* Top Bar — hidden on print */}
-      <div className="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800 shrink-0 print:hidden z-10">
-        <button
-          onClick={onClose}
-          className="flex items-center gap-2 text-white/80 hover:text-white text-sm font-bold transition"
-        >
+    <div className="fixed inset-0 z-[100] bg-slate-950 flex flex-col print:bg-white print:z-auto">
+      {/* Top Bar — hidden on print via print:hidden on the viewer div below */}
+      <div className="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800 shrink-0 z-10 print:hidden">
+        <button onClick={onClose} className="flex items-center gap-2 text-white/80 hover:text-white text-sm font-bold transition">
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
         </button>
-
         <p className="text-white/60 text-xs font-medium hidden sm:block truncate max-w-[50%]">
           {courseTitle} — Certificate
         </p>
-
-        <button
-          onClick={handlePrint}
-          className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-4 py-2.5 rounded-xl transition"
-        >
+        <button onClick={handlePrint} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-4 py-2.5 rounded-xl transition">
           <Printer className="w-4 h-4" />
           <span className="hidden sm:inline">Print / Save PDF</span>
           <span className="sm:hidden">Print</span>
         </button>
       </div>
 
-      {/* Certificate Container — scale to fit */}
-      <div
-        ref={containerRef}
-        className="flex-1 flex items-center justify-center overflow-hidden bg-slate-950 print:bg-white print:overflow-visible"
-      >
+      {/* Certificate — on screen: scaled to fit. On print: global CSS takes over */}
+      <div ref={containerRef} className="flex-1 flex items-center justify-center overflow-hidden bg-slate-950 print:bg-white print:overflow-visible">
         <div
-          ref={certRef}
+          className="printable-certificate-container"
           style={{
             width: CERT_W,
             height: CERT_H,
             transform: `scale(${scale})`,
             transformOrigin: 'center center',
           }}
-          className="print:transform-none print:w-[297mm] print:h-[210mm]"
         >
-          <CertificateTemplate
-            recipientName={recipientName}
-            courseTitle={courseTitle}
-            issuedDate={issuedDate}
-            certificateNumber={certificateNumber}
-            averageScore={averageScore}
-            quizScores={quizScores}
-            finalExamScore={finalExamScore}
-          />
+          <CertificateTemplate {...certProps} />
         </div>
       </div>
     </div>
