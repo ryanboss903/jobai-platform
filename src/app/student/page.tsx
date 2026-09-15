@@ -188,6 +188,27 @@ export default function StudentDashboard() {
         </div>
       </div>
 
+      {/* Name Completion Prompt - shows when user has no first name */}
+      {!user?.firstName && (
+        <div className="bg-amber-50 border border-amber-200 rounded-3xl p-5 flex items-center justify-between flex-wrap gap-4 shadow-sm">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-2xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <span className="text-lg font-black">!</span>
+            </div>
+            <div>
+              <p className="text-xs font-black text-amber-900 font-display">Complete your profile to earn certificates</p>
+              <p className="text-[11px] text-amber-700 font-medium">Add your first and last name so it appears on your certificates and credentials.</p>
+            </div>
+          </div>
+          <Link
+            href="/settings"
+            className="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white text-xs font-black shadow-sm transition-all active:translate-y-0.5"
+          >
+            Add Your Name
+          </Link>
+        </div>
+      )}
+
       {/* Quick Stats Grid - Tactile Cards with Saturated Brand Accents */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         {[

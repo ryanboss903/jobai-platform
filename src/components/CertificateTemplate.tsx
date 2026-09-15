@@ -90,7 +90,7 @@ export default function CertificateTemplate({
         {/* 1. Header Logo Row */}
         <div className="flex items-center justify-center gap-[4%] sm:gap-[6%] pt-[0.5%]">
           {/* Left: Silicon Village Tech Hub Logo */}
-          <div className="relative h-[14%] w-[28%] sm:h-[16%] sm:w-[30%] shrink-0">
+          <div className="relative h-[22%] w-[30%] sm:h-[26%] sm:w-[32%] shrink-0">
             <Image
               src="/silicon-village-logo.png"
               alt="Silicon Village Tech Hub"
@@ -104,7 +104,7 @@ export default function CertificateTemplate({
           <div className="h-10 sm:h-14 md:h-16 w-[1.5px] bg-slate-300 shrink-0" />
 
           {/* Right: JOB AI Technologies Logo */}
-          <div className="relative h-[14%] w-[28%] sm:h-[16%] sm:w-[30%] shrink-0">
+          <div className="relative h-[22%] w-[30%] sm:h-[26%] sm:w-[32%] shrink-0">
             <Image
               src="/logo-light.png"
               alt="Job AI Technologies"

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useUser } from '@clerk/nextjs';
 import {
   UserCheck,
   Building2,
@@ -28,11 +29,16 @@ const SKILL_SUGGESTIONS: Record<string, string[]> = {
 export default function OnboardingPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user } = useUser();
   const initialRole = searchParams.get('role') === 'employer' ? 'EMPLOYER' : 'STUDENT';
 
   const [step, setStep] = useState(1);
   const [role, setRole] = useState<'STUDENT' | 'EMPLOYER'>(initialRole);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Name fields (pre-fill from Clerk if available)
+  const [firstName, setFirstName] = useState(user?.firstName || '');
+  const [lastName, setLastName] = useState(user?.lastName || '');
 
   // Comprehensive Student Profile State
   const [targetRole, setTargetRole] = useState('Junior IT Support Specialist');
@@ -75,6 +81,18 @@ export default function OnboardingPage() {
   const handleComplete = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+
+    // Save name to Clerk if provided and different
+    if (user && (firstName.trim() || lastName.trim())) {
+      try {
+        await user.update({
+          firstName: firstName.trim() || undefined,
+          lastName: lastName.trim() || undefined,
+        });
+      } catch (err) {
+        console.warn('Clerk name save notice:', err);
+      }
+    }
 
     const onboardingPayload =
       role === 'STUDENT'
@@ -235,6 +253,35 @@ export default function OnboardingPage() {
 
           {role === 'STUDENT' ? (
             <div className="space-y-5">
+              {/* Name Fields */}
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/60 space-y-3">
+                <p className="text-xs font-black text-emerald-800 font-display">Your name (appears on certificates)</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold text-slate-700">First Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="First name"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-xs font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold text-slate-700">Last Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder="Last name"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-xs font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
               {/* Target Role */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-900">Target Role / Desired Job Title</label>
@@ -368,6 +415,35 @@ export default function OnboardingPage() {
             </div>
           ) : (
             <div className="space-y-4">
+              {/* Name Fields for Employer */}
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/60 space-y-3">
+                <p className="text-xs font-black text-emerald-800 font-display">Your name (appears on certificates)</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold text-slate-700">First Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="First name"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-xs font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold text-slate-700">Last Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder="Last name"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-xs font-medium focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-900">Company Name</label>
                 <input
