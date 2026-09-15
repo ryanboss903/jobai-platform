@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useUser } from '@clerk/nextjs';
 import { Award, Printer, BookOpen, ShieldCheck, Eye, X, ArrowRight } from 'lucide-react';
 import CertificateTemplate from '@/components/CertificateTemplate';
 
@@ -11,6 +12,8 @@ interface Certificate {
   certificateNumber: string;
   issuedAt: string;
   averageScore?: number;
+  quizScores?: number[];
+  finalExamScore?: number | null;
   course: {
     title: string;
     category: string;
@@ -33,6 +36,7 @@ const categoryImages: Record<string, string> = {
 };
 
 export default function CertificatesPage() {
+  const { user } = useUser();
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
@@ -72,11 +76,13 @@ export default function CertificatesPage() {
       {selectedCert && (
         <div className="hidden print:block printable-certificate-container w-full">
           <CertificateTemplate
-            recipientName={selectedCert.user?.name || 'Learner'}
+            recipientName={user?.fullName || user?.firstName || selectedCert.user?.name || 'Learner'}
             courseTitle={selectedCert.course.title}
             issuedDate={new Date(selectedCert.issuedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
             certificateNumber={selectedCert.certificateNumber}
-            averageScore={selectedCert.averageScore || 95}
+            averageScore={selectedCert.averageScore}
+            quizScores={selectedCert.quizScores}
+            finalExamScore={selectedCert.finalExamScore}
           />
         </div>
       )}
@@ -248,11 +254,13 @@ export default function CertificatesPage() {
             </div>
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100">
               <CertificateTemplate
-                recipientName={selectedCert.user?.name || 'Lucy Mungai'}
+                recipientName={user?.fullName || user?.firstName || selectedCert.user?.name || 'Learner'}
                 courseTitle={selectedCert.course.title}
                 issuedDate={new Date(selectedCert.issuedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                 certificateNumber={selectedCert.certificateNumber}
-                averageScore={selectedCert.averageScore || 95}
+                averageScore={selectedCert.averageScore}
+                quizScores={selectedCert.quizScores}
+                finalExamScore={selectedCert.finalExamScore}
               />
             </div>
           </div>

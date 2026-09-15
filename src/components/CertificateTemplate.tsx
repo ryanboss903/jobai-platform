@@ -10,6 +10,8 @@ interface CertificateTemplateProps {
   issuedDate: string;
   certificateNumber: string;
   averageScore?: number;
+  quizScores?: number[];
+  finalExamScore?: number | null;
 }
 
 function formatOrdinalDate(dateStr: string) {
@@ -39,7 +41,9 @@ export default function CertificateTemplate({
   courseTitle,
   issuedDate,
   certificateNumber,
-  averageScore = 95
+  averageScore,
+  quizScores,
+  finalExamScore,
 }: CertificateTemplateProps) {
   const formattedDate = formatOrdinalDate(issuedDate);
   const [qrCode, setQrCode] = useState<string>('');
@@ -59,13 +63,17 @@ export default function CertificateTemplate({
     return () => { active = false; };
   }, [verificationUrl]);
 
+  const displayName = recipientName && recipientName.trim() !== '' ? recipientName : 'Learner';
+  const hasScores = averageScore !== undefined && averageScore !== null;
+  const quizCount = quizScores?.length || 0;
+
   return (
     <div
       id="printable-certificate"
-      className="printable-certificate-container relative mx-auto aspect-[1.414/1] w-[min(100%,1120px)] min-w-[760px] overflow-hidden bg-[#faf9f5] text-slate-900 font-sans select-none shadow-2xl print:m-0 print:h-[210mm] print:w-[297mm] print:min-w-0 print:aspect-auto print:shadow-none"
+      className="printable-certificate-container relative mx-auto aspect-[1.414/1] w-full max-w-[1120px] overflow-hidden bg-[#faf9f5] text-slate-900 font-sans select-none shadow-2xl print:m-0 print:h-[210mm] print:w-[297mm] print:max-w-none print:aspect-auto print:shadow-none"
       style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' } as React.CSSProperties}
     >
-      {/* Background Frame Layer with Vintage Concave Double Gold Border */}
+      {/* Background Frame Layer */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <Image
           src="/cert-blank-frame.png"
@@ -76,13 +84,13 @@ export default function CertificateTemplate({
         />
       </div>
 
-      {/* Content Container (Layered above frame) */}
-      <div className="relative z-10 flex h-full flex-col justify-between px-[5.5%] py-[3.2%]">
+      {/* Content Container */}
+      <div className="relative z-10 flex h-full flex-col justify-between px-[4%] sm:px-[5.5%] py-[2.5%] sm:py-[3.2%]">
         
-        {/* 1. Header Logo Row (Silicon Village Tech Hub | Divider | JOB AI Technologies) */}
-        <div className="flex items-center justify-center gap-[3.5%] pt-[1%]">
+        {/* 1. Header Logo Row */}
+        <div className="flex items-center justify-center gap-[4%] sm:gap-[6%] pt-[0.5%]">
           {/* Left: Silicon Village Tech Hub Logo */}
-          <div className="relative h-[9.5%] w-[22%] shrink-0">
+          <div className="relative h-[14%] w-[28%] sm:h-[16%] sm:w-[30%] shrink-0">
             <Image
               src="/silicon-village-logo.png"
               alt="Silicon Village Tech Hub"
@@ -95,8 +103,8 @@ export default function CertificateTemplate({
           {/* Vertical Divider */}
           <div className="h-10 sm:h-14 md:h-16 w-[1.5px] bg-slate-300 shrink-0" />
 
-          {/* Right: JOB AI Technologies Official Brand Logo */}
-          <div className="relative h-[9.5%] w-[22%] shrink-0">
+          {/* Right: JOB AI Technologies Logo */}
+          <div className="relative h-[14%] w-[28%] sm:h-[16%] sm:w-[30%] shrink-0">
             <Image
               src="/logo-light.png"
               alt="Job AI Technologies"
@@ -119,14 +127,14 @@ export default function CertificateTemplate({
             proudly presented to
           </p>
 
-          {/* Recipient Name in Bold Gold Typography */}
+          {/* Recipient Name */}
           <div className="py-1 sm:py-2">
             <h2 className="text-[clamp(1.8rem,5.8vw,4.8rem)] font-serif font-bold text-[#c59324] tracking-wide drop-shadow-xs">
-              {recipientName || 'Lucy Mungai'}
+              {displayName}
             </h2>
           </div>
 
-          {/* Award Statement with Gold Line Divider */}
+          {/* Award Statement */}
           <div className="max-w-xl sm:max-w-2xl mx-auto space-y-2">
             <div className="flex items-center justify-center gap-2 max-w-[320px] sm:max-w-md mx-auto my-1 sm:my-2">
               <div className="h-[1.5px] bg-[#c59324] flex-1" />
@@ -137,14 +145,36 @@ export default function CertificateTemplate({
             <p className="text-[11px] sm:text-xs md:text-sm text-slate-700 leading-relaxed font-sans font-medium px-2">
               For successfully completing the course{' '}
               <strong className="text-slate-900 font-bold">
-                {courseTitle || 'Job Market Readiness Essentials'}
+                {courseTitle || 'this course'}
               </strong>{' '}
               and satisfying all requirements for a brighter professional future.
             </p>
           </div>
+
+          {/* Scores Row */}
+          {hasScores && (
+            <div className="mt-2 sm:mt-3 flex items-center justify-center gap-3 sm:gap-5 flex-wrap">
+              {quizCount > 0 && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/60">
+                  <span className="text-[9px] sm:text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Quizzes</span>
+                  <span className="text-[11px] sm:text-xs font-black text-emerald-900">{quizCount} passed</span>
+                </div>
+              )}
+              {finalExamScore !== undefined && finalExamScore !== null && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/60">
+                  <span className="text-[9px] sm:text-[10px] font-bold text-blue-700 uppercase tracking-wider">Final Exam</span>
+                  <span className="text-[11px] sm:text-xs font-black text-blue-900">{finalExamScore}%</span>
+                </div>
+              )}
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/60">
+                <span className="text-[9px] sm:text-[10px] font-bold text-amber-700 uppercase tracking-wider">Overall</span>
+                <span className="text-[11px] sm:text-xs font-black text-amber-900">{averageScore}%</span>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* 3. Footer Row (Issued Date | Seal Badge | QR Code | Signature) */}
+        {/* 3. Footer Row */}
         <div className="grid grid-cols-4 items-end gap-[3%] px-[2%] pb-[1%]">
           
           {/* (1) Issued On */}
@@ -167,7 +197,7 @@ export default function CertificateTemplate({
             <div className="relative aspect-square w-[clamp(4.8rem,11vw,8rem)] shrink-0">
               <Image
                 src="/cert-seal.png"
-                alt="Completing Job Market Readiness Essentials Badge"
+                alt="Official Seal"
                 fill
                 priority
                 className="object-contain drop-shadow-sm"
@@ -175,7 +205,7 @@ export default function CertificateTemplate({
             </div>
           </div>
 
-          {/* (3) QR Code Verification with Job AI Logo */}
+          {/* (3) QR Code Verification */}
           <div className="flex justify-center items-center">
             <div className="bg-white p-[0.45%] border border-[#c59324]/60 shadow-xs">
               <div className="relative aspect-square w-[clamp(4rem,9vw,7rem)]">
@@ -193,7 +223,7 @@ export default function CertificateTemplate({
             <div className="relative h-8 sm:h-12 md:h-14 w-28 sm:w-40 md:w-48">
               <Image
                 src="/cert-signature.png"
-                alt="Dr Ahsanii J."
+                alt="Authorized Signature"
                 fill
                 priority
                 className="object-contain object-bottom sm:object-right"
@@ -216,4 +246,3 @@ export default function CertificateTemplate({
     </div>
   );
 }
-

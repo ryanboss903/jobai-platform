@@ -218,6 +218,8 @@ export default function CertificatePage() {
             issuedDate={issuedDate}
             certificateNumber={certificate.certificateNumber}
             averageScore={certificate.averageScore}
+            quizScores={certificate.quizScores}
+            finalExamScore={certificate.finalExamScore}
           />
         </div>
       </div>
