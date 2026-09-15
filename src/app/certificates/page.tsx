@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useUser } from '@clerk/nextjs';
 import { Award, Printer, BookOpen, ShieldCheck, Eye, X, ArrowRight } from 'lucide-react';
 import CertificateTemplate from '@/components/CertificateTemplate';
+import FullScreenCertViewer from '@/components/FullScreenCertViewer';
 
 interface Certificate {
   id: string;
@@ -40,6 +41,7 @@ export default function CertificatesPage() {
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
+  const [showFullScreen, setShowFullScreen] = useState(false);
 
   useEffect(() => {
     async function loadCertificates() {
@@ -72,7 +74,7 @@ export default function CertificatesPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6 py-4">
       
-      {/* Printable Certificate Template (Only visible when printing) */}
+      {/* Print-only Certificate — visible only when printing */}
       {selectedCert && (
         <div className="hidden print:block printable-certificate-container w-full">
           <CertificateTemplate
@@ -200,7 +202,7 @@ export default function CertificatesPage() {
                   {/* Actions */}
                   <div className="flex gap-2.5 pt-1">
                     <button
-                      onClick={() => setSelectedCert(cert)}
+                      onClick={() => { setSelectedCert(cert); setShowFullScreen(true); }}
                       className="flex-1 bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 font-black py-3 px-3 rounded-2xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-tactile active:translate-y-0.5"
                     >
                       <Eye className="w-4 h-4 text-slate-600" />
@@ -225,46 +227,18 @@ export default function CertificatesPage() {
         </div>
       )}
 
-      {/* Screen Preview Modal */}
-      {selectedCert && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 print:hidden">
-          <div 
-            className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm animate-fade-in"
-            onClick={() => setSelectedCert(null)}
-          />
-          <div className="relative z-10 bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
-              <h3 className="text-sm font-black text-slate-900 font-display">
-                Official Certificate Preview — {selectedCert.course.title}
-              </h3>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => handlePrint()}
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl transition-all shadow-tactile-emerald flex items-center gap-1.5"
-                >
-                  <Printer className="w-3.5 h-3.5" /> Print / Save PDF
-                </button>
-                <button
-                  onClick={() => setSelectedCert(null)}
-                  className="p-1.5 rounded-xl hover:bg-slate-200 text-slate-500 transition-all"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100">
-              <CertificateTemplate
-                recipientName={user?.fullName || user?.firstName || selectedCert.user?.name || 'Learner'}
-                courseTitle={selectedCert.course.title}
-                issuedDate={new Date(selectedCert.issuedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-                certificateNumber={selectedCert.certificateNumber}
-                averageScore={selectedCert.averageScore}
-                quizScores={selectedCert.quizScores}
-                finalExamScore={selectedCert.finalExamScore}
-              />
-            </div>
-          </div>
-        </div>
+      {/* Full Screen Certificate Viewer */}
+      {showFullScreen && selectedCert && (
+        <FullScreenCertViewer
+          recipientName={user?.fullName || user?.firstName || selectedCert.user?.name || 'Learner'}
+          courseTitle={selectedCert.course.title}
+          issuedDate={new Date(selectedCert.issuedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+          certificateNumber={selectedCert.certificateNumber}
+          averageScore={selectedCert.averageScore}
+          quizScores={selectedCert.quizScores}
+          finalExamScore={selectedCert.finalExamScore}
+          onClose={() => { setShowFullScreen(false); setSelectedCert(null); }}
+        />
       )}
 
     </div>

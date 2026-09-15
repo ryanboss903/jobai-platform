@@ -21,6 +21,7 @@ import {
   HelpCircle
 } from 'lucide-react';
 import CertificateTemplate from '@/components/CertificateTemplate';
+import FullScreenCertViewer from '@/components/FullScreenCertViewer';
 
 interface Certificate {
   id: string;
@@ -79,6 +80,7 @@ export default function CertificatePage() {
   const [eligibility, setEligibility] = useState<EligibilityData | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [showFullScreen, setShowFullScreen] = useState(false);
   const [notification, setNotification] = useState<{ type: 'error' | 'success'; message: string; details?: string[] } | null>(null);
   const [courseTitle, setCourseTitle] = useState('');
 
@@ -202,17 +204,40 @@ export default function CertificatePage() {
             </div>
           </div>
 
-          <button
-            onClick={handlePrint}
-            className="text-xs font-black text-emerald-800 hover:text-emerald-950 underline"
-          >
-            Print PDF document
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowFullScreen(true)}
+              className="text-xs font-black text-emerald-800 hover:text-emerald-950 underline"
+            >
+              View Full Screen
+            </button>
+            <button
+              onClick={handlePrint}
+              className="text-xs font-black text-emerald-800 hover:text-emerald-950 underline"
+            >
+              Print PDF
+            </button>
+          </div>
         </div>
 
-        {/* Printable Certificate Template Container */}
-        <div className="certificate-preview-scroll printable-certificate-container w-full overflow-x-auto pb-3">
-          <CertificateTemplate
+        {/* Certificate Preview — scrollable on mobile */}
+        <div className="certificate-preview-scroll w-full overflow-x-auto pb-3 print:hidden">
+          <div className="min-w-[900px]">
+            <CertificateTemplate
+              recipientName={recipientName}
+              courseTitle={courseTitle || 'Job Market Readiness Essentials'}
+              issuedDate={issuedDate}
+              certificateNumber={certificate.certificateNumber}
+              averageScore={certificate.averageScore}
+              quizScores={certificate.quizScores}
+              finalExamScore={certificate.finalExamScore}
+            />
+          </div>
+        </div>
+
+        {/* Full Screen Viewer */}
+        {showFullScreen && (
+          <FullScreenCertViewer
             recipientName={recipientName}
             courseTitle={courseTitle || 'Job Market Readiness Essentials'}
             issuedDate={issuedDate}
@@ -220,8 +245,9 @@ export default function CertificatePage() {
             averageScore={certificate.averageScore}
             quizScores={certificate.quizScores}
             finalExamScore={certificate.finalExamScore}
+            onClose={() => setShowFullScreen(false)}
           />
-        </div>
+        )}
       </div>
     );
   }
