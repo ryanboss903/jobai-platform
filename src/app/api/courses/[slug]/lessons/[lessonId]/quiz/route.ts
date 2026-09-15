@@ -30,11 +30,19 @@ export async function GET(
     }
 
     // Parse options Json field (may be stored as string)
-    const questions = quiz.questions.map(q => ({
-      ...q,
-      options: typeof q.options === 'string' ? JSON.parse(q.options) : (q.options || []),
-      correctOption: undefined, // Don't send correct answer to client
-    }));
+    const questions = quiz.questions.map(q => {
+      let parsed = [];
+      try {
+        parsed = typeof q.options === 'string' ? JSON.parse(q.options) : (q.options || []);
+      } catch {
+        parsed = [];
+      }
+      return {
+        ...q,
+        options: parsed,
+        correctOption: undefined, // Don't send correct answer to client
+      };
+    });
 
     return NextResponse.json({ quiz: { ...quiz, questions } });
   } catch (error) {
