@@ -45,6 +45,10 @@ export async function GET(
       return NextResponse.json({ error: 'Course not found' }, { status: 404 });
     }
 
+    if (!course.published) {
+      return NextResponse.json({ error: 'Course not found' }, { status: 404 });
+    }
+
     let enrollment = null;
     let completedLessonIds: string[] = [];
     let quizScores: Record<string, { score: number; passed: boolean; createdAt: Date }[]> = {};
