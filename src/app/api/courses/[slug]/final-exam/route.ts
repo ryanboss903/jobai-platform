@@ -97,10 +97,15 @@ export async function GET(
     }
 
     // Parse options for each question
-    const questions = course.finalExam.questions.map((q) => ({
-      ...q,
-      options: typeof q.options === 'string' ? JSON.parse(q.options) : q.options,
-    }));
+    const questions = course.finalExam.questions.map((q) => {
+      let parsed = [];
+      try {
+        parsed = typeof q.options === 'string' ? JSON.parse(q.options) : (q.options || []);
+      } catch {
+        parsed = [];
+      }
+      return { ...q, options: parsed };
+    });
 
     return NextResponse.json({
       exam: {
