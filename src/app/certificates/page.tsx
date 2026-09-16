@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useUser } from '@clerk/nextjs';
-import { Award, Printer, BookOpen, ShieldCheck, Eye, X, ArrowRight } from 'lucide-react';
+import { Award, Printer, Download, BookOpen, ShieldCheck, Eye, X, ArrowRight } from 'lucide-react';
 import CertificateTemplate from '@/components/CertificateTemplate';
 import FullScreenCertViewer from '@/components/FullScreenCertViewer';
 
@@ -216,8 +216,8 @@ export default function CertificatesPage() {
                       }}
                       className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 px-3 rounded-2xl text-xs transition-all shadow-tactile-emerald flex items-center justify-center gap-1.5 active:translate-y-0.5"
                     >
-                      <Printer className="w-4 h-4" />
-                      <span>Print / PDF</span>
+                      <Download className="w-4 h-4" />
+                      <span>Download PDF</span>
                     </button>
                   </div>
                 </div>

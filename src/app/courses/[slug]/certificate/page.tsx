@@ -8,6 +8,7 @@ import {
   Award, 
   ArrowLeft, 
   Printer, 
+  Download,
   CheckCircle2, 
   XCircle, 
   Clock, 
@@ -188,6 +189,12 @@ export default function CertificatePage() {
               className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 px-6 rounded-2xl text-xs transition-all shadow-tactile-emerald active:translate-y-0.5"
             >
               <Printer className="w-4 h-4" /> Print / Save PDF
+            </button>
+            <button
+              onClick={handlePrint}
+              className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 font-black py-2.5 px-6 rounded-2xl text-xs transition-all shadow-sm active:translate-y-0.5"
+            >
+              <Download className="w-4 h-4" /> Download PDF
             </button>
           </div>
         </div>
