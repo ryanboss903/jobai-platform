@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getCourseFallback, getCourseImage } from '@/lib/course-images';
+import { getCourseFallback, getCourseImage, getCourseGradient } from '@/lib/course-images';
 import { 
   BookOpen, 
   Search, 
@@ -141,7 +141,10 @@ export default function CoursesPage() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto py-2">
       {/* Header Banner */}
-      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4">
+      <div className="relative overflow-hidden p-6 sm:p-8 rounded-[2rem] border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4">
+        <div className="absolute inset-0 hero-gradient-animated bg-gradient-to-br from-emerald-50 via-white to-teal-50" />
+        <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-emerald-100/40 blur-3xl" />
+        <div className="relative z-10">
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
             Certified Learning Tracks
@@ -184,6 +187,7 @@ export default function CoursesPage() {
             ))}
           </div>
         </div>
+        </div>
       </div>
 
       {/* Modern Photographic Course Cards Grid */}
@@ -216,7 +220,7 @@ export default function CoursesPage() {
                 className="bg-white rounded-[2rem] p-5 sm:p-6 border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_36px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group"
               >
                 {/* Photographic Header with Badges */}
-                <div className="relative h-44 w-full rounded-2xl overflow-hidden mb-4 bg-slate-100">
+                <div className="relative h-44 w-full rounded-2xl overflow-hidden mb-4 course-card-gradient course-card-shimmer" style={{ background: getCourseGradient(course) }}>
                   <img
                     src={courseImage}
                     alt={course.title}
@@ -224,7 +228,7 @@ export default function CoursesPage() {
                       event.currentTarget.onerror = null;
                       event.currentTarget.src = getCourseFallback(course);
                     }}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-[1]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 

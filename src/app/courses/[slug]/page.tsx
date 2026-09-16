@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
-import { getCourseFallback, getCourseImage } from '@/lib/course-images';
+import { getCourseFallback, getCourseImage, getCourseGradient } from '@/lib/course-images';
 import { 
   BookOpen, 
   Clock, 
@@ -225,7 +225,7 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
       {/* Hero Card with Lively Image Background */}
       <div className="relative rounded-3xl overflow-hidden border border-slate-100 bg-white shadow-[0_4px_25px_rgba(0,0,0,0.06)]">
         {/* Photographic Background Header */}
-        <div className="relative h-60 sm:h-72 w-full overflow-hidden">
+        <div className="relative h-60 sm:h-72 w-full overflow-hidden course-card-gradient-slow" style={{ background: getCourseGradient(course) }}>
           <Image
             src={headerImage}
             alt={course.title}

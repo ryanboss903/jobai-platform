@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
-import { getCourseFallback, getCourseImage } from '@/lib/course-images';
+import { getCourseFallback, getCourseImage, getCourseGradient } from '@/lib/course-images';
 import { 
   BookOpen, 
   Bot, 
@@ -150,7 +150,12 @@ export default function StudentDashboard() {
       <OnboardingWidget />
 
       {/* Hero Header - Dribbble/Duolingo High-End Porcelain Aesthetic */}
-      <div className="bg-white p-6 sm:p-8 rounded-[2rem] border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4 relative overflow-hidden">
+      <div className="relative overflow-hidden rounded-[2rem] border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+        {/* Animated gradient background */}
+        <div className="absolute inset-0 hero-gradient-animated bg-gradient-to-br from-emerald-50 via-white to-teal-50" />
+        <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-emerald-100/40 blur-3xl -translate-y-1/2 translate-x-1/3" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full bg-emerald-50/60 blur-3xl translate-y-1/3 -translate-x-1/4" />
+        <div className="relative p-6 sm:p-8 space-y-4 z-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
@@ -185,6 +190,7 @@ export default function StudentDashboard() {
               <span>Explore Tracks</span>
             </Link>
           </div>
+        </div>
         </div>
       </div>
 
@@ -321,11 +327,11 @@ export default function StudentDashboard() {
                   className="group bg-white rounded-[1.75rem] p-4 sm:p-5 border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all flex flex-col justify-between"
                 >
                   {/* Photographic Header Container with Overlay */}
-                  <div className="relative h-40 w-full rounded-2xl overflow-hidden mb-3.5 bg-slate-100">
+                  <div className="relative h-40 w-full rounded-2xl overflow-hidden mb-3.5 course-card-gradient" style={{ background: getCourseGradient(course) }}>
                     <img
                       src={courseImage}
                       alt={course.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-[1]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                     
@@ -396,7 +402,7 @@ export default function StudentDashboard() {
                 >
                   <div>
                     {/* Header Image with Badges */}
-                    <div className="relative h-36 w-full rounded-2xl overflow-hidden mb-3 bg-slate-100">
+                    <div className="relative h-36 w-full rounded-2xl overflow-hidden mb-3 course-card-gradient" style={{ background: getCourseGradient(course) }}>
                       <img
                         src={courseImage}
                         alt={course.title}
@@ -404,7 +410,7 @@ export default function StudentDashboard() {
                           event.currentTarget.onerror = null;
                           event.currentTarget.src = getCourseFallback(course);
                         }}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-[1]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                       

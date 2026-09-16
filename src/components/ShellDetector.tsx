@@ -35,15 +35,20 @@ export default function ShellDetector({ children }: { children: React.ReactNode 
           </main>
         )}
         {!isCoachPage && (
-          <footer className="bg-white border-t border-gray-200 py-6 text-center text-xs hidden lg:block mt-auto">
+          <footer className="bg-slate-950 border-t border-slate-800 py-6 text-center text-xs hidden lg:block mt-auto">
             <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-gray-900">Job AI</span>
-                <span className="text-gray-400">— Career Platform</span>
+                <span className="font-semibold text-white">Job AI</span>
+                <span className="text-slate-500">— Career Platform</span>
               </div>
-              <p className="text-gray-400">
+              <p className="text-slate-400">
                 Empowering students with verified free certificates &amp; career coaching.
               </p>
+              <div className="flex gap-1.5">
+                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" style={{ animationDelay: '0.3s' }} />
+                <div className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" style={{ animationDelay: '0.6s' }} />
+              </div>
             </div>
           </footer>
         )}
