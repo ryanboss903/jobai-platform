@@ -123,12 +123,12 @@ export default function NotificationBell() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="relative flex items-center gap-1.5 p-2 rounded-xl hover:bg-slate-100 transition text-slate-600 hover:text-slate-900"
+        className="relative w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-100 transition text-slate-600 hover:text-slate-900"
         title="Notifications"
       >
-        <Bell className="w-[18px] h-[18px]" />
+        <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 min-w-[16px] h-4 flex items-center justify-center bg-blue-600 text-white text-[9px] font-bold rounded-full px-1 ring-2 ring-white">
+          <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 flex items-center justify-center bg-blue-600 text-white text-[9px] font-bold rounded-full px-1 ring-2 ring-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
