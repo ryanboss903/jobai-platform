@@ -117,6 +117,22 @@ export async function POST(req: Request) {
       },
     });
 
+    // Notify the employer about the new application
+    try {
+      const applicantName = dbUser.name || dbUser.email || 'A student';
+      await prisma.notification.create({
+        data: {
+          userId: job.authorId,
+          type: 'new_application',
+          title: 'New Application Received',
+          message: `${applicantName} has applied for "${job.title}" at ${job.company}.`,
+          link: `/employer/jobs/${job.id}/applicants`,
+        },
+      });
+    } catch (notifErr) {
+      console.error('Failed to notify employer:', notifErr);
+    }
+
     return NextResponse.json({ application }, { status: 201 });
   } catch (error) {
     console.error('Application POST error:', error);

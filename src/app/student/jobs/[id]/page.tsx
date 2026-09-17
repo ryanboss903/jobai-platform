@@ -16,10 +16,8 @@ import {
   Zap,
   Globe,
   X,
-  AlertCircle,
   ChevronRight,
 } from 'lucide-react';
-import { getMatchColor } from '@/lib/job-matcher';
 
 interface JobDetail {
   id: string;
@@ -126,6 +124,16 @@ export default function StudentJobDetailPage() {
     }
   }, [jobId]);
 
+  // Close confirmation modal on Escape key
+  useEffect(() => {
+    if (!showConfirmModal) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) setShowConfirmModal(false);
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [showConfirmModal, submitting]);
+
   const toggleBookmark = async () => {
     const prev = isSaved;
     setIsSaved(!prev);
@@ -205,8 +213,6 @@ export default function StudentJobDetailPage() {
       </div>
     );
   }
-
-  const matchColor = matchScore !== null ? getMatchColor(matchScore) : null;
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 py-2">
