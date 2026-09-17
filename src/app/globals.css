@@ -649,6 +649,13 @@ html.dark select { background-color: var(--bg-secondary); color: var(--text-prim
 .animate-slide-up {
   animation: slide-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-down {
+  animation: slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
 .animate-fade-in {
   animation: fade-in 0.2s ease-out forwards;
 }

@@ -11,7 +11,7 @@ import {
   Briefcase,
   AlertCircle,
   X,
-  ChevronRight,
+  CheckCheck,
 } from 'lucide-react';
 
 interface NotificationItem {
@@ -46,6 +46,8 @@ export default function NotificationBell() {
 
   useEffect(() => {
     fetchNotifications();
+    const interval = setInterval(fetchNotifications, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -59,7 +61,6 @@ export default function NotificationBell() {
   }, []);
 
   const handleNotificationClick = async (n: NotificationItem) => {
-    setOpen(false);
     if (!n.read) {
       setNotifications((prev) =>
         prev.map((item) => (item.id === n.id ? { ...item, read: true } : item))
@@ -73,6 +74,25 @@ export default function NotificationBell() {
       } catch (err) {
         console.error('Failed to mark notification read:', err);
       }
+    }
+  };
+
+  const markAllRead = async () => {
+    const unread = notifications.filter((n) => !n.read);
+    if (unread.length === 0) return;
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    try {
+      await Promise.all(
+        unread.map((n) =>
+          fetch('/api/notifications', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ notificationId: n.id }),
+          })
+        )
+      );
+    } catch (err) {
+      console.error('Failed to mark all read:', err);
     }
   };
 
@@ -108,15 +128,17 @@ export default function NotificationBell() {
       >
         <Bell className="w-[18px] h-[18px]" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-blue-600 rounded-full ring-2 ring-white" />
+          <span className="absolute top-1 right-1 min-w-[16px] h-4 flex items-center justify-center bg-blue-600 text-white text-[9px] font-bold rounded-full px-1 ring-2 ring-white">
+            {unreadCount > 9 ? '9+' : unreadCount}
+          </span>
         )}
       </button>
 
       {open && (
         <>
           {/* Mobile: full-width panel from top */}
-          <div className="sm:hidden fixed inset-x-0 top-16 z-50 bg-white shadow-2xl border-b border-slate-200 animate-slide-down">
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-indigo-50/50">
+          <div className="sm:hidden fixed inset-x-0 top-14 z-50 bg-white shadow-2xl border-b border-slate-200 animate-slide-down">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-indigo-50/50">
               <div className="flex items-center gap-2">
                 <Bell className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-extrabold text-slate-900 text-sm">Notifications</h3>
@@ -126,13 +148,24 @@ export default function NotificationBell() {
                   </span>
                 )}
               </div>
-              <button
-                onClick={() => setOpen(false)}
-                className="p-2 -mr-1 rounded-xl hover:bg-slate-100 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
-                aria-label="Close notifications"
-              >
-                <X className="w-5 h-5 text-slate-500" />
-              </button>
+              <div className="flex items-center gap-1">
+                {unreadCount > 0 && (
+                  <button
+                    onClick={markAllRead}
+                    className="p-2 rounded-xl hover:bg-slate-100 transition min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-500"
+                    aria-label="Mark all as read"
+                  >
+                    <CheckCheck className="w-4 h-4" />
+                  </button>
+                )}
+                <button
+                  onClick={() => setOpen(false)}
+                  className="p-2 rounded-xl hover:bg-slate-100 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  aria-label="Close notifications"
+                >
+                  <X className="w-5 h-5 text-slate-500" />
+                </button>
+              </div>
             </div>
 
             <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-50">
@@ -145,7 +178,10 @@ export default function NotificationBell() {
                   <Link
                     key={n.id}
                     href={n.link || '#'}
-                    onClick={() => handleNotificationClick(n)}
+                    onClick={() => {
+                      handleNotificationClick(n);
+                      setOpen(false);
+                    }}
                     className={`flex items-start gap-3 px-4 py-4 min-h-[60px] hover:bg-slate-50 transition active:bg-slate-100 ${
                       !n.read ? 'bg-blue-50/40' : ''
                     }`}
@@ -167,7 +203,7 @@ export default function NotificationBell() {
             </div>
           </div>
           {/* Mobile backdrop */}
-          <div className="sm:hidden fixed inset-0 z-40 bg-black/20" onClick={() => setOpen(false)} />
+          <div className="sm:hidden fixed inset-0 z-40 bg-black/20 backdrop-blur-sm" onClick={() => setOpen(false)} />
 
           {/* Desktop: floating dropdown */}
           <div className="hidden sm:block absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200/80 z-50 overflow-hidden">
@@ -176,11 +212,21 @@ export default function NotificationBell() {
                 <Bell className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-extrabold text-slate-900 text-sm">Notifications</h3>
               </div>
-              {unreadCount > 0 && (
-                <span className="text-[10px] font-black text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
-                  {unreadCount} new
-                </span>
-              )}
+              <div className="flex items-center gap-2">
+                {unreadCount > 0 && (
+                  <>
+                    <button
+                      onClick={markAllRead}
+                      className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 transition px-2 py-1 rounded-lg hover:bg-indigo-50"
+                    >
+                      Mark all read
+                    </button>
+                    <span className="text-[10px] font-black text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                      {unreadCount} new
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
 
             <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
