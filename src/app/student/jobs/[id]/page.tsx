@@ -33,6 +33,11 @@ interface JobDetail {
   skills: string[] | null;
   status: string;
   createdAt: string;
+  source?: string;
+  sourceName?: string | null;
+  externalUrl?: string | null;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
 }
 
 export default function StudentJobDetailPage() {
@@ -286,7 +291,11 @@ export default function StudentJobDetailPage() {
           </div>
           <div>
             <span className="text-slate-400 block text-[10px] font-bold uppercase">Salary</span>
-            <span className="text-slate-900 font-black font-display mt-0.5 block">{job.salary || 'Competitive'}</span>
+            <span className="text-slate-900 font-black font-display mt-0.5 block">
+              {job.salary || (job.salaryMin && job.salaryMax
+                ? `$${(job.salaryMin / 1000).toFixed(0)}k – $${(job.salaryMax / 1000).toFixed(0)}k`
+                : 'Competitive')}
+            </span>
           </div>
           <div>
             <span className="text-slate-400 block text-[10px] font-bold uppercase">Job Type</span>
@@ -314,8 +323,23 @@ export default function StudentJobDetailPage() {
         )}
 
         {/* Primary Apply CTA */}
-        <div className="pt-2">
-          {alreadyApplied || applySuccess ? (
+        <div className="pt-2 space-y-3">
+          {job.source && job.source !== 'internal' ? (
+            <>
+              <a
+                href={job.externalUrl || '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm flex items-center justify-center gap-2 transition-all active:translate-y-0.5 shadow-tactile-emerald"
+              >
+                <Globe className="w-5 h-5" />
+                <span>Apply on {job.sourceName || 'External Site'}</span>
+              </a>
+              <p className="text-xs text-slate-500 text-center font-medium leading-relaxed">
+                This role is hosted externally. You'll finish your application on {job.sourceName || 'the external site'}.
+              </p>
+            </>
+          ) : alreadyApplied || applySuccess ? (
             <div className="w-full py-4 px-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-sm flex items-center justify-center gap-2 shadow-sm font-display">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               <span>Application Submitted with Job AI CV!</span>
@@ -396,8 +420,8 @@ export default function StudentJobDetailPage() {
         })()}
       </div>
 
-      {/* Confirmation Modal before submitting Application */}
-      {showConfirmModal && (
+      {/* Confirmation Modal before submitting Application (internal jobs only) */}
+      {showConfirmModal && !(job.source && job.source !== 'internal') && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 border border-slate-100 animate-slide-up">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">

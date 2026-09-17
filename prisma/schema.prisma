@@ -21,6 +21,12 @@ model User {
   targetRole   String?
   skills       Json?         // ["Excel", "Zendesk", ...] from onboarding
   onboardingData Json?       // Full structured onboarding answers
+  // Phase 5: Matching preferences
+  desiredCategories Json?     // ["Tech", "Customer Support"] 
+  desiredLocation   String?
+  openToRemote      Boolean  @default(false)
+  jobMatchNotify    Boolean  @default(true)  // notification preference
+  jobMatchFrequency String   @default("run") // run | daily
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
@@ -252,11 +258,23 @@ model JobPosting {
   salary        String?
   skills        Json?         // ["Excel", "Customer Service", ...]
   status        String        @default("draft") // draft | active | closed
+  // Phase 5: External ingestion fields
+  source        String        @default("internal") // internal | adzuna | arbeitnow | other
+  externalId    String?       // unique per source
+  externalUrl   String?       // link to original posting
+  sourceName    String?       // e.g. "Adzuna", "Arbeitnow", company name on source
+  ingestedAt    DateTime?
+  lastSeenAt    DateTime?
+  salaryMin     Int?
+  salaryMax     Int?
+  rawPayload    Json?         // original API response for debugging
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
   applications  Application[]
   savedBy       SavedJob[]
+
+  @@unique([source, externalId], name: "source_externalId")
 }
 
 model Application {
@@ -278,12 +296,27 @@ model Notification {
   id        String   @id @default(uuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      String   // application_status | job_closed | quiz_passed | certificate_issued
+  type      String   // application_status | job_closed | job_match | quiz_passed | certificate_issued | new_application
   title     String   @default("")
   message   String
   link      String?
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+// Phase 5: Ingestion run log
+model IngestionRun {
+  id          String   @id @default(uuid())
+  source      String   // adzuna | arbeitnow | all
+  status      String   @default("running") // running | completed | partial | failed
+  fetched     Int      @default(0)
+  inserted    Int      @default(0)
+  updated     Int      @default(0)
+  skipped     Int      @default(0)
+  errored     Int      @default(0)
+  errorMessages Json?
+  durationMs  Int?
+  createdAt   DateTime @default(now())
 }
 
 // Phase 4: Saved/Bookmarked Jobs

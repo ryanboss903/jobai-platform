@@ -37,6 +37,11 @@ interface Job {
   requirements: string | null;
   status: string;
   createdAt: string;
+  source?: string;
+  sourceName?: string | null;
+  externalUrl?: string | null;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
   matchScore?: number;
   matchReasons?: string[];
   _count?: { applications: number };
@@ -66,6 +71,7 @@ const CATEGORIES = ['All', 'Tech', 'Customer Support', 'Sales', 'Admin', 'Market
 export default function StudentJobsPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'saved' | 'applications'>('all');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'internal' | 'external'>('all');
   const [remoteOnly, setRemoteOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -142,11 +148,15 @@ export default function StudentJobsPage() {
   const filteredJobs = displayedJobsList.filter((job) => {
     const matchesCat = selectedCategory === 'All' || job.category === selectedCategory;
     const matchesRemote = !remoteOnly || job.isRemote;
+    const matchesSource =
+      sourceFilter === 'all' ||
+      (sourceFilter === 'internal' && (!job.source || job.source === 'internal')) ||
+      (sourceFilter === 'external' && job.source && job.source !== 'internal');
     const matchesSearch =
       job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       job.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (job.skills && Array.isArray(job.skills) && job.skills.some((s) => s.toLowerCase().includes(searchQuery.toLowerCase())));
-    return matchesCat && matchesRemote && matchesSearch;
+    return matchesCat && matchesRemote && matchesSearch && matchesSource;
   });
 
   return (
@@ -326,6 +336,37 @@ export default function StudentJobsPage() {
                 {cat}
               </button>
             ))}
+            <span className="text-slate-200 mx-1">|</span>
+            <button
+              onClick={() => setSourceFilter('all')}
+              className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-150 active:translate-y-0.5 ${
+                sourceFilter === 'all'
+                  ? 'bg-slate-900 text-white shadow-tactile'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
+              }`}
+            >
+              All Sources
+            </button>
+            <button
+              onClick={() => setSourceFilter('internal')}
+              className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-150 active:translate-y-0.5 ${
+                sourceFilter === 'internal'
+                  ? 'bg-emerald-600 text-white shadow-tactile-emerald'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
+              }`}
+            >
+              PATHFWD
+            </button>
+            <button
+              onClick={() => setSourceFilter('external')}
+              className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-150 active:translate-y-0.5 ${
+                sourceFilter === 'external'
+                  ? 'bg-blue-600 text-white shadow-tactile-emerald'
+                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
+              }`}
+            >
+              External
+            </button>
           </div>
         )}
       </div>
@@ -434,6 +475,7 @@ export default function StudentJobsPage() {
             filteredJobs.map((job) => {
               const isSaved = savedJobIds.includes(job.id);
               const skillsList = Array.isArray(job.skills) ? job.skills : [];
+              const isExternal = job.source && job.source !== 'internal';
 
               return (
                 <div
@@ -442,8 +484,17 @@ export default function StudentJobsPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-4">
-                      <div className="w-13 h-13 rounded-2xl bg-slate-50 text-slate-900 border border-slate-200/80 flex items-center justify-center font-black text-xl shrink-0 font-display">
+                      <div className="w-13 h-13 rounded-2xl bg-slate-50 text-slate-900 border border-slate-200/80 flex items-center justify-center font-black text-xl shrink-0 font-display relative">
                         {job.company.charAt(0).toUpperCase()}
+                        {isExternal ? (
+                          <span className="absolute -bottom-1.5 -right-1.5 text-[8px] font-black bg-blue-600 text-white px-1.5 py-0.5 rounded-full leading-none whitespace-nowrap shadow-sm">
+                            via {job.sourceName || 'External'}
+                          </span>
+                        ) : (
+                          <span className="absolute -bottom-1.5 -right-1.5 text-[8px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded-full leading-none whitespace-nowrap shadow-sm">
+                            PATHFWD
+                          </span>
+                        )}
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -494,6 +545,12 @@ export default function StudentJobsPage() {
                         {job.salary}
                       </span>
                     )}
+                    {!job.salary && job.salaryMin && job.salaryMax && (
+                      <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 font-black text-slate-900 font-display">
+                        <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
+                        ${(job.salaryMin / 1000).toFixed(0)}k – ${(job.salaryMax / 1000).toFixed(0)}k
+                      </span>
+                    )}
                     {job.type && (
                       <span className="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-600 font-bold border border-slate-100 text-[11px]">
                         {job.type}
@@ -530,7 +587,7 @@ export default function StudentJobsPage() {
                       href={`/student/jobs/${job.id}`}
                       className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-tactile-emerald flex items-center justify-center gap-2 transition-all active:translate-y-0.5 ml-auto"
                     >
-                      <span>View Job &amp; Apply</span>
+                      <span>{isExternal ? 'View External' : 'View Job & Apply'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>

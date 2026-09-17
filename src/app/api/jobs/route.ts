@@ -13,6 +13,7 @@ export async function GET(req: Request) {
     const remote = url.searchParams.get('remote');
     const status = url.searchParams.get('status') || 'active';
     const employerId = url.searchParams.get('employerId');
+    const source = url.searchParams.get('source');
     const page = parseInt(url.searchParams.get('page') || '1');
     const limit = parseInt(url.searchParams.get('limit') || '50');
     const skip = (page - 1) * limit;
@@ -48,6 +49,12 @@ export async function GET(req: Request) {
       where.isRemote = true;
     }
 
+    if (source === 'internal') {
+      where.source = 'internal';
+    } else if (source === 'external') {
+      where.source = { not: 'internal' };
+    }
+
     if (search) {
       where.OR = [
         { title: { contains: search, mode: 'insensitive' } },
@@ -71,7 +78,36 @@ export async function GET(req: Request) {
       prisma.jobPosting.count({ where }),
     ]);
 
-    return NextResponse.json({ jobs, total, page, limit });
+    return NextResponse.json({
+      jobs: jobs.map((j) => ({
+        id: j.id,
+        title: j.title,
+        company: j.company,
+        description: j.description,
+        requirements: j.requirements,
+        location: j.location,
+        isRemote: j.isRemote,
+        type: j.type,
+        category: j.category,
+        salary: j.salary,
+        skills: j.skills,
+        status: j.status,
+        createdAt: j.createdAt,
+        source: j.source,
+        externalId: j.externalId,
+        externalUrl: j.externalUrl,
+        sourceName: j.sourceName,
+        salaryMin: j.salaryMin,
+        salaryMax: j.salaryMax,
+        ingestedAt: j.ingestedAt,
+        lastSeenAt: j.lastSeenAt,
+        author: j.author,
+        _count: j._count,
+      })),
+      total,
+      page,
+      limit,
+    });
   } catch (error) {
     console.error('Jobs GET error:', error);
     return NextResponse.json({ error: 'Failed to fetch jobs' }, { status: 500 });

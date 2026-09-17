@@ -35,6 +35,15 @@ export default function SettingsPage() {
   const [courseUpdates, setCourseUpdates] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
 
+  // Job Match Preferences
+  const [desiredCategories, setDesiredCategories] = useState<string[]>([]);
+  const [desiredLocation, setDesiredLocation] = useState('');
+  const [openToRemote, setOpenToRemote] = useState(false);
+  const [jobMatchNotify, setJobMatchNotify] = useState(true);
+  const [jobMatchFrequency, setJobMatchFrequency] = useState('run');
+  const [prefsSaving, setPrefsSaving] = useState(false);
+  const [prefsSaved, setPrefsSaved] = useState(false);
+
   useEffect(() => {
     fetch('/api/user/profile')
       .then(r => r.json())
@@ -52,6 +61,20 @@ export default function SettingsPage() {
       })
       .catch(() => setLoading(false));
   }, [user]);
+
+  // Fetch job match preferences
+  useEffect(() => {
+    fetch('/api/user/preferences')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.desiredCategories) setDesiredCategories(d.desiredCategories);
+        if (d.desiredLocation) setDesiredLocation(d.desiredLocation);
+        if (d.openToRemote !== undefined) setOpenToRemote(d.openToRemote);
+        if (d.jobMatchNotify !== undefined) setJobMatchNotify(d.jobMatchNotify);
+        if (d.jobMatchFrequency) setJobMatchFrequency(d.jobMatchFrequency);
+      })
+      .catch(() => {});
+  }, []);
 
   // Auto-scroll to name field if coming from dashboard banner
   useEffect(() => {
@@ -88,6 +111,35 @@ export default function SettingsPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handlePrefsSave = async () => {
+    setPrefsSaving(true);
+    try {
+      await fetch('/api/user/preferences', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          desiredCategories,
+          desiredLocation,
+          openToRemote,
+          jobMatchNotify,
+          jobMatchFrequency,
+        }),
+      });
+      setPrefsSaved(true);
+      setTimeout(() => setPrefsSaved(false), 2500);
+    } catch (err) {
+      console.error('Preferences save failed:', err);
+    } finally {
+      setPrefsSaving(false);
+    }
+  };
+
+  const toggleCategory = (cat: string) => {
+    setDesiredCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
   };
 
   const tabs = [
@@ -244,6 +296,7 @@ export default function SettingsPage() {
 
           {/* Notifications Tab */}
           {activeTab === 'notifications' && (
+            <>
             <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
               <div className="p-6 border-b border-slate-100">
                 <h2 className="font-bold text-slate-900 font-display">Notification Preferences</h2>
@@ -288,6 +341,144 @@ export default function SettingsPage() {
                 </button>
               </div>
             </div>
+
+            {/* Job Match Preferences */}
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
+              <div className="p-6 border-b border-slate-100">
+                <h2 className="font-bold text-slate-900 font-display">Job Match Preferences</h2>
+                <p className="text-sm text-slate-500 mt-1">Customize which jobs you get matched with and notified about.</p>
+              </div>
+              <div className="p-6 space-y-6">
+                {/* Desired Categories */}
+                <div className="space-y-3">
+                  <label className="text-sm font-bold text-slate-700">Desired Job Categories</label>
+                  <p className="text-xs text-slate-500">Select the categories you are interested in. Jobs in these categories will score higher.</p>
+                  <div className="flex flex-wrap gap-2">
+                    {['Tech', 'Customer Support', 'Sales', 'Admin', 'Marketing'].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => toggleCategory(cat)}
+                        className={`px-4 py-2 rounded-xl text-sm font-bold transition border-2 ${
+                          desiredCategories.includes(cat)
+                            ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
+                            : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Desired Location */}
+                <div className="space-y-2">
+                  <label className="text-sm font-bold text-slate-700">Preferred Location</label>
+                  <input
+                    type="text"
+                    value={desiredLocation}
+                    onChange={(e) => setDesiredLocation(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400 transition outline-none"
+                    placeholder="e.g. Nairobi, Lagos, Remote"
+                  />
+                  <p className="text-xs text-slate-400">Jobs in this location will score higher.</p>
+                </div>
+
+                {/* Remote Toggle */}
+                <div className="flex items-center justify-between p-4 bg-[#f8f9fa] rounded-xl border border-slate-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-sm">
+                      <Globe className="w-5 h-5 text-slate-600" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-900 text-sm">Open to Remote Work</p>
+                      <p className="text-xs text-slate-500">Match with remote job opportunities</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setOpenToRemote(!openToRemote)}
+                    className={`relative w-12 h-6 rounded-full transition-colors ${
+                      openToRemote ? 'bg-emerald-500' : 'bg-slate-300'
+                    }`}
+                  >
+                    <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                      openToRemote ? 'translate-x-6' : 'translate-x-0'
+                    }`} />
+                  </button>
+                </div>
+
+                {/* Notification On/Off */}
+                <div className="flex items-center justify-between p-4 bg-[#f8f9fa] rounded-xl border border-slate-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-sm">
+                      <Bell className="w-5 h-5 text-slate-600" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-slate-900 text-sm">Job Match Notifications</p>
+                      <p className="text-xs text-slate-500">Get notified when a strong job match is found</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setJobMatchNotify(!jobMatchNotify)}
+                    className={`relative w-12 h-6 rounded-full transition-colors ${
+                      jobMatchNotify ? 'bg-emerald-500' : 'bg-slate-300'
+                    }`}
+                  >
+                    <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                      jobMatchNotify ? 'translate-x-6' : 'translate-x-0'
+                    }`} />
+                  </button>
+                </div>
+
+                {/* Frequency Selector */}
+                {jobMatchNotify && (
+                  <div className="space-y-3">
+                    <label className="text-sm font-bold text-slate-700">Notification Frequency</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        onClick={() => setJobMatchFrequency('run')}
+                        className={`p-4 rounded-xl border-2 text-left transition ${
+                          jobMatchFrequency === 'run'
+                            ? 'border-emerald-500 bg-emerald-50 shadow-sm'
+                            : 'border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <p className={`font-bold text-sm ${jobMatchFrequency === 'run' ? 'text-emerald-700' : 'text-slate-900'}`}>
+                          Every Run
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5">Get notified as soon as matches are found</p>
+                      </button>
+                      <button
+                        onClick={() => setJobMatchFrequency('daily')}
+                        className={`p-4 rounded-xl border-2 text-left transition ${
+                          jobMatchFrequency === 'daily'
+                            ? 'border-emerald-500 bg-emerald-50 shadow-sm'
+                            : 'border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <p className={`font-bold text-sm ${jobMatchFrequency === 'daily' ? 'text-emerald-700' : 'text-slate-900'}`}>
+                          Daily Digest
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5">Receive a summary once per day</p>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={handlePrefsSave}
+                  disabled={prefsSaving}
+                  className={`px-6 py-3 rounded-xl font-bold text-sm transition flex items-center gap-2 ${
+                    prefsSaved
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px]'
+                  }`}
+                >
+                  {prefsSaved ? <CheckCircle2 className="w-4 h-4" /> : <Save className="w-4 h-4" />}
+                  <span>{prefsSaved ? 'Saved!' : prefsSaving ? 'Saving...' : 'Save Job Preferences'}</span>
+                </button>
+              </div>
+            </div>
+            </>
           )}
 
           {/* Language Tab */}

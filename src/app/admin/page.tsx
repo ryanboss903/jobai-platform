@@ -9,7 +9,8 @@ import {
   CheckCircle, 
   AlertCircle, 
   TrendingUp,
-  Settings
+  Settings,
+  Database
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -63,7 +64,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Curation & Moderation Panels */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         {/* Panel 1: Course Catalog Curation */}
         <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-4">
@@ -116,6 +117,31 @@ export default function AdminDashboard() {
             <div className="text-sm font-bold text-slate-800">All Employer Jobs Verified</div>
             <div className="text-xs text-slate-500">Queue is clear!</div>
           </div>
+        </div>
+
+        {/* Panel 3: Ingestion Monitoring */}
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.04)] space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2 font-display">
+              <Database className="w-5 h-5 text-emerald-600" />
+              <span>External Job Ingestion</span>
+            </h2>
+            <span className="text-xs bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+              Phase 5
+            </span>
+          </div>
+
+          <p className="text-sm text-slate-600">
+            Monitor Adzuna and Arbeitnow feed ingestion runs, check for errors, and track sync health.
+          </p>
+
+          <Link
+            href="/admin/ingestion"
+            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 touch-target text-sm shadow-[0_3px_0_#15803d] active:shadow-none active:translate-y-[3px]"
+          >
+            <Database className="w-4 h-4" />
+            <span>View Ingestion Log</span>
+          </Link>
         </div>
 
       </div>
