@@ -28,6 +28,7 @@ export default function PostJobPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [publishedStatus, setPublishedStatus] = useState<'draft' | 'active'>('draft');
 
   const [title, setTitle] = useState('');
   const [company, setCompany] = useState('');
@@ -78,6 +79,7 @@ export default function PostJobPage() {
       }
 
       setSuccess(true);
+      setPublishedStatus(status);
       setTimeout(() => router.push('/employer/jobs'), 1500);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
@@ -92,8 +94,14 @@ export default function PostJobPage() {
         <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto">
           <Check className="w-8 h-8 text-emerald-600" />
         </div>
-        <h1 className="text-2xl font-extrabold text-slate-900 font-display">Job Posted Successfully!</h1>
-        <p className="text-sm text-slate-600">Your listing is now live and students can start applying.</p>
+        <h1 className="text-2xl font-extrabold text-slate-900 font-display">
+          {publishedStatus === 'active' ? 'Job Posted Successfully!' : 'Job Saved as Draft!'}
+        </h1>
+        <p className="text-sm text-slate-600">
+          {publishedStatus === 'active'
+            ? 'Your listing is now live and students can start applying.'
+            : 'Your listing is saved as a draft. Publish it when you\'re ready to start receiving applications.'}
+        </p>
         <Link
           href="/employer/jobs"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-500 transition shadow-[0_3px_0_#15803d]"

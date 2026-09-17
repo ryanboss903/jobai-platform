@@ -21,7 +21,20 @@ export async function GET(req: Request) {
     const where: any = {};
 
     if (employerId) {
-      where.authorId = employerId;
+      // Resolve "me" to the authenticated user's DB ID
+      if (employerId === 'me') {
+        const user = await currentUser();
+        if (!user?.id) {
+          return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+        const dbUser = await prisma.user.findUnique({ where: { clerkId: user.id } });
+        if (!dbUser) {
+          return NextResponse.json({ error: 'User not found' }, { status: 404 });
+        }
+        where.authorId = dbUser.id;
+      } else {
+        where.authorId = employerId;
+      }
       // Employer can see all their own jobs regardless of status
     } else {
       where.status = status;

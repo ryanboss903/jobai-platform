@@ -12,6 +12,14 @@ const STATUS_LABELS: Record<string, string> = {
   hired: 'Hired',
 };
 
+const STATUS_PAST_MAP: Record<string, string> = {
+  applied: 'received',
+  viewed: 'been viewed',
+  shortlisted: 'been shortlisted',
+  rejected: 'been rejected',
+  hired: 'been hired',
+};
+
 // GET /api/applications/[id] — Fetch single application with applicant CV and job details
 export async function GET(req: Request, { params }: { params: { id: string } }) {
   try {
@@ -48,6 +56,30 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 
     if (!application) {
       return NextResponse.json({ error: 'Application not found' }, { status: 404 });
+    }
+
+    // Authorization: only the job author (employer) or the applicant (student) can view
+    const dbUser = await prisma.user.findUnique({ where: { clerkId: user.id } });
+    if (!dbUser) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+    const isApplicant = application.applicantId === dbUser.id;
+    const isEmployer = application.job.authorId === dbUser.id;
+    const isAdmin = dbUser.role === 'ADMIN';
+    if (!isApplicant && !isEmployer && !isAdmin) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    // Students viewing their own application get limited data (no CV exposure)
+    if (isApplicant && !isEmployer && !isAdmin) {
+      return NextResponse.json({
+        application: {
+          id: application.id,
+          status: application.status,
+          matchScore: application.matchScore,
+          job: application.job,
+        },
+      });
     }
 
     return NextResponse.json({ application });
@@ -98,13 +130,13 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     });
 
     // Notify the student about the status change
-    const statusLabel = STATUS_LABELS[status] || status;
+    const pastTense = STATUS_PAST_MAP[status] || status;
     await prisma.notification.create({
       data: {
         userId: application.applicantId,
         type: 'application_status',
         title: 'Application Update',
-        message: `Your application for "${application.job.title}" at ${application.job.company} has been ${statusLabel.toLowerCase()}.`,
+        message: `Your application for "${application.job.title}" at ${application.job.company} has ${pastTense}.`,
         link: '/student/applications',
       },
     });

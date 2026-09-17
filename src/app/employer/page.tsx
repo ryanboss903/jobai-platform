@@ -83,7 +83,7 @@ export default function EmployerDashboard() {
     }
 
     fetchEmployerData();
-  }, []);
+  }, [authorized]);
 
   if (!authorized) {
     return <div className="py-16 text-center text-sm font-semibold text-slate-500">Checking your workspace access…</div>;

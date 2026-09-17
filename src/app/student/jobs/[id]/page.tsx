@@ -70,7 +70,13 @@ export default function StudentJobDetailPage() {
 
         if (jobRes.ok) {
           const data = await jobRes.json();
-          setJob(data.job || null);
+          const fetchedJob = data.job || null;
+          // Only show active jobs to students
+          if (fetchedJob && fetchedJob.status !== 'active') {
+            setJob(null);
+          } else {
+            setJob(fetchedJob);
+          }
         }
 
         if (cvRes.ok) {
@@ -158,7 +164,7 @@ export default function StudentJobDetailPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           jobId,
-          matchScore: matchScore || 50,
+          matchScore: matchScore || undefined,
         }),
       });
 

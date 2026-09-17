@@ -93,7 +93,7 @@ export default function StudentJobsPage() {
         const [matchRes, savedRes, appsRes] = await Promise.all([
           fetch('/api/jobs/match'),
           fetch('/api/saved-jobs'),
-          fetch('/api/student/applications'),
+          fetch('/api/applications'),
         ]);
 
         if (matchRes.ok) {
@@ -141,6 +141,8 @@ export default function StudentJobsPage() {
       }
     } catch (err) {
       console.error('Failed to update saved job:', err);
+      // Rollback optimistic update
+      setSavedJobIds(isSaved ? [...savedJobIds, jobId] : savedJobIds.filter((id) => id !== jobId));
     }
   };
 

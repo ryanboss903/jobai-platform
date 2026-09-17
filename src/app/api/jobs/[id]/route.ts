@@ -4,7 +4,7 @@ import { currentUser } from '@clerk/nextjs/server';
 
 export const dynamic = 'force-dynamic';
 
-// GET /api/jobs/[id] — Fetch single job
+// GET /api/jobs/[id] — Fetch single job (public for active, employer-only for draft/closed)
 export async function GET(req: Request, { params }: { params: { id: string } }) {
   try {
     const job = await prisma.jobPosting.findUnique({
@@ -17,6 +17,18 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
+    }
+
+    // Non-active jobs are only visible to the job's author (employer) or admin
+    if (job.status !== 'active') {
+      const user = await currentUser();
+      if (!user?.id) {
+        return NextResponse.json({ error: 'Job not found' }, { status: 404 });
+      }
+      const dbUser = await prisma.user.findUnique({ where: { clerkId: user.id } });
+      if (!dbUser || (job.authorId !== dbUser.id && dbUser.role !== 'ADMIN')) {
+        return NextResponse.json({ error: 'Job not found' }, { status: 404 });
+      }
     }
 
     return NextResponse.json({ job });
