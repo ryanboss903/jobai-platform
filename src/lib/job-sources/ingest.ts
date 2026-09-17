@@ -196,7 +196,11 @@ export async function runFullIngestion(
     console.warn("Adzuna adapter skipped:", (err as Error).message);
   }
 
-  adapters.push(new ArbeitnowAdapter());
+  try {
+    adapters.push(new ArbeitnowAdapter());
+  } catch (err) {
+    console.warn("Arbeitnow adapter skipped:", (err as Error).message);
+  }
 
   const summaries: IngestionSummary[] = [];
 

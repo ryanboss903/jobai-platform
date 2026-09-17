@@ -113,50 +113,108 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200/80 z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-indigo-50/50">
-            <div className="flex items-center gap-2">
-              <Bell className="w-4 h-4 text-indigo-600" />
-              <h3 className="font-extrabold text-slate-900 text-sm">Notifications</h3>
+        <>
+          {/* Mobile: full-width panel from top */}
+          <div className="sm:hidden fixed inset-x-0 top-16 z-50 bg-white shadow-2xl border-b border-slate-200 animate-slide-down">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-indigo-50/50">
+              <div className="flex items-center gap-2">
+                <Bell className="w-4 h-4 text-indigo-600" />
+                <h3 className="font-extrabold text-slate-900 text-sm">Notifications</h3>
+                {unreadCount > 0 && (
+                  <span className="text-[10px] font-black text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                    {unreadCount} new
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={() => setOpen(false)}
+                className="p-2 -mr-1 rounded-xl hover:bg-slate-100 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
+                aria-label="Close notifications"
+              >
+                <X className="w-5 h-5 text-slate-500" />
+              </button>
             </div>
-            {unreadCount > 0 && (
-              <span className="text-[10px] font-black text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
-                {unreadCount} new
-              </span>
-            )}
-          </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
-            {loading ? (
-              <div className="py-8 text-center text-slate-400 text-xs font-bold">Loading updates...</div>
-            ) : notifications.length === 0 ? (
-              <div className="py-8 text-center text-slate-400 text-xs font-bold">No notifications yet</div>
-            ) : (
-              notifications.map((n) => (
-                <Link
-                  key={n.id}
-                  href={n.link || '#'}
-                  onClick={() => handleNotificationClick(n)}
-                  className={`flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition ${
-                    !n.read ? 'bg-blue-50/40' : ''
-                  }`}
-                >
-                  <div className="mt-0.5 p-1.5 rounded-lg bg-slate-100/80 shrink-0">{getIcon(n.type)}</div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <p className="text-xs font-extrabold text-slate-900 truncate">{n.title}</p>
-                      {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />}
+            <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-50">
+              {loading ? (
+                <div className="py-10 text-center text-slate-400 text-xs font-bold">Loading updates...</div>
+              ) : notifications.length === 0 ? (
+                <div className="py-10 text-center text-slate-400 text-xs font-bold">No notifications yet</div>
+              ) : (
+                notifications.map((n) => (
+                  <Link
+                    key={n.id}
+                    href={n.link || '#'}
+                    onClick={() => handleNotificationClick(n)}
+                    className={`flex items-start gap-3 px-4 py-4 min-h-[60px] hover:bg-slate-50 transition active:bg-slate-100 ${
+                      !n.read ? 'bg-blue-50/40' : ''
+                    }`}
+                  >
+                    <div className="mt-0.5 p-2 rounded-lg bg-slate-100/80 shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center">{getIcon(n.type)}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <p className="text-xs font-extrabold text-slate-900 truncate">{n.title}</p>
+                        {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />}
+                      </div>
+                      <p className="text-[11px] text-slate-600 leading-snug line-clamp-2 mt-0.5 font-medium">{n.message}</p>
+                      <p className="text-[10px] text-slate-400 mt-1 font-semibold">
+                        {new Date(n.createdAt).toLocaleDateString()}
+                      </p>
                     </div>
-                    <p className="text-[11px] text-slate-600 leading-snug line-clamp-2 mt-0.5 font-medium">{n.message}</p>
-                    <p className="text-[10px] text-slate-400 mt-1 font-semibold">
-                      {new Date(n.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                </Link>
-              ))
-            )}
+                  </Link>
+                ))
+              )}
+            </div>
           </div>
-        </div>
+          {/* Mobile backdrop */}
+          <div className="sm:hidden fixed inset-0 z-40 bg-black/20" onClick={() => setOpen(false)} />
+
+          {/* Desktop: floating dropdown */}
+          <div className="hidden sm:block absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200/80 z-50 overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-indigo-50/50">
+              <div className="flex items-center gap-2">
+                <Bell className="w-4 h-4 text-indigo-600" />
+                <h3 className="font-extrabold text-slate-900 text-sm">Notifications</h3>
+              </div>
+              {unreadCount > 0 && (
+                <span className="text-[10px] font-black text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+                  {unreadCount} new
+                </span>
+              )}
+            </div>
+
+            <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
+              {loading ? (
+                <div className="py-8 text-center text-slate-400 text-xs font-bold">Loading updates...</div>
+              ) : notifications.length === 0 ? (
+                <div className="py-8 text-center text-slate-400 text-xs font-bold">No notifications yet</div>
+              ) : (
+                notifications.map((n) => (
+                  <Link
+                    key={n.id}
+                    href={n.link || '#'}
+                    onClick={() => handleNotificationClick(n)}
+                    className={`flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition ${
+                      !n.read ? 'bg-blue-50/40' : ''
+                    }`}
+                  >
+                    <div className="mt-0.5 p-1.5 rounded-lg bg-slate-100/80 shrink-0">{getIcon(n.type)}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <p className="text-xs font-extrabold text-slate-900 truncate">{n.title}</p>
+                        {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />}
+                      </div>
+                      <p className="text-[11px] text-slate-600 leading-snug line-clamp-2 mt-0.5 font-medium">{n.message}</p>
+                      <p className="text-[10px] text-slate-400 mt-1 font-semibold">
+                        {new Date(n.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </Link>
+                ))
+              )}
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

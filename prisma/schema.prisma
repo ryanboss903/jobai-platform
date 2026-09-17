@@ -1,4 +1,4 @@
-// Prisma Schema for PathFwd (Supports both Neon PostgreSQL & SQLite)
+// Prisma Schema for Job AI Technologies (Supports both Neon PostgreSQL & SQLite)
 
 generator client {
   provider = "prisma-client-js"
@@ -48,7 +48,7 @@ model Course {
   id              String   @id @default(uuid())
   slug            String   @unique
   title           String
-  provider        String   // e.g. "PathFwd Originals"
+  provider        String   // e.g. "Job AI Technologies"
   category        String   // JobReadiness, CVAndInterview, DigitalSkills, AILiteracy, DataAnalytics, Cybersecurity, ProfessionalSkills
   durationHours   Int      @default(4)
   certificateType String   // "Free Certificate", "Free to Audit", "Paid Optional"

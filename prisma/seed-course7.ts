@@ -966,7 +966,7 @@ async function main() {
         slug: 'project-management',
         description: 'A comprehensive, practical course that teaches you to plan, execute, and deliver projects successfully. From initiation and planning to risk management, Agile methodologies, and project closure, this course covers the full project life cycle. Designed for aspiring project managers, team leads, and anyone who wants to deliver results on time, within budget, and to quality standards. Includes Scrum, Kanban, stakeholder management, and career development guidance.',
         category: 'ProfessionalSkills',
-        provider: 'PathFwd',
+        provider: 'Job AI Technologies',
         durationHours: 20,
         level: 'Beginner',
         certificateType: 'Free Certificate',

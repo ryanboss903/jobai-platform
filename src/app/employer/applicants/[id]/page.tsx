@@ -215,7 +215,7 @@ export default function ApplicantDetailPage() {
           </div>
         </div>
 
-        {/* Right Column: Embedded PATHFWD CV */}
+        {/* Right Column: Embedded Job AI CV */}
         <div className="lg:col-span-8 space-y-3">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">

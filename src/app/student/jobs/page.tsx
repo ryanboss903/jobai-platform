@@ -355,7 +355,7 @@ export default function StudentJobsPage() {
                   : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
               }`}
             >
-              PATHFWD
+              Job AI
             </button>
             <button
               onClick={() => setSourceFilter('external')}
@@ -492,7 +492,7 @@ export default function StudentJobsPage() {
                           </span>
                         ) : (
                           <span className="absolute -bottom-1.5 -right-1.5 text-[8px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded-full leading-none whitespace-nowrap shadow-sm">
-                            PATHFWD
+                            Job AI
                           </span>
                         )}
                       </div>

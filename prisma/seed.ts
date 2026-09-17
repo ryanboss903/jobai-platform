@@ -695,7 +695,7 @@ async function main() {
         description:
           'A comprehensive, practical guide to crafting ATS-optimized CVs, writing compelling cover letters, and mastering every stage of the interview process. This course covers everything from understanding how applicant tracking systems parse your CV to negotiating your salary offer. Each lesson includes real-world templates, scripts, checklists, and examples you can use immediately in your job search.',
         category: 'CVAndInterview',
-        provider: 'PathFwd',
+        provider: 'Job AI Technologies',
         durationHours: 16,
         level: 'Beginner',
         certificateType: 'Free Certificate',
@@ -1320,7 +1320,7 @@ async function main() {
         description:
           'Master the foundations of digital marketing including social media strategy, SEO, email marketing, analytics, and paid advertising. Build a portfolio of real marketing skills.',
         category: 'DigitalSkills',
-        provider: 'PathFwd',
+        provider: 'Job AI Technologies',
         durationHours: 16,
         level: 'Beginner',
         certificateType: 'Free Certificate',
@@ -1936,7 +1936,7 @@ async function main() {
         description:
           'Understand how AI works and master the art of prompt engineering. Learn to use AI tools for writing, research, coding, and career development.',
         category: 'AILiteracy',
-        provider: 'PathFwd',
+        provider: 'Job AI Technologies',
         durationHours: 14,
         level: 'Beginner',
         certificateType: 'Free Certificate',

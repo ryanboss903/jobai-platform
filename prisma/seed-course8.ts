@@ -1496,7 +1496,7 @@ async function main() {
         slug: 'ai-for-everyone',
         description: 'A comprehensive, practical course that demystifies AI and teaches you to use it effectively in your career and daily life. From understanding what AI is and navigating the tool landscape, to mastering prompt engineering, using AI for writing, research, coding, and business, this course covers everything you need to become an AI power user. Includes African-focused examples, ethical guidelines, and a roadmap for building an AI-powered career. No coding experience required.',
         category: 'AITools',
-        provider: 'PathFwd',
+        provider: 'Job AI Technologies',
         durationHours: 20,
         level: 'Beginner',
         certificateType: 'Free Certificate',

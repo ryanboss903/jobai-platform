@@ -4845,7 +4845,7 @@ async function main() {
           slug: courseData.slug,
           description: `A comprehensive course on ${courseData.title.toLowerCase()} covering fundamentals, practical strategies, and real-world applications relevant to African youth.`,
           category: courseData.category,
-          provider: 'PathFwd',
+          provider: 'Job AI Technologies',
           durationHours: courseData.hours,
           level: 'Beginner',
           certificateType: 'Free Certificate',

@@ -1066,7 +1066,7 @@ async function main() {
         slug: 'cybersecurity',
         description: 'A comprehensive, practical course that equips you with the knowledge and skills to protect yourself, your data, and your finances in the digital world. From understanding threats and social engineering to securing passwords, networks, and mobile money, this course covers everything you need to stay safe online. Designed for the African context with real-world examples of mobile money fraud, SIM swapping, and local cyber threats.',
         category: 'DigitalSafety',
-        provider: 'PathFwd',
+        provider: 'Job AI Technologies',
         durationHours: 20,
         level: 'Beginner',
         certificateType: 'Free Certificate',

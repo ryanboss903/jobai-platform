@@ -1,4 +1,4 @@
-# PathFwd Developer Notes & Phase 1 Handover (DEV_NOTES.md)
+# Job AI Developer Notes & Phase 1 Handover (DEV_NOTES.md)
 
 ## Phase 1 Overhaul Completed Summary
 

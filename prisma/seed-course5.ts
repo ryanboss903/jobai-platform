@@ -1242,7 +1242,7 @@ async function main() {
         slug: 'data-analytics',
         description: 'A comprehensive, practical course that takes you from zero to confident data analyst. Learn Excel for data analysis — formulas, functions, PivotTables, charts, and dashboards. Then master SQL — the language of databases — from basic queries to advanced analytical techniques. This course includes real-world datasets, hands-on exercises, and portfolio-ready projects that demonstrate your skills to employers.',
         category: 'DataAnalytics',
-        provider: 'PathFwd',
+        provider: 'Job AI Technologies',
         durationHours: 22,
         level: 'Beginner',
         certificateType: 'Free Certificate',

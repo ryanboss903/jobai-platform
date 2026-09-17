@@ -198,7 +198,7 @@ const courses = [
 ];
 
 async function main() {
-  console.log('Seeding PathFwd courses database...');
+  console.log('Seeding Job AI courses database...');
   await prisma.course.deleteMany();
 
   for (const course of courses) {

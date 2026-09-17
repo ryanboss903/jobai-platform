@@ -460,7 +460,7 @@ export default function StudentDashboard() {
             className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm animate-fade-in print:hidden"
             onClick={() => setShowCvModal(false)}
           />
-          <div className="relative z-10 bg-white rounded-3xl shadow-2xl border border-gray-200 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up print:shadow-none print:border-none print:max-w-none print:max-h-none">
+          <div className="relative z-10 bg-white rounded-3xl shadow-2xl border border-gray-200 w-full max-w-full sm:max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up print:shadow-none print:border-none print:max-w-none print:max-h-none">
             {/* Modal Header (Hidden on print) */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-slate-50 print:hidden">
               <div className="flex items-center gap-3">
@@ -468,10 +468,10 @@ export default function StudentDashboard() {
                   <FileText className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-gray-900">
+                  <h3 className="text-sm font-bold text-gray-900 truncate">
                     {savedCv.personal?.name || 'Active CV Preview'}
                   </h3>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[11px] text-gray-500 truncate">
                     {savedCv.personal?.targetRole || 'Saved Resume'} • Verified Job AI Format
                   </p>
                 </div>
