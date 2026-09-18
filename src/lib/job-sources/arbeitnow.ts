@@ -33,7 +33,8 @@ export class ArbeitnowAdapter implements JobSourceAdapter {
 
     while (jobs.length < MAX_RESULTS) {
       const response = await fetch(
-        `https://api.arbeitnow.com/v1/job-posts?page=${page}&per_page=${PER_PAGE}`
+        `https://www.arbeitnow.com/api/job-board-api?page=${page}`,
+        { headers: { Accept: 'application/json' }, next: { revalidate: 900 } }
       );
 
       if (!response.ok) {

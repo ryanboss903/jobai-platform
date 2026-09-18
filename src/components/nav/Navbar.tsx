@@ -83,9 +83,10 @@ export default function Navbar() {
             />
           </div>
 
-          {/* Mobile: bell + avatar only */}
+          {/* Mobile: bell, theme toggle, and avatar */}
           <div className="flex sm:hidden items-center gap-1">
             <NotificationBell />
+            <ThemeToggle />
             <UserButton 
               afterSignOutUrl="/sign-in"
               appearance={{

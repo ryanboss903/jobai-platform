@@ -41,6 +41,14 @@ export async function GET() {
       });
     }
 
+    const persistedSynthetic = await prisma.notification.findMany({
+      where: { userId: dbUser.id, type: { in: ['quiz_passed', 'quiz_failed', 'certificate_issued'] } },
+      select: { type: true, message: true, link: true, isRead: true },
+    });
+    const syntheticState = new Map(
+      persistedSynthetic.map((item) => [`${item.type}|${item.message}|${item.link || ''}`, item.isRead])
+    );
+
     // 2. On-the-fly quiz attempts
     const recentAttempts = await prisma.quizAttempt.findMany({
       where: { userId: dbUser.id },
@@ -65,7 +73,7 @@ export async function GET() {
         type: attempt.passed ? 'quiz_passed' : 'quiz_failed',
         title: attempt.passed ? 'Quiz Passed!' : 'Quiz Not Passed',
         message: `You scored ${attempt.score}% on "${lessonTitle}"`,
-        read: false,
+        read: syntheticState.get(`quiz_${attempt.passed ? 'passed' : 'failed'}|You scored ${attempt.score}% on "${lessonTitle}"|/courses/${courseSlug}/lessons/${attempt.quiz.lesson.id}/quiz`) ?? false,
         createdAt: attempt.createdAt.toISOString(),
         link: `/courses/${courseSlug}/lessons/${attempt.quiz.lesson.id}/quiz`,
       });
@@ -87,7 +95,7 @@ export async function GET() {
         type: 'certificate_issued',
         title: 'Certificate Issued!',
         message: `You earned a certificate for "${cert.course.title}"`,
-        read: false,
+        read: syntheticState.get(`certificate_issued|You earned a certificate for "${cert.course.title}"|/courses/${cert.course.slug}/certificate`) ?? false,
         createdAt: cert.issuedAt.toISOString(),
         link: `/courses/${cert.course.slug}/certificate`,
       });
@@ -114,12 +122,30 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'Notification ID required' }, { status: 400 });
     }
 
-    // If it's a real DB notification (not synthetic quiz/cert ID)
+    const dbUser = await prisma.user.findUnique({ where: { clerkId: user.id } });
+    if (!dbUser) return NextResponse.json({ error: 'User not found' }, { status: 404 });
+
     if (!notificationId.startsWith('quiz-') && !notificationId.startsWith('cert-') && !notificationId.startsWith('exam-')) {
-      await prisma.notification.update({
-        where: { id: notificationId },
+      await prisma.notification.updateMany({
+        where: { id: notificationId, userId: dbUser.id },
         data: { isRead: true },
       });
+    } else {
+      const prefix = notificationId.split('-')[0];
+      const sourceId = notificationId.slice(prefix.length + 1);
+      if (prefix === 'quiz') {
+        const attempt = await prisma.quizAttempt.findUnique({
+          where: { id: sourceId },
+          include: { quiz: { include: { lesson: { include: { course: { select: { slug: true, title: true } } } } } } },
+        });
+        if (attempt && attempt.userId === dbUser.id) {
+          const message = `You scored ${attempt.score}% on "${attempt.quiz.lesson.title}"`;
+          await prisma.notification.create({ data: { userId: dbUser.id, type: attempt.passed ? 'quiz_passed' : 'quiz_failed', title: attempt.passed ? 'Quiz Passed!' : 'Quiz Not Passed', message, link: `/courses/${attempt.quiz.lesson.course.slug}/lessons/${attempt.quiz.lesson.id}/quiz`, isRead: true } });
+        }
+      } else if (prefix === 'cert') {
+        const cert = await prisma.certificate.findFirst({ where: { id: sourceId, userId: dbUser.id }, include: { course: { select: { slug: true, title: true } } } });
+        if (cert) await prisma.notification.create({ data: { userId: dbUser.id, type: 'certificate_issued', title: 'Certificate Issued!', message: `You earned a certificate for "${cert.course.title}"`, link: `/courses/${cert.course.slug}/certificate`, isRead: true } });
+      }
     }
 
     return NextResponse.json({ success: true });

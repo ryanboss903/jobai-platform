@@ -9,6 +9,7 @@ const isPublicRoute = createRouteMatcher([
   '/verify(.*)',
   '/api/verify(.*)',
   '/api/webhooks(.*)',
+  '/api/ingest/jobs',
 ]);
 
 export default clerkMiddleware(async (auth, request) => {

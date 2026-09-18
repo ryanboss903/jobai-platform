@@ -39,7 +39,8 @@ export async function GET() {
 
     // Parse student's CV data safely
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const cvData = dbUser.cv ? (dbUser.cv.jsonContent as any) : null;
+    const rawCvData = dbUser.cv?.jsonContent as Record<string, unknown> | null;
+    const cvData = rawCvData && Object.keys(rawCvData).length > 0 ? rawCvData : null;
     
     // Parse student's DB onboarding skills
     const onboardingSkills = Array.isArray(dbUser.skills) ? (dbUser.skills as string[]) : [];
@@ -114,6 +115,7 @@ export async function GET() {
     return NextResponse.json({
       recommended,
       others,
+      allJobs: scoredJobs,
       hasCv: !!cvData,
       onboarded: dbUser.onboarded,
       totalJobs: jobs.length,
