@@ -32,7 +32,7 @@ export default function NotificationBell() {
 
   const fetchNotifications = async () => {
     try {
-      const res = await fetch('/api/notifications');
+      const res = await fetch('/api/notifications', { credentials: 'include', cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         setNotifications(data.notifications || []);
@@ -68,6 +68,8 @@ export default function NotificationBell() {
       try {
         await fetch('/api/notifications', {
           method: 'PATCH',
+          credentials: 'include',
+          cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ notificationId: n.id }),
         });
