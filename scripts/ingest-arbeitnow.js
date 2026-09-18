@@ -35,7 +35,6 @@ async function main() {
   if (!admin) throw new Error('No admin');
 
   let inserted = 0, skipped = 0, errored = 0;
-  const seen = new Set();
 
   for (const j of data.data) {
     try {
@@ -44,12 +43,8 @@ async function main() {
       const location = (j.location || 'Remote').trim();
       if (!title) { skipped++; continue; }
 
-      const softKey = `${title.toLowerCase()}|${company.toLowerCase()}|${location.toLowerCase()}`;
-      if (seen.has(softKey)) { skipped++; continue; }
-      seen.add(softKey);
-
       const desc = stripHtml(j.description || '');
-      const externalId = String(j.id);
+      const externalId = j.slug || `job-${Date.now()}-${Math.random().toString(36).slice(2,6)}`;
 
       // Check hard dup
       const existing = await p.jobPosting.findUnique({
@@ -83,17 +78,6 @@ async function main() {
       errored++;
     }
   }
-
-  await p.ingestionRun.create({
-    data: {
-      source: 'arbeitnow',
-      status: errored > 0 ? 'partial' : 'completed',
-      fetched: data.data.length,
-      inserted, updated: 0, skipped, errored,
-      errorMessages: Prisma.JsonNull,
-      durationMs: 0,
-    },
-  });
 
   const total = await p.jobPosting.count({ where: { status: 'active' } });
   console.log(`\nDONE: ${inserted} inserted, ${skipped} skipped, ${errored} errored`);

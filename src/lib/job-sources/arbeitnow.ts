@@ -2,7 +2,7 @@ import { JobSourceAdapter, NormalizedJob } from "./types";
 import { mapCategory } from "./category-mapper";
 
 interface ArbeitnowResult {
-  id: string;
+  slug: string;
   title: string;
   description: string;
   url: string;
@@ -65,7 +65,7 @@ export class ArbeitnowAdapter implements JobSourceAdapter {
     const skills = (result.tags || []).map((t) => t.trim()).filter(Boolean);
 
     return {
-      externalId: String(result.id),
+      externalId: result.slug || String(Date.now()),
       title: result.title.trim(),
       company: result.company_name || "Unknown",
       description: cleanDescription,
