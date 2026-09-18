@@ -89,7 +89,23 @@ export default function StudentJobDetailPage() {
             const content = cvData.cv.jsonContent;
             setCvName(content?.personal?.name || 'Job AI CV');
           } else {
-            setHasCv(false);
+            // Also check localStorage like dashboard does
+            try {
+              const raw = localStorage.getItem('jobai_cv') || localStorage.getItem('pathfwd_cv');
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed?.personal?.name || parsed?.experience?.entries?.length > 0) {
+                  setHasCv(true);
+                  setCvName(parsed.personal?.name || 'Job AI CV');
+                } else {
+                  setHasCv(false);
+                }
+              } else {
+                setHasCv(false);
+              }
+            } catch {
+              setHasCv(false);
+            }
           }
         }
 
@@ -248,8 +264,13 @@ export default function StudentJobDetailPage() {
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.04)] space-y-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-2xl shadow-md shrink-0 font-display">
+            <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-2xl shadow-md shrink-0 font-display relative">
               {job.company.charAt(0).toUpperCase()}
+              {job.source && job.source !== 'internal' && (
+                <span className="absolute -bottom-1.5 -right-1.5 text-[7px] font-black bg-blue-600 text-white px-1.5 py-0.5 rounded-full leading-none whitespace-nowrap shadow-sm">
+                  via {job.sourceName || 'External'}
+                </span>
+              )}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-1">

@@ -10,15 +10,11 @@ import {
   Building,
   DollarSign,
   Bookmark,
-  CheckCircle2,
-  Filter,
   ArrowRight,
   Zap,
   Globe,
-  Star,
   FileText,
   Target,
-  Clock,
   FileCheck,
 } from 'lucide-react';
 import { APPLICATION_STATUS_CONFIG as STATUS_CONFIG } from '@/lib/application-status';
@@ -71,7 +67,6 @@ const CATEGORIES = ['All', 'Tech', 'Customer Support', 'Sales', 'Admin', 'Market
 export default function StudentJobsPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'saved' | 'applications'>('all');
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'internal' | 'external'>('all');
   const [remoteOnly, setRemoteOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -94,8 +89,18 @@ export default function StudentJobsPage() {
         if (matchRes.ok) {
           const matchData = await matchRes.json();
           setRecommendedJobs(matchData.recommended || []);
-          setAllJobs(matchData.allJobs || []);
-          setHasCv(matchData.hasCv !== false);
+          setAllJobs([...(matchData.recommended || []), ...(matchData.others || [])]);
+          // Check both API and localStorage for CV
+          const apiHasCv = matchData.hasCv !== false;
+          let localHasCv = false;
+          try {
+            const raw = localStorage.getItem('jobai_cv') || localStorage.getItem('pathfwd_cv');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              localHasCv = !!(parsed?.personal?.name || parsed?.experience?.entries?.length > 0);
+            }
+          } catch {}
+          setHasCv(apiHasCv || localHasCv);
         }
 
         if (savedRes.ok) {
@@ -148,15 +153,11 @@ export default function StudentJobsPage() {
   const filteredJobs = displayedJobsList.filter((job) => {
     const matchesCat = selectedCategory === 'All' || job.category === selectedCategory;
     const matchesRemote = !remoteOnly || job.isRemote;
-    const matchesSource =
-      sourceFilter === 'all' ||
-      (sourceFilter === 'internal' && (!job.source || job.source === 'internal')) ||
-      (sourceFilter === 'external' && job.source && job.source !== 'internal');
     const matchesSearch =
       job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       job.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (job.skills && Array.isArray(job.skills) && job.skills.some((s) => s.toLowerCase().includes(searchQuery.toLowerCase())));
-    return matchesCat && matchesRemote && matchesSearch && matchesSource;
+    return matchesCat && matchesRemote && matchesSearch;
   });
 
   return (
@@ -336,37 +337,6 @@ export default function StudentJobsPage() {
                 {cat}
               </button>
             ))}
-            <span className="text-slate-200 mx-1">|</span>
-            <button
-              onClick={() => setSourceFilter('all')}
-              className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-150 active:translate-y-0.5 ${
-                sourceFilter === 'all'
-                  ? 'bg-slate-900 text-white shadow-tactile'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
-              }`}
-            >
-              All Sources
-            </button>
-            <button
-              onClick={() => setSourceFilter('internal')}
-              className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-150 active:translate-y-0.5 ${
-                sourceFilter === 'internal'
-                  ? 'bg-emerald-600 text-white shadow-tactile-emerald'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
-              }`}
-            >
-              Job AI
-            </button>
-            <button
-              onClick={() => setSourceFilter('external')}
-              className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all duration-150 active:translate-y-0.5 ${
-                sourceFilter === 'external'
-                  ? 'bg-blue-600 text-white shadow-tactile-emerald'
-                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-tactile'
-              }`}
-            >
-              External
-            </button>
           </div>
         )}
       </div>
@@ -478,23 +448,22 @@ export default function StudentJobsPage() {
               const isExternal = job.source && job.source !== 'internal';
 
               return (
-                <div
+                <Link
                   key={job.id}
-                  className="group rounded-3xl p-6 sm:p-7 border border-slate-100 bg-white hover:border-emerald-200/80 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] shadow-[0_4px_20px_rgba(0,0,0,0.03)] transition-all duration-300 space-y-4 relative"
+                  href={`/student/jobs/${job.id}`}
+                  className="group block rounded-3xl p-6 sm:p-7 border border-slate-100 bg-white hover:border-emerald-300 hover:shadow-[0_12px_40px_rgba(16,185,129,0.1)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all duration-300 space-y-4 relative overflow-hidden"
                 >
+                  {/* Subtle gradient accent top bar */}
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-4">
-                      <div className="w-13 h-13 rounded-2xl bg-slate-50 text-slate-900 border border-slate-200/80 flex items-center justify-center font-black text-xl shrink-0 font-display relative">
+                      {/* Company avatar with Job AI badge */}
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-700 border border-emerald-200/60 flex items-center justify-center font-black text-xl shrink-0 relative group-hover:scale-105 transition-transform">
                         {job.company.charAt(0).toUpperCase()}
-                        {isExternal ? (
-                          <span className="absolute -bottom-1.5 -right-1.5 text-[8px] font-black bg-blue-600 text-white px-1.5 py-0.5 rounded-full leading-none whitespace-nowrap shadow-sm">
-                            via {job.sourceName || 'External'}
-                          </span>
-                        ) : (
-                          <span className="absolute -bottom-1.5 -right-1.5 text-[8px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded-full leading-none whitespace-nowrap shadow-sm">
-                            Job AI
-                          </span>
-                        )}
+                        <span className="absolute -bottom-1 -right-1 text-[7px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded-full leading-none whitespace-nowrap shadow-sm">
+                          Job AI
+                        </span>
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -504,8 +473,13 @@ export default function StudentJobsPage() {
                             </span>
                           )}
                           {job.isRemote && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
+                            <span className="px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 text-[10px] font-bold border border-cyan-200/60">
                               Remote
+                            </span>
+                          )}
+                          {isExternal && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold border border-blue-200/60">
+                              via {job.sourceName || 'External'}
                             </span>
                           )}
                         </div>
@@ -522,11 +496,15 @@ export default function StudentJobsPage() {
                     </div>
 
                     <button
-                      onClick={(e) => toggleBookmark(job.id, e)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleBookmark(job.id, e);
+                      }}
                       className={`p-3 rounded-2xl transition-all border ${
                         isSaved
                           ? 'border-emerald-300 text-emerald-600 bg-emerald-50 shadow-sm'
-                          : 'border-slate-200 bg-white text-slate-400 hover:text-slate-600 shadow-tactile'
+                          : 'border-slate-200 bg-white text-slate-400 hover:text-slate-600 hover:bg-slate-50'
                       }`}
                       title={isSaved ? 'Remove Bookmark' : 'Save Job'}
                     >
@@ -535,31 +513,26 @@ export default function StudentJobsPage() {
                   </div>
 
                   <div className="flex items-center gap-2.5 flex-wrap text-xs text-slate-600 font-semibold">
-                    <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
+                    <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 group-hover:bg-emerald-50/50 group-hover:border-emerald-100 transition-colors">
                       <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                       {job.location}
                     </span>
                     {job.salary && (
-                      <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 font-black text-slate-900 font-display">
+                      <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 font-black text-slate-900 font-display group-hover:bg-emerald-50/50 group-hover:border-emerald-100 transition-colors">
                         <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
                         {job.salary}
                       </span>
                     )}
                     {!job.salary && job.salaryMin && job.salaryMax && (
-                      <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 font-black text-slate-900 font-display">
+                      <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100 font-black text-slate-900 font-display group-hover:bg-emerald-50/50 group-hover:border-emerald-100 transition-colors">
                         <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
                         ${(job.salaryMin / 1000).toFixed(0)}k – ${(job.salaryMax / 1000).toFixed(0)}k
-                      </span>
-                    )}
-                    {job.type && (
-                      <span className="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-600 font-bold border border-slate-100 text-[11px]">
-                        {job.type}
                       </span>
                     )}
                   </div>
 
                   {job.matchScore !== undefined && job.matchScore >= 40 && (
-                    <div className="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-center justify-between gap-2">
+                    <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <Zap className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span className="text-[11px] text-slate-800 font-bold truncate">
@@ -576,22 +549,19 @@ export default function StudentJobsPage() {
                     {skillsList.length > 0 ? (
                       <div className="hidden sm:flex items-center gap-1.5 flex-wrap">
                         {skillsList.slice(0, 3).map((skill) => (
-                          <span key={skill} className="px-2.5 py-1 rounded-xl bg-slate-50 text-slate-600 text-[11px] font-bold border border-slate-100">
+                          <span key={skill} className="px-2.5 py-1 rounded-xl bg-slate-50 text-slate-600 text-[11px] font-bold border border-slate-100 group-hover:bg-emerald-50/50 group-hover:border-emerald-100 group-hover:text-emerald-700 transition-colors">
                             {skill}
                           </span>
                         ))}
                       </div>
                     ) : <div />}
 
-                    <Link
-                      href={`/student/jobs/${job.id}`}
-                      className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-tactile-emerald flex items-center justify-center gap-2 transition-all active:translate-y-0.5 ml-auto"
-                    >
+                    <span className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 text-white font-black text-xs flex items-center justify-center gap-2 group-hover:bg-emerald-500 transition-colors ml-auto">
                       <span>{isExternal ? 'View External' : 'View Job & Apply'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    </span>
                   </div>
-                </div>
+                </Link>
               );
             })
           )}
