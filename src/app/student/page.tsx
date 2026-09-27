@@ -150,24 +150,24 @@ export default function StudentDashboard() {
       <OnboardingWidget />
 
       {/* Hero Header - Dribbble/Duolingo High-End Porcelain Aesthetic */}
-      <div className="relative overflow-hidden rounded-[2rem] border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+      <div className="relative overflow-hidden rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-[0_4px_24px_rgba(0,0,0,0.03)] bg-white dark:bg-slate-900">
         {/* Animated gradient background */}
-        <div className="absolute inset-0 hero-gradient-animated bg-gradient-to-br from-emerald-50 via-white to-teal-50" />
-        <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-emerald-100/40 blur-3xl -translate-y-1/2 translate-x-1/3" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full bg-emerald-50/60 blur-3xl translate-y-1/3 -translate-x-1/4" />
+        <div className="absolute inset-0 hero-gradient-animated bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-900/90 dark:to-emerald-950/60" />
+        <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-emerald-100/40 dark:bg-emerald-500/10 blur-3xl -translate-y-1/2 translate-x-1/3" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full bg-emerald-50/60 dark:bg-teal-500/10 blur-3xl translate-y-1/3 -translate-x-1/4" />
         <div className="relative p-6 sm:p-8 space-y-4 z-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 Active Learning Journey
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-slate-900 dark:text-white">
               Welcome back, {user?.firstName || 'Learner'} 👋
             </h1>
-            <p className="text-slate-500 text-xs sm:text-sm mt-1 font-medium max-w-xl">
+            <p className="text-slate-500 dark:text-slate-300 text-xs sm:text-sm mt-1 font-medium max-w-xl">
               {enrolled.length > 0
                 ? `You have ${inProgress.length} track${inProgress.length !== 1 ? 's' : ''} in progress. Continue where you left off!`
                 : 'Explore certified learning tracks and AI-powered career tools to fast-track your employment.'}
@@ -184,7 +184,7 @@ export default function StudentDashboard() {
             </Link>
             <Link
               href="/courses"
-              className="bg-slate-900 hover:bg-slate-800 text-white font-display font-bold px-4 sm:px-5 py-2.5 rounded-2xl transition text-xs sm:text-sm flex items-center gap-2 shadow-tactile active:translate-y-0.5"
+              className="bg-slate-900 hover:bg-slate-800 text-white font-display font-bold px-4 sm:px-5 py-2.5 rounded-2xl transition text-xs sm:text-sm flex items-center gap-2 shadow-tactile active:translate-y-0.5 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border dark:border-slate-700"
             >
               <BookOpen className="w-4 h-4 text-emerald-400" />
               <span>Explore Tracks</span>

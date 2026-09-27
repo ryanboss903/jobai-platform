@@ -124,10 +124,16 @@ export default function Sidebar() {
           </div>
           <div className="relative h-8 w-32 shrink-0">
             <Image
-              src="/logo.png"
+              src="/logo-light.png"
               alt="Job AI Technologies"
               fill
-              className="object-contain object-left"
+              className="object-contain object-left dark:hidden"
+            />
+            <Image
+              src="/logo-dark.png"
+              alt="Job AI Technologies"
+              fill
+              className="hidden object-contain object-left dark:block"
             />
           </div>
         </Link>

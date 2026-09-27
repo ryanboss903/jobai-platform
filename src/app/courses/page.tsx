@@ -141,18 +141,18 @@ export default function CoursesPage() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto py-2">
       {/* Header Banner */}
-      <div className="relative overflow-hidden p-6 sm:p-8 rounded-[2rem] border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4">
-        <div className="absolute inset-0 hero-gradient-animated bg-gradient-to-br from-emerald-50 via-white to-teal-50" />
-        <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-emerald-100/40 blur-3xl" />
+      <div className="relative overflow-hidden p-6 sm:p-8 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4 bg-white dark:bg-slate-900">
+        <div className="absolute inset-0 hero-gradient-animated bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-slate-900 dark:via-slate-900/90 dark:to-emerald-950/60" />
+        <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-emerald-100/40 dark:bg-emerald-500/10 blur-3xl" />
         <div className="relative z-10">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
             Certified Learning Tracks
           </span>
-          <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-slate-900 mt-2">
+          <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-slate-900 dark:text-white mt-2">
             Explore All Courses
           </h1>
-          <p className="text-slate-500 text-xs sm:text-sm mt-1 max-w-xl font-medium">
+          <p className="text-slate-500 dark:text-slate-300 text-xs sm:text-sm mt-1 max-w-xl font-medium">
             Industry-aligned certifications, hands-on quizzes, and verified digital credentials to elevate your career.
           </p>
         </div>
@@ -166,7 +166,7 @@ export default function CoursesPage() {
               placeholder="Search courses..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-10 pl-10 pr-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition outline-none font-medium"
+              className="w-full h-10 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-950 transition outline-none font-medium"
             />
           </div>
 
@@ -179,7 +179,7 @@ export default function CoursesPage() {
                 className={`px-4 py-2 rounded-xl text-xs font-display font-bold whitespace-nowrap transition shrink-0 ${
                   selectedCategory === cat.id
                     ? 'bg-emerald-600 text-white shadow-tactile-emerald'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                    : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                 }`}
               >
                 {cat.label}

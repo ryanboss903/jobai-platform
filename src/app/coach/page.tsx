@@ -378,7 +378,7 @@ function CoachContent() {
   }
 
   return (
-    <div className="h-[calc(100dvh-4.5rem)] lg:h-[calc(100vh-4rem)] flex overflow-hidden rounded-none lg:rounded-3xl border lg:border-slate-100 bg-white shadow-[0_4px_25px_rgba(0,0,0,0.04)] relative">
+    <div className="h-[calc(100dvh-4.5rem)] lg:h-[calc(100vh-4rem)] flex overflow-hidden rounded-none lg:rounded-3xl border lg:border-slate-100 dark:lg:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_4px_25px_rgba(0,0,0,0.04)] relative">
       
       {/* Mobile History Drawer Slide-Over */}
       {mobileHistoryOpen && (
@@ -548,25 +548,25 @@ function CoachContent() {
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col min-w-0 bg-[#F8F9FA]">
+      <div className="flex-1 flex flex-col min-w-0 bg-[#F8F9FA] dark:bg-slate-950">
         
         {/* Top Bar */}
-        <div className="px-3 sm:px-6 py-3 border-b border-slate-100 flex items-center justify-between bg-white shrink-0 sticky top-0 z-20 shadow-xs">
+        <div className="px-3 sm:px-6 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0 sticky top-0 z-20 shadow-xs">
           <div className="flex items-center gap-3">
             {/* Mobile History Drawer Toggle */}
             <button
               onClick={() => setMobileHistoryOpen(true)}
-              className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-900 transition font-black text-xs"
+              className="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800 text-emerald-900 dark:text-emerald-300 transition font-black text-xs"
               title="Previous Chats & History"
             >
-              <History className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <History className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Chats ({sessions.length})</span>
             </button>
 
             {/* Desktop Sidebar Toggle */}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="hidden lg:flex p-2 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-slate-100 transition"
+              className="hidden lg:flex p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
             >
               {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
             </button>
@@ -576,7 +576,7 @@ function CoachContent() {
             </div>
             
             <div className="min-w-0">
-              <h1 className="text-xs sm:text-sm font-black text-slate-900 truncate font-display">Job AI Career Coach</h1>
+              <h1 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate font-display">Job AI Career Coach</h1>
             </div>
           </div>
 
@@ -687,17 +687,17 @@ function CoachContent() {
                     className={`relative max-w-[85%] rounded-3xl p-4 sm:p-5 text-xs sm:text-sm leading-relaxed shadow-sm ${
                       m.role === 'user'
                         ? 'bg-emerald-600 text-white font-medium rounded-tr-sm shadow-tactile-emerald'
-                        : 'bg-white border border-slate-100 text-slate-800 rounded-tl-sm shadow-[0_3px_15px_rgba(0,0,0,0.03)]'
+                        : 'bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-sm shadow-[0_3px_15px_rgba(0,0,0,0.03)]'
                     }`}
                   >
                     {m.role === 'assistant' ? (
                       <>
                         <div
-                          className="prose prose-slate max-w-none text-slate-800 text-xs sm:text-sm"
+                          className="prose prose-slate dark:prose-invert max-w-none text-slate-800 dark:text-slate-100 text-xs sm:text-sm"
                           dangerouslySetInnerHTML={{ __html: formatMarkdown(m.content) }}
                         />
-                        <div className="flex items-center justify-between pt-3 mt-3 border-t border-slate-100 text-[10px] text-slate-400">
-                          <span className="font-black font-display text-emerald-800">Job AI Coach</span>
+                        <div className="flex items-center justify-between pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400">
+                          <span className="font-black font-display text-emerald-800 dark:text-emerald-400">Job AI Coach</span>
                           <CopyButton text={m.content} />
                         </div>
                       </>
@@ -717,14 +717,14 @@ function CoachContent() {
         </div>
 
         {/* Input Bar */}
-        <div className="px-3 sm:px-6 py-2.5 border-t border-slate-100 bg-white/95 backdrop-blur-md shrink-0 fixed bottom-[5.25rem] left-0 right-0 z-30 lg:relative lg:bottom-0 shadow-md lg:shadow-none">
+        <div className="px-3 sm:px-6 py-2.5 border-t border-slate-100 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shrink-0 fixed bottom-[5.25rem] left-0 right-0 z-30 lg:relative lg:bottom-0 shadow-md lg:shadow-none">
           <div className="max-w-3xl mx-auto">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSubmit();
               }}
-              className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-[28px] p-2 sm:p-2.5 focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-100 transition-all shadow-sm"
+              className="flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[28px] p-2 sm:p-2.5 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-100 dark:focus-within:ring-emerald-950 transition-all shadow-sm"
             >
               <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 ml-1 ring-2 ring-emerald-100">
                 <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
