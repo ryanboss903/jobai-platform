@@ -364,7 +364,7 @@ export default function LessonReaderPage({
 
             {/* Section Reader Canvas */}
             <div 
-              className="prose prose-slate max-w-none text-slate-800 leading-relaxed space-y-4 text-sm sm:text-base min-h-[300px]"
+              className="lesson-reader max-w-none min-h-[300px]"
               dangerouslySetInnerHTML={{ __html: activeSection }}
             />
 

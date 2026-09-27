@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import {
   Send,
-  Sparkles,
+  LayoutDashboard,
   Target,
   Plus,
   Trash2,
@@ -726,8 +726,8 @@ function CoachContent() {
               }}
               className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-[28px] p-2 sm:p-2.5 focus-within:bg-white focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-100 transition-all shadow-sm"
             >
-              <div className="w-8 h-8 rounded-full bg-emerald-100/60 text-emerald-700 flex items-center justify-center shrink-0 ml-1">
-                <Sparkles className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 ml-1 ring-2 ring-emerald-100">
+                <Image src="/icon.png" alt="Job AI" width={32} height={32} className="w-full h-full object-cover" />
               </div>
 
               <textarea
@@ -787,7 +787,7 @@ function CoachContent() {
             href="/student"
             className="p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-100 flex items-center gap-2.5 text-xs font-black text-slate-800 transition"
           >
-            <Sparkles className="w-4 h-4 text-emerald-600" />
+            <LayoutDashboard className="w-4 h-4 text-emerald-600" />
             <span>My Dashboard</span>
           </Link>
 

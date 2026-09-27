@@ -11,7 +11,7 @@ import {
   DollarSign,
   Bookmark,
   ArrowRight,
-  Zap,
+  Sparkles,
   Globe,
   FileText,
   Target,
@@ -241,8 +241,8 @@ export default function StudentJobsPage() {
         <div className="p-6 rounded-3xl bg-white border border-emerald-200/80 shadow-[0_4px_25px_rgba(22,163,74,0.06)] space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-tactile-emerald font-bold">
-                <Zap className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-2xl overflow-hidden shadow-sm ring-2 ring-emerald-100 shrink-0">
+                <Image src="/icon.png" alt="Job AI" width={36} height={36} className="w-full h-full object-cover" />
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-900 font-display">Recommended for You</h3>
@@ -534,7 +534,7 @@ export default function StudentJobsPage() {
                   {job.matchScore !== undefined && job.matchScore >= 40 && (
                     <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Zap className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span className="text-[11px] text-slate-800 font-bold truncate">
                           {job.matchReasons?.[0] || 'Matches your verified skill set'}
                         </span>

@@ -18,9 +18,6 @@ import {
   Lock,
   ChevronRight,
   FileText,
-  Sparkles,
-  Zap,
-  ShieldCheck,
   GraduationCap,
   AlertCircle
 } from 'lucide-react';
