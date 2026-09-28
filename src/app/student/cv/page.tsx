@@ -334,9 +334,9 @@ export default function CVBuilderPage() {
   };
 
   return (
-    <div className="space-y-4 pb-20">
+    <div className="space-y-4 pb-20 print:space-y-0 print:pb-0 print:m-0 print:p-0 print:w-full">
       {/* Top Header & Toolbar - Elevated White Styling */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.04)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-slate-100 shadow-[0_4px_25px_rgba(0,0,0,0.04)] print:hidden">
         <div className="flex items-center gap-3">
           <Link
             href="/coach"
@@ -402,12 +402,12 @@ export default function CVBuilderPage() {
       </div>
 
       {/* Main Split Screen Container */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block print:w-full print:gap-0">
         {/* LEFT COLUMN: Comprehensive Form Editor */}
         <div
           className={`lg:col-span-6 space-y-4 ${
             mobileView === 'preview' ? 'hidden lg:block' : 'block'
-          }`}
+          } print:hidden`}
         >
           {/* Section Navigation Tabs in Modern Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto bg-white p-2 rounded-2xl border border-slate-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] scrollbar-none">
@@ -1312,10 +1312,10 @@ export default function CVBuilderPage() {
         <div
           className={`lg:col-span-6 sticky top-20 space-y-3 ${
             mobileView === 'editor' ? 'hidden lg:block' : 'block'
-          }`}
+          } print:w-full print:static print:block print:p-0 print:m-0 print:space-y-0`}
         >
           {/* Zoom and Document Toolbar */}
-          <div className="flex items-center justify-between bg-white px-4 py-2 rounded-2xl border border-gray-200 text-xs text-gray-600 shadow-xs">
+          <div className="flex items-center justify-between bg-white px-4 py-2 rounded-2xl border border-gray-200 text-xs text-gray-600 shadow-xs print:hidden">
             <span className="font-bold flex items-center gap-1.5 text-gray-900">
               <Eye className="w-4 h-4 text-blue-600" />
               Live A4 Document
@@ -1332,7 +1332,7 @@ export default function CVBuilderPage() {
           </div>
 
           {/* Printable A4 Canvas Container */}
-          <div className="bg-slate-200/80 p-3 sm:p-5 rounded-3xl overflow-x-auto shadow-inner">
+          <div className="bg-slate-200/80 p-3 sm:p-5 rounded-3xl overflow-x-auto shadow-inner print:p-0 print:bg-white print:overflow-visible print:shadow-none print:rounded-none print:w-full">
             <CVDocumentView cv={cv} />
           </div>
         </div>
@@ -1340,7 +1340,7 @@ export default function CVBuilderPage() {
 
       {/* Auto-save Toast Notification */}
       {showSavedToast && (
-        <div className="fixed bottom-20 right-4 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 border border-slate-700 animate-slide-up text-xs font-semibold">
+        <div className="fixed bottom-20 right-4 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 border border-slate-700 animate-slide-up text-xs font-semibold print:hidden">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>CV Saved &amp; Synced to Job AI</span>
         </div>

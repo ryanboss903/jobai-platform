@@ -682,13 +682,14 @@ html.dark select { background-color: var(--bg-secondary); color: var(--text-prim
 
 @media print {
   html, body {
-    background: #faf9f5 !important;
+    background: #ffffff !important;
     color: black !important;
-    width: 297mm !important;
-    height: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
-    overflow: hidden !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -704,18 +705,41 @@ html.dark select { background-color: var(--bg-secondary); color: var(--text-prim
     visibility: visible !important;
   }
 
+  /* Ensure modal and shell parents do not clip or position-offset print content */
+  .printable-modal-backdrop {
+    display: none !important;
+  }
+
+  .printable-modal-container {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
   .printable-cv-wrapper, #printable-cv {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
     width: 100% !important;
     max-width: 100% !important;
+    min-height: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
     background: white !important;
+    color: #111827 !important;
+    display: block !important;
+    page-break-inside: auto !important;
   }
 
   .printable-certificate-container, #printable-certificate {
@@ -944,25 +968,98 @@ html.dark .hero-gradient-animated {
   border-color: var(--border-light); 
 }
 
-/* Exception: Printable CV must stay white paper with dark ink */
+/* Exception: Printable CV & Document Preview MUST ALWAYS be crisp white paper with dark ink */
 .printable-cv-wrapper,
 .printable-cv-wrapper .bg-white,
 html.dark .printable-cv-wrapper,
-html.dark .printable-cv-wrapper .bg-white {
+html.dark .printable-cv-wrapper .bg-white,
+.dark .printable-cv-wrapper,
+.dark .printable-cv-wrapper .bg-white {
   background-color: #ffffff !important;
   color: #111827 !important;
+  color-scheme: light !important;
 }
+
+.printable-cv-wrapper *,
+html.dark .printable-cv-wrapper *,
+.dark .printable-cv-wrapper * {
+  color-scheme: light !important;
+}
+
 .printable-cv-wrapper h1,
+html.dark .printable-cv-wrapper h1,
+.dark .printable-cv-wrapper h1 {
+  color: inherit;
+}
+
 .printable-cv-wrapper h2,
 .printable-cv-wrapper h3,
-.printable-cv-wrapper p,
-.printable-cv-wrapper span,
-html.dark .printable-cv-wrapper h1,
 html.dark .printable-cv-wrapper h2,
 html.dark .printable-cv-wrapper h3,
+.dark .printable-cv-wrapper h2,
+.dark .printable-cv-wrapper h3 {
+  color: inherit;
+}
+
+.printable-cv-wrapper p,
 html.dark .printable-cv-wrapper p,
-html.dark .printable-cv-wrapper span {
-  color: initial !important;
+.dark .printable-cv-wrapper p {
+  color: #374151 !important;
+}
+
+.printable-cv-wrapper .text-gray-900,
+html.dark .printable-cv-wrapper .text-gray-900,
+.dark .printable-cv-wrapper .text-gray-900 {
+  color: #111827 !important;
+}
+
+.printable-cv-wrapper .text-gray-800,
+html.dark .printable-cv-wrapper .text-gray-800,
+.dark .printable-cv-wrapper .text-gray-800 {
+  color: #1f2937 !important;
+}
+
+.printable-cv-wrapper .text-gray-700,
+html.dark .printable-cv-wrapper .text-gray-700,
+.dark .printable-cv-wrapper .text-gray-700 {
+  color: #374151 !important;
+}
+
+.printable-cv-wrapper .text-gray-600,
+html.dark .printable-cv-wrapper .text-gray-600,
+.dark .printable-cv-wrapper .text-gray-600 {
+  color: #4b5563 !important;
+}
+
+.printable-cv-wrapper .text-gray-500,
+html.dark .printable-cv-wrapper .text-gray-500,
+.dark .printable-cv-wrapper .text-gray-500 {
+  color: #6b7280 !important;
+}
+
+.printable-cv-wrapper .text-gray-400,
+html.dark .printable-cv-wrapper .text-gray-400,
+.dark .printable-cv-wrapper .text-gray-400 {
+  color: #9ca3af !important;
+}
+
+.printable-cv-wrapper .bg-gray-100,
+html.dark .printable-cv-wrapper .bg-gray-100,
+.dark .printable-cv-wrapper .bg-gray-100 {
+  background-color: #f3f4f6 !important;
+  color: #1f2937 !important;
+}
+
+.printable-cv-wrapper .border-gray-100,
+html.dark .printable-cv-wrapper .border-gray-100,
+.dark .printable-cv-wrapper .border-gray-100 {
+  border-color: #f3f4f6 !important;
+}
+
+.printable-cv-wrapper .border-gray-200,
+html.dark .printable-cv-wrapper .border-gray-200,
+.dark .printable-cv-wrapper .border-gray-200 {
+  border-color: #e5e7eb !important;
 }
 
 /* ─── Animated Course Card Gradients ───────────────────────── */

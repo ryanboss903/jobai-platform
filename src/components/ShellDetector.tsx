@@ -18,24 +18,24 @@ export default function ShellDetector({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className="min-h-screen flex bg-bg-primary text-text-primary">
+    <div className="min-h-screen flex bg-bg-primary text-text-primary print:min-h-0 print:block print:bg-white">
       <Sidebar />
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-[260px]">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-[260px] print:pl-0 print:block print:w-full">
         {/* Hide navbar on mobile for coach (full-screen chat experience) */}
         <div className={isCoachPage ? 'hidden lg:block' : ''}>
           <Navbar />
         </div>
         {isCoachPage ? (
-          <main className="flex-1 w-full px-0 sm:px-2 lg:px-4 py-0 sm:py-2 lg:py-4 pb-0 lg:pb-4 overflow-hidden">
+          <main className="flex-1 w-full px-0 sm:px-2 lg:px-4 py-0 sm:py-2 lg:py-4 pb-0 lg:pb-4 overflow-hidden print:p-0 print:m-0 print:max-w-none print:w-full">
             {children}
           </main>
         ) : (
-          <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-12">
+          <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-12 print:p-0 print:m-0 print:max-w-none print:w-full">
             {children}
           </main>
         )}
         {!isCoachPage && (
-          <footer className="bg-slate-950 border-t border-slate-800 py-6 text-center text-xs hidden lg:block mt-auto">
+          <footer className="bg-slate-950 border-t border-slate-800 py-6 text-center text-xs hidden lg:block mt-auto print:hidden">
             <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-3">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-white">Job AI</span>

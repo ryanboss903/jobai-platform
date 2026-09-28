@@ -146,8 +146,9 @@ export default function StudentDashboard() {
   };
 
   return (
-    <div className="space-y-7 max-w-6xl mx-auto py-2">
-      <OnboardingWidget />
+    <>
+      <div className={`space-y-7 max-w-6xl mx-auto py-2 ${showCvModal ? 'print:hidden' : ''}`}>
+        <OnboardingWidget />
 
       {/* Hero Header - Dribbble/Duolingo High-End Porcelain Aesthetic */}
       <div className="relative overflow-hidden rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-[0_4px_24px_rgba(0,0,0,0.03)] bg-white dark:bg-slate-900">
@@ -452,15 +453,16 @@ export default function StudentDashboard() {
           </div>
         </div>
       )}
+      </div>
 
       {/* 1-CLICK CV QUICK PREVIEW MODAL (Uses shared CVDocumentView & Print Support) */}
       {showCvModal && savedCv && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 print:p-0 print:static">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 print:p-0 print:static print:block print:inset-auto print:z-auto print:w-full">
           <div 
             className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm animate-fade-in print:hidden"
             onClick={() => setShowCvModal(false)}
           />
-          <div className="relative z-10 bg-white rounded-3xl shadow-2xl border border-gray-200 w-full max-w-full sm:max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up print:shadow-none print:border-none print:max-w-none print:max-h-none">
+          <div className="relative z-10 bg-white rounded-3xl shadow-2xl border border-gray-200 w-full max-w-full sm:max-w-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up print:shadow-none print:border-none print:max-w-none print:max-h-none print:overflow-visible print:static print:block print:w-full print:bg-white">
             {/* Modal Header (Hidden on print) */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-slate-50 print:hidden">
               <div className="flex items-center gap-3">
@@ -495,12 +497,12 @@ export default function StudentDashboard() {
             </div>
 
             {/* Document Content Area */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100 print:bg-white print:p-0">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100 print:bg-white print:p-0 print:overflow-visible print:block print:w-full">
               <CVDocumentView cv={savedCv} />
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

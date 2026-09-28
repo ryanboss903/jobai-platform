@@ -10,7 +10,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/90 backdrop-blur-xl shadow-[0_1px_12px_rgba(0,0,0,0.02)] transition-colors dark:border-slate-800 dark:bg-slate-950/90">
+    <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/90 backdrop-blur-xl shadow-[0_1px_12px_rgba(0,0,0,0.02)] transition-colors dark:border-slate-800 dark:bg-slate-950/90 print:hidden">
       <div className="flex items-center justify-between h-14 px-3 sm:px-6">
         
         {/* Mobile Logo */}

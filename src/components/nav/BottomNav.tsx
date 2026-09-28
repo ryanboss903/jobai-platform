@@ -108,7 +108,7 @@ export default function BottomNav() {
     <>
       {/* Slide-up "More" Drawer Overlay */}
       {moreOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
+        <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end print:hidden">
           <div
             className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-fade-in"
             onClick={() => setMoreOpen(false)}
@@ -183,7 +183,7 @@ export default function BottomNav() {
       )}
 
       {/* Floating Bottom Navigation Bar */}
-      <div className="lg:hidden fixed bottom-3 left-3 right-3 z-40 max-w-lg mx-auto pointer-events-none">
+      <div className="lg:hidden fixed bottom-3 left-3 right-3 z-40 max-w-lg mx-auto pointer-events-none print:hidden">
         <nav className="pointer-events-auto bg-white/95 backdrop-blur-2xl border border-slate-200/80 shadow-[0_12px_36px_rgba(0,0,0,0.1)] rounded-2xl px-2 py-1.5 transition-all">
           <div className="flex items-center justify-around gap-1">
             {mainNavItems.map((item) => {

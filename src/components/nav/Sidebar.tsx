@@ -109,7 +109,7 @@ export default function Sidebar() {
   );
 
   return (
-    <aside className="hidden lg:flex flex-col w-[260px] min-h-screen bg-white border-r border-slate-100 fixed left-0 top-0 z-30 shadow-[1px_0_12px_rgba(0,0,0,0.02)]">
+    <aside className="hidden lg:flex flex-col w-[260px] min-h-screen bg-white border-r border-slate-100 fixed left-0 top-0 z-30 shadow-[1px_0_12px_rgba(0,0,0,0.02)] print:hidden">
       
       {/* Logo */}
       <div className="px-5 py-5 border-b border-slate-100">
