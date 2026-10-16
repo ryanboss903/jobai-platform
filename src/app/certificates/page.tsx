@@ -4,9 +4,10 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useUser } from '@clerk/nextjs';
-import { Award, Printer, Download, BookOpen, ShieldCheck, Eye, X, ArrowRight } from 'lucide-react';
+import { Award, Printer, Download, BookOpen, ShieldCheck, Eye, X, ArrowRight, Loader2 } from 'lucide-react';
 import CertificateTemplate from '@/components/CertificateTemplate';
 import FullScreenCertViewer from '@/components/FullScreenCertViewer';
+import { downloadCertificatePdf } from '@/lib/certificate-pdf';
 
 interface Certificate {
   id: string;
@@ -42,6 +43,7 @@ export default function CertificatesPage() {
   const [loading, setLoading] = useState(true);
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null);
   const [showFullScreen, setShowFullScreen] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadCertificates() {
@@ -60,14 +62,30 @@ export default function CertificatesPage() {
     loadCertificates();
   }, []);
 
-  const handlePrint = (cert?: Certificate) => {
-    if (cert) {
+  const handleDownload = async (cert: Certificate) => {
+    if (downloadingId) return;
+    setDownloadingId(cert.id);
+    try {
+      const safeName = cert.course.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase().substring(0, 40);
+      await downloadCertificatePdf(
+        <CertificateTemplate
+          recipientName={user?.fullName || user?.firstName || cert.user?.name || 'Learner'}
+          courseTitle={cert.course.title}
+          issuedDate={new Date(cert.issuedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+          certificateNumber={cert.certificateNumber}
+          averageScore={cert.averageScore}
+          quizScores={cert.quizScores}
+          finalExamScore={cert.finalExamScore}
+        />,
+        `JobAI-Certificate-${safeName}-${cert.certificateNumber}.pdf`
+      );
+    } catch (err) {
+      console.error('PDF download failed:', err);
+      // Fallback to print flow
       setSelectedCert(cert);
-      setTimeout(() => {
-        window.print();
-      }, 100);
-    } else {
-      window.print();
+      setTimeout(() => window.print(), 150);
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -210,14 +228,21 @@ export default function CertificatesPage() {
                     </button>
 
                     <button
-                      onClick={() => {
-                        setSelectedCert(cert);
-                        setTimeout(handlePrint, 150);
-                      }}
-                      className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 px-3 rounded-2xl text-xs transition-all shadow-tactile-emerald flex items-center justify-center gap-1.5 active:translate-y-0.5"
+                      onClick={() => handleDownload(cert)}
+                      disabled={downloadingId === cert.id}
+                      className="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-70 text-white font-black py-3 px-3 rounded-2xl text-xs transition-all shadow-tactile-emerald flex items-center justify-center gap-1.5 active:translate-y-0.5"
                     >
-                      <Download className="w-4 h-4" />
-                      <span>Download PDF</span>
+                      {downloadingId === cert.id ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Saving…</span>
+                        </>
+                      ) : (
+                        <>
+                          <Download className="w-4 h-4" />
+                          <span>Download PDF</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>

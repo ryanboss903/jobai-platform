@@ -1,51 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { currentUser } from '@clerk/nextjs/server';
-
-async function gradeOpenEnded(answer: string, rubric: string): Promise<{ score: number; feedback: string }> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
-    return { score: 5, feedback: 'AI grading unavailable — manual review required.' };
-  }
-
-  try {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://jobai.app',
-        'X-Title': 'Job AI Quiz Grading',
-      },
-      body: JSON.stringify({
-        model: 'google/gemma-2-9b-it:free',
-        messages: [
-          {
-            role: 'system',
-            content: `You are an impartial grader. Grade the student's answer on a scale of 1-10 based on the rubric. Return ONLY a JSON object: {"score": <number 1-10>, "feedback": "<brief explanation>"}`
-          },
-          {
-            role: 'user',
-            content: `Rubric: ${rubric}\n\nStudent answer: ${answer}\n\nGrade this answer 1-10 and provide brief feedback.`
-          }
-        ],
-        temperature: 0.3,
-        max_tokens: 200,
-      }),
-    });
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || '';
-    const match = content.match(/\{[\s\S]*\}/);
-    if (match) {
-      const parsed = JSON.parse(match[0]);
-      return { score: Math.min(10, Math.max(1, parsed.score || 5)), feedback: parsed.feedback || '' };
-    }
-    return { score: 5, feedback: 'Could not parse AI response.' };
-  } catch {
-    return { score: 5, feedback: 'AI grading unavailable — manual review required.' };
-  }
-}
+import { gradeOpenEnded } from '@/lib/ai-grader';
 
 export async function POST(
   req: Request,
@@ -78,7 +34,10 @@ export async function POST(
         aiGraded = true;
         totalPoints += 2;
         const rubric = question.rubric || 'Grade 1-10 based on correctness, depth, and clarity.';
-        const { score, feedback } = await gradeOpenEnded(userAnswer, rubric);
+        const { score, feedback, aiGraded: wasGraded } = await gradeOpenEnded(question.question, userAnswer, rubric);
+        if (!wasGraded && (!userAnswer || userAnswer.trim().length < 3)) {
+          // No real answer — minimal credit
+        }
         const normalizedScore = score / 10;
         earnedPoints += normalizedScore * 2;
         return {
