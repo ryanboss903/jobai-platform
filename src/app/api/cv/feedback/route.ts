@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
+// Same working model chain as the AI Career Coach
 const MODELS = [
-  'google/gemini-2.0-flash-lite-001:free',
-  'google/gemini-2.0-pro-exp-02-05:free',
-  'meta-llama/llama-3.3-70b-instruct:free',
-  'qwen/qwen-2.5-72b-instruct:free',
-  'mistralai/mistral-7b-instruct:free',
-  'openrouter/auto',
+  'liquid/lfm-2.5-2.6b:free',
+  'nvidia/nemotron-3.5-lightning:free',
+  'inclusionai/ling-3.0-flash-fin:free',
+  'z-ai/glm-5.2:free',
+  'cohere/north-mini-code:free',
 ];
 
 async function callOpenRouter(
@@ -16,12 +16,12 @@ async function callOpenRouter(
   for (const model of MODELS) {
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 7000);
+      const timeout = setTimeout(() => controller.abort(), 12000);
 
       const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
+          Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': 'https://jobai.app',
           'X-Title': 'Job AI CV Feedback',
@@ -29,7 +29,7 @@ async function callOpenRouter(
         body: JSON.stringify({
           model,
           messages,
-          max_tokens: 1200,
+          max_tokens: 1500,
           temperature: 0.4,
         }),
         signal: controller.signal,
@@ -40,13 +40,12 @@ async function callOpenRouter(
       if (response.ok) {
         const data = await response.json();
         const content = data.choices?.[0]?.message?.content;
-        if (content && content.trim().length > 10 && !content.includes('User Safety:')) {
+        if (content && content.trim().length > 10) {
           return content;
         }
       }
-      console.warn(`Model ${model} failed in CV feedback:`, response.status);
-    } catch (err: unknown) {
-      console.warn(`Model ${model} error in CV feedback:`, err instanceof Error ? err.message : err);
+    } catch {
+      // Try next model
     }
   }
   throw new Error('All models failed');
@@ -63,28 +62,38 @@ export async function POST(req: Request) {
 
     const apiKey = process.env.OPENROUTER_API_KEY;
 
-    const systemPrompt = `You are a Senior Technical Recruiter & ATS Optimization Specialist. Analyze the provided JSON CV.
-Return a STRICT JSON object (no markdown, no backticks, just raw JSON) with the following structure:
+    const systemPrompt = `You are a Senior Technical Recruiter & ATS Optimization Specialist reviewing a candidate's CV (African job market focus: Kenya, Nigeria, Ghana, South Africa).
+
+Analyze the CV JSON and return ONLY a raw JSON object (no markdown, no backticks) with this EXACT structure:
 {
   "score": 85,
   "summary": "One sentence executive evaluation",
-  "strengths": ["string", "string", "string"],
-  "improvements": ["string", "string", "string"],
+  "strengths": ["string", "string"],
+  "improvements": ["string", "string"],
+  "suggestedSkills": {
+    "technical": ["max 6 specific skills the candidate SHOULD add for their target role"],
+    "soft": ["max 3 soft skills"],
+    "tools": ["max 4 specific tools/apps e.g. Excel, Google Workspace, Zendesk"]
+  },
   "rewrittenBullets": [
-    {
-      "original": "sample weak bullet from CV or role",
-      "improved": "High impact version with action verb + metric result"
-    }
+    { "original": "weak bullet from the CV (or a likely generic one)", "improved": "Action verb + specific task + measurable result", "experienceIndex": 0 }
   ],
   "atsChecklist": [
-    { "item": "Contact Information & Target Role", "passed": true, "note": "Clear and accessible" },
-    { "item": "Quantifiable Metrics in Experience", "passed": false, "note": "Add % or numbers to bullet points" },
-    { "item": "Key Skills & Industry Keywords", "passed": true, "note": "Matches modern role expectations" },
-    { "item": "Clean ATS Layout Hierarchy", "passed": true, "note": "Structured for automated parsers" }
+    { "item": "Contact Information Complete", "passed": true, "note": "brief note" },
+    { "item": "Professional Summary Targeted", "passed": false, "note": "brief note" },
+    { "item": "Quantified Achievements", "passed": false, "note": "brief note" },
+    { "item": "Relevant Skills Keywords", "passed": true, "note": "brief note" },
+    { "item": "Clean ATS Layout", "passed": true, "note": "brief note" }
   ]
-}`;
+}
 
-    const userPrompt = `Review this candidate CV and output strictly the required JSON evaluation:\n${JSON.stringify(cv, null, 2)}`;
+Rules:
+- score: 0-100 honest ATS estimate
+- experienceIndex: the 0-based index in experience.entries the improved bullet should replace/append to
+- suggestedSkills: only skills the candidate does NOT already have; tailored to their targetRole
+- If CV is nearly empty, still return the full structure with lower score and constructive items`;
+
+    const userPrompt = `Review this CV and return the JSON evaluation:\n${JSON.stringify(cv, null, 2)}`;
 
     let aiResponse = '';
     if (apiKey) {
@@ -118,9 +127,30 @@ Return a STRICT JSON object (no markdown, no backticks, just raw JSON) with the 
       }
     }
 
-    // High quality intelligent fallback if AI parsing or connection is offline
-    if (!feedback || !feedback.strengths) {
+    // Validate AI feedback — fall back to intelligent local analysis if invalid
+    if (!feedback || typeof feedback.score !== 'number' || !feedback.strengths) {
       feedback = generateIntelligentCVFeedback(cv);
+      feedback.source = 'local';
+    } else {
+      feedback.source = 'ai';
+      // Ensure suggestedSkills exists and filter out skills the candidate already has
+      const existing = new Set(
+        [
+          ...(cv?.skills?.technical || []),
+          ...(cv?.skills?.soft || []),
+          ...(cv?.skills?.tools || []),
+          ...(cv?.skills?.languages || []),
+        ].map((s: string) => s.toLowerCase().trim())
+      );
+      const filterNew = (arr: unknown) =>
+        Array.isArray(arr)
+          ? arr.filter((s: unknown) => typeof s === 'string' && s.trim() && !existing.has(s.toLowerCase().trim())).slice(0, 6)
+          : [];
+      feedback.suggestedSkills = {
+        technical: filterNew(feedback.suggestedSkills?.technical),
+        soft: filterNew(feedback.suggestedSkills?.soft),
+        tools: filterNew(feedback.suggestedSkills?.tools),
+      };
     }
 
     return NextResponse.json({ feedback });
@@ -136,8 +166,10 @@ function generateIntelligentCVFeedback(cv: any) {
   const hasPhone = Boolean(cv?.personal?.phone?.trim());
   const hasSummary = Boolean(cv?.personal?.bio?.trim() || cv?.personal?.summary?.trim());
   const experienceCount = Array.isArray(cv?.experience?.entries) ? cv.experience.entries.length : 0;
-  const skillsCount = Array.isArray(cv?.skills) ? cv.skills.length : 0;
-  const educationCount = cv?.education?.institution ? 1 : 0;
+  const skillsCount = Array.isArray(cv?.skills)
+    ? cv.skills.length
+    : (cv?.skills?.technical?.length || 0) + (cv?.skills?.soft?.length || 0) + (cv?.skills?.tools?.length || 0);
+  const educationCount = cv?.education?.entries?.length || (cv?.education?.institution ? 1 : 0);
 
   let score = 50;
   if (hasName && hasEmail && hasPhone) score += 15;
@@ -175,32 +207,46 @@ function generateIntelligentCVFeedback(cv: any) {
   const rewrittenBullets = [
     {
       original: sampleOriginal.slice(0, 100),
-      improved: `Spearheaded daily operational workflows and resolved 35+ client requests daily with a 95% positive feedback rating.`,
+      improved: 'Spearheaded daily operational workflows and resolved 35+ client requests daily with a 95% positive feedback rating.',
+      experienceIndex: 0,
     },
     {
       original: 'Responsible for collaborating with team members on projects.',
       improved: 'Coordinated with a cross-functional team of 4 to deliver high-priority milestones 3 days ahead of schedule.',
+      experienceIndex: 0,
     },
   ];
 
+  const targetRole = cv?.personal?.targetRole || 'your target role';
+  const suggestedSkills = {
+    technical: ['Data Entry & Reporting', 'Customer Relationship Management'].filter(() => skillsCount < 8),
+    soft: ['Communication', 'Problem Solving', 'Teamwork'].filter(() => skillsCount < 8),
+    tools: ['Google Workspace', 'Microsoft Excel', 'WhatsApp Business'].filter(() => skillsCount < 8),
+  };
+
   const atsChecklist = [
     {
-      item: 'Direct Contact Information & Target Title',
+      item: 'Contact Information Complete',
       passed: hasName && hasEmail && hasPhone,
-      note: hasName && hasEmail ? 'Well formatted' : 'Missing contact details',
+      note: hasName && hasEmail ? 'Well formatted' : 'Add name, email and phone',
     },
     {
-      item: 'Measurable Achievements & Metrics',
-      passed: experienceCount > 0 && score >= 75,
+      item: 'Professional Summary Targeted',
+      passed: hasSummary,
+      note: hasSummary ? 'Sets clear positioning for recruiters' : `Add a 2-3 sentence summary for ${targetRole}`,
+    },
+    {
+      item: 'Quantified Achievements',
+      passed: experienceCount > 0 && /\d/.test(String(sampleOriginal)),
       note: 'Include numbers, percentages, and tangible results',
     },
     {
-      item: 'Industry Skills & Tool Keywords',
+      item: 'Relevant Skills Keywords',
       passed: skillsCount >= 5,
       note: `${skillsCount} skills detected`,
     },
     {
-      item: 'Standard ATS Hierarchy (Education & Experience)',
+      item: 'Clean ATS Layout',
       passed: educationCount > 0 || experienceCount > 0,
       note: 'Parsed cleanly into standard recruiter sections',
     },
@@ -211,7 +257,9 @@ function generateIntelligentCVFeedback(cv: any) {
     summary: score >= 80 ? 'Strong CV with solid structure and clear career trajectory.' : 'Good foundation with high-potential opportunities to add quantifiable metrics.',
     strengths,
     improvements,
+    suggestedSkills,
     rewrittenBullets,
     atsChecklist,
+    source: 'local',
   };
 }

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import CVDocumentView from '@/components/CVDocumentView';
+import { downloadCvPdf } from '@/lib/cv-pdf';
 import {
   FileText,
   User,
@@ -28,12 +29,15 @@ import {
   Globe,
   Mail,
   Phone,
+  Target,
+  Loader2,
   MapPin,
   Linkedin,
   ExternalLink,
   RefreshCw,
   Zap,
   Award,
+  ShieldCheck,
 } from 'lucide-react';
 
 export type TemplateType = 'modern' | 'executive' | 'minimal' | 'tech';
@@ -210,6 +214,7 @@ export default function CVBuilderPage() {
   const [mobileView, setMobileView] = useState<'editor' | 'preview'>('editor');
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [aiFeedback, setAiFeedback] = useState<any>(null);
+  const [addedSkills, setAddedSkills] = useState<Set<string>>(new Set());
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
   const [zoomLevel, setZoomLevel] = useState<number>(100);
   const [newSkillInput, setNewSkillInput] = useState('');
@@ -333,6 +338,46 @@ export default function CVBuilderPage() {
     window.print();
   };
 
+  // Real PDF download (works on mobile — saves to Downloads, IBM SkillsBuild style)
+  const [isPdfLoading, setIsPdfLoading] = useState(false);
+  const handleDownloadPdf = async () => {
+    if (isPdfLoading) return;
+    setIsPdfLoading(true);
+    try {
+      const safeName = (cv.personal.name || 'my-cv').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+      await downloadCvPdf(
+        () => <CVDocumentView cv={cv} />,
+        `JobAI-CV-${safeName}.pdf`
+      );
+    } catch (err) {
+      console.error('CV PDF download failed:', err);
+      handlePrint();
+    } finally {
+      setIsPdfLoading(false);
+    }
+  };
+
+  // CV completeness meter
+  const completeness = (() => {
+    let filled = 0;
+    const checks = [
+      !!cv.personal.name?.trim(),
+      !!cv.personal.email?.trim(),
+      !!cv.personal.phone?.trim(),
+      !!cv.personal.location?.trim(),
+      !!cv.personal.bio?.trim(),
+      !!cv.personal.targetRole?.trim(),
+      cv.experience.entries.length > 0 && !!cv.experience.entries[0]?.company?.trim(),
+      cv.experience.entries.some((e) => e.achievements?.trim()?.length > 20),
+      cv.education.entries.length > 0 && !!cv.education.entries[0]?.institution?.trim(),
+      (cv.skills.technical?.length || 0) + (cv.skills.soft?.length || 0) + (cv.skills.tools?.length || 0) >= 5,
+      cv.projects.length > 0,
+      cv.certifications.length > 0,
+    ];
+    filled = checks.filter(Boolean).length;
+    return Math.round((filled / checks.length) * 100);
+  })();
+
   return (
     <div className="space-y-4 pb-20 print:space-y-0 print:pb-0 print:m-0 print:p-0 print:w-full">
       {/* Top Header & Toolbar - Elevated White Styling */}
@@ -390,13 +435,23 @@ export default function CVBuilderPage() {
             {isAiLoading ? 'Analyzing...' : 'AI CV Polish'}
           </button>
 
-          {/* Download PDF Button */}
+          {/* Download PDF Button — real PDF file (mobile-friendly) */}
           <button
-            onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-5 py-2.5 rounded-2xl shadow-tactile-emerald transition-all active:translate-y-0.5"
+            onClick={handleDownloadPdf}
+            disabled={isPdfLoading}
+            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-70 text-white text-xs font-black px-5 py-2.5 rounded-2xl shadow-tactile-emerald transition-all active:translate-y-0.5"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download PDF</span>
+            {isPdfLoading ? (
+              <>
+                <Sparkles className="w-3.5 h-3.5 animate-spin" />
+                <span>Generating…</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-3.5 h-3.5" />
+                <span>Download PDF</span>
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -409,6 +464,30 @@ export default function CVBuilderPage() {
             mobileView === 'preview' ? 'hidden lg:block' : 'block'
           } print:hidden`}
         >
+          {/* CV Completeness Meter */}
+          <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] print:hidden">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-emerald-600" />
+                CV Completeness
+              </span>
+              <span className={`text-xs font-black ${
+                completeness >= 80 ? 'text-emerald-700' : completeness >= 50 ? 'text-amber-700' : 'text-slate-500'
+              }`}>
+                {completeness}%
+                {completeness >= 80 ? ' — Recruiter ready' : completeness >= 50 ? ' — Getting there' : ' — Keep filling'}
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  completeness >= 80 ? 'bg-emerald-500' : completeness >= 50 ? 'bg-amber-400' : 'bg-slate-300'
+                }`}
+                style={{ width: `${completeness}%` }}
+              />
+            </div>
+          </div>
+
           {/* Section Navigation Tabs in Modern Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto bg-white p-2 rounded-2xl border border-slate-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] scrollbar-none">
             {[
@@ -1225,9 +1304,16 @@ export default function CVBuilderPage() {
                     {/* Score Gauge */}
                     <div className="p-5 rounded-[28px] bg-gradient-to-br from-slate-900 to-indigo-950 text-white flex items-center justify-between shadow-md border border-slate-800">
                       <div>
-                        <span className="text-[10px] font-black uppercase tracking-wider text-purple-300">
-                          Estimated ATS Match Score
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-purple-300">
+                            Estimated ATS Match Score
+                          </span>
+                          {aiFeedback.source === 'ai' && (
+                            <span className="text-[8px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-1.5 py-0.5 rounded-full uppercase">
+                              Live AI
+                            </span>
+                          )}
+                        </div>
                         <h3 className="text-3xl font-black">{aiFeedback.score} / 100</h3>
                         <p className="text-xs text-slate-300 mt-0.5 font-medium">{aiFeedback.summary}</p>
                       </div>
@@ -1235,6 +1321,93 @@ export default function CVBuilderPage() {
                         <Zap className="w-6 h-6 text-amber-400" />
                       </div>
                     </div>
+
+                    {/* ATS Checklist */}
+                    {aiFeedback.atsChecklist?.length > 0 && (
+                      <div className="p-4.5 rounded-2xl bg-white border border-slate-200 space-y-2.5 shadow-xs">
+                        <h4 className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                          ATS Recruiter Checklist
+                        </h4>
+                        {aiFeedback.atsChecklist.map((c: any, i: number) => (
+                          <div key={i} className="flex items-start gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-100">
+                            {c.passed ? (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                            ) : (
+                              <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                            )}
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-black text-slate-900">{c.item}</p>
+                              <p className="text-[10px] text-slate-500 font-medium">{c.note}</p>
+                            </div>
+                            <span className={`ml-auto text-[8px] font-black px-2 py-0.5 rounded-full shrink-0 ${
+                              c.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                            }`}>
+                              {c.passed ? 'PASS' : 'FIX'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Quick-Add Suggested Skills */}
+                    {aiFeedback.suggestedSkills && (
+                      (aiFeedback.suggestedSkills.technical?.length || 0) +
+                        (aiFeedback.suggestedSkills.soft?.length || 0) +
+                        (aiFeedback.suggestedSkills.tools?.length || 0) >
+                      0 && (
+                        <div className="p-4.5 rounded-2xl bg-gradient-to-br from-[#f5f0ff] to-[#faf5ff] border border-purple-200 space-y-3 shadow-xs">
+                          <h4 className="text-xs font-extrabold text-purple-950 flex items-center gap-1.5">
+                            <Sparkles className="w-4 h-4 text-purple-600" />
+                            Recommended Skills — Tap to Add
+                          </h4>
+                          {(['technical', 'soft', 'tools'] as const).map((cat) => {
+                            const skills = aiFeedback.suggestedSkills?.[cat] || [];
+                            if (skills.length === 0) return null;
+                            const label = cat === 'technical' ? 'Technical' : cat === 'soft' ? 'Soft Skills' : 'Tools & Apps';
+                            return (
+                              <div key={cat}>
+                                <span className="text-[9px] font-black text-purple-400 uppercase tracking-wider block mb-1.5">
+                                  {label}
+                                </span>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {skills.map((skill: string) => {
+                                    const alreadyHas =
+                                      cv.skills[cat]?.some(
+                                        (s: string) => s.toLowerCase().trim() === skill.toLowerCase().trim()
+                                      ) || addedSkills.has(`${cat}:${skill}`);
+                                    return (
+                                      <button
+                                        key={skill}
+                                        disabled={alreadyHas}
+                                        onClick={() => {
+                                          updateCV((c) => ({
+                                            ...c,
+                                            skills: {
+                                              ...c.skills,
+                                              [cat]: Array.from(new Set([...(c.skills[cat] || []), skill])),
+                                            },
+                                          }));
+                                          setAddedSkills((prev) => new Set(prev).add(`${cat}:${skill}`));
+                                        }}
+                                        className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition border ${
+                                          alreadyHas
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 cursor-default'
+                                            : 'bg-white text-purple-800 border-purple-200 hover:bg-purple-600 hover:text-white hover:border-purple-600 active:translate-y-0.5'
+                                        }`}
+                                      >
+                                        {alreadyHas ? '✓ ' : '+ '}
+                                        {skill}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )
+                    )}
 
                     {/* Strengths in Soft Pastel Mint */}
                     <div className="p-4.5 rounded-2xl bg-gradient-to-br from-[#e6f4f1] to-[#dcf0eb] border border-teal-200 space-y-2 shadow-xs">
@@ -1268,23 +1441,27 @@ export default function CVBuilderPage() {
                         <h4 className="text-xs font-black text-slate-900">
                           AI-Optimized Bullet Points (1-Click Apply)
                         </h4>
-                        {aiFeedback.rewrittenBullets.map((item: any, i: number) => (
-                          <div
-                            key={i}
-                            className="p-3.5 rounded-2xl bg-gradient-to-br from-[#eaf2ff] to-[#f0f6ff] border border-blue-200 space-y-2 text-xs"
-                          >
-                            <p className="text-slate-400 line-through text-[11px] font-medium">{item.original}</p>
-                            <p className="font-extrabold text-slate-900 bg-white p-2.5 rounded-xl border border-white/90">
-                              ✨ {item.improved}
-                            </p>
-                            <button
-                              onClick={() => handleApplyRewrite(0, item.improved)}
-                              className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-[11px] transition shadow-xs"
+                        {aiFeedback.rewrittenBullets.map((item: any, i: number) => {
+                          const expIdx = typeof item.experienceIndex === 'number' ? item.experienceIndex : 0;
+                          const targetCompany = cv.experience.entries[expIdx]?.company || cv.experience.entries[expIdx]?.role || `Experience #${expIdx + 1}`;
+                          return (
+                            <div
+                              key={i}
+                              className="p-3.5 rounded-2xl bg-gradient-to-br from-[#eaf2ff] to-[#f0f6ff] border border-blue-200 space-y-2 text-xs"
                             >
-                              + Apply to Experience #1
-                            </button>
-                          </div>
-                        ))}
+                              <p className="text-slate-400 line-through text-[11px] font-medium">{item.original}</p>
+                              <p className="font-extrabold text-slate-900 bg-white p-2.5 rounded-xl border border-white/90">
+                                ✨ {item.improved}
+                              </p>
+                              <button
+                                onClick={() => handleApplyRewrite(expIdx, item.improved)}
+                                className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-[11px] transition shadow-xs active:translate-y-0.5"
+                              >
+                                + Apply to {targetCompany}
+                              </button>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
