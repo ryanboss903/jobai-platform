@@ -1,4 +1,4 @@
-// Sweep ALL courses: fix options format + lowercase correctOption in quizzes and exams
+// Resilient sweep: fix options format across ALL quizzes + exams with minimal queries
 const { PrismaClient } = require('@prisma/client');
 const p = new PrismaClient();
 
@@ -28,60 +28,44 @@ function convert(opts) {
   );
 }
 
-async function main() {
-  let qFixed = 0, eFixed = 0;
-  const courses = await p.course.findMany({ select: { id: true, slug: true } });
-  console.log(`Sweeping ${courses.length} courses...`);
-
-  for (const course of courses) {
-    // Quizzes via lessons
-    const lessons = await p.lesson.findMany({
-      where: { courseId: course.id },
-      include: { quiz: { include: { questions: { where: { type: 'MC' } } } } },
-    });
-    for (const lesson of lessons) {
-      if (!lesson.quiz) continue;
-      for (const q of lesson.quiz.questions) {
-        const opts = parseOptions(q.options);
-        if (!opts) continue;
-        if (!needsFix(opts, q.correctOption)) continue;
-        await p.quizQuestion.update({
-          where: { id: q.id },
-          data: { options: JSON.stringify(convert(opts)), correctOption: (q.correctOption || '').toLowerCase() },
-        });
-        qFixed++;
-      }
-    }
-
-    // Final exams
-    const exam = await p.finalExam.findUnique({
-      where: { courseId: course.id },
-      include: { questions: { where: { type: 'MC' } } },
-    });
-    if (exam) {
-      for (const q of exam.questions) {
-        const opts = parseOptions(q.options);
-        if (!opts) continue;
-        if (!needsFix(opts, q.correctOption)) continue;
-        await p.finalExamQuestion.update({
-          where: { id: q.id },
-          data: { options: JSON.stringify(convert(opts)), correctOption: (q.correctOption || '').toLowerCase() },
-        });
-        eFixed++;
-      }
+async function fixAll(modelName, label) {
+  const questions = await p[modelName].findMany({ where: { type: 'MC' } });
+  let fixed = 0;
+  for (const q of questions) {
+    const opts = parseOptions(q.options);
+    if (!opts) continue;
+    if (!needsFix(opts, q.correctOption)) continue;
+    try {
+      await p[modelName].update({
+        where: { id: q.id },
+        data: {
+          options: JSON.stringify(convert(opts)),
+          correctOption: (q.correctOption || '').toLowerCase(),
+        },
+      });
+      fixed++;
+    } catch (e) {
+      console.error(`  skip ${q.id}: ${e.message.substring(0, 80)}`);
     }
   }
+  console.log(`${label}: ${questions.length} MC questions checked, ${fixed} fixed`);
+  return fixed;
+}
 
-  console.log(`Fixed: ${qFixed} quiz questions, ${eFixed} exam questions`);
+async function main() {
+  console.log('=== RESILIENT OPTIONS SWEEP ===');
+  await fixAll('quizQuestion', 'Quizzes');
+  await fixAll('finalExamQuestion', 'Final Exams');
+  console.log('=== SWEEP COMPLETE ===');
   await p.$disconnect();
 }
 
 async function runWithRetry() {
-  for (let i = 1; i <= 3; i++) {
+  for (let i = 1; i <= 5; i++) {
     try { await main(); return; }
     catch (e) {
-      console.error(`Attempt ${i} failed: ${e.message.substring(0, 120)}`);
-      if (i < 3) { await new Promise(r => setTimeout(r, 8000)); } else { process.exit(1); }
+      console.error(`Attempt ${i} failed: ${e.message.substring(0, 100)}`);
+      if (i < 5) { await new Promise(r => setTimeout(r, 10000)); } else { process.exit(1); }
     }
   }
 }
